@@ -31,6 +31,8 @@ async function requestJson(url, opts = {}) {
     Loading.begin();
     try {
         const res = await fetch(url, { ...opts, headers });
+        // 세션이 만료되면 서버(HtmxAwareAuthenticationEntryPoint)가 401 을 준다 — 창 전체를 로그인으로 보낸다
+        if (res.status === 401) location.href = '/login';
         if (!res.ok) throw new Error(await errorMessage(res));
         return res.status === 204 ? null : await res.json();
     } finally {

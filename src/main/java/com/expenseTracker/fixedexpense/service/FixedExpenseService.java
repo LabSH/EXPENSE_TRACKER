@@ -2,9 +2,12 @@ package com.expenseTracker.fixedexpense.service;
 
 import com.expenseTracker.account.entity.Account;
 import com.expenseTracker.account.repository.AccountRepository;
+import com.expenseTracker.account.service.AccountService;
 import com.expenseTracker.code.entity.Code;
 import com.expenseTracker.code.repository.CodeRepository;
 import com.expenseTracker.common.exception.BusinessException;
+import com.expenseTracker.fixedexpense.dto.FixedExpenseAccountStatResponse;
+import com.expenseTracker.fixedexpense.dto.FixedExpenseAccountSummaryResponse;
 import com.expenseTracker.fixedexpense.dto.FixedExpenseResponse;
 import com.expenseTracker.fixedexpense.dto.FixedExpenseSummaryResponse;
 import com.expenseTracker.fixedexpense.dto.FixedExpenseUpcomingResponse;
@@ -23,9 +26,13 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -123,8 +130,12 @@ public class FixedExpenseService {
      * 또 nextDueDt == null 만으로도 판정할 수 없다. 주기코드가 없는 항목도 null이라 구분되지 않는다.
      */
     private boolean isEnded(FixedExpense fe, LocalDate today) {
-        return fe.getEndDt() != null
-                && calculateNextDueDate(fe.getExpenseCycleCd(), fe.getAnchorDt(), fe.getEndDt(), today) == null;
+        return isEnded(fe.getExpenseCycleCd(), fe.getAnchorDt(), fe.getEndDt(), today);
+    }
+
+    /** 저장 전 입력값으로 종료 여부를 판정 (수정 검증용) */
+    private boolean isEnded(String expenseCycleCd, LocalDate anchorDt, LocalDate endDt, LocalDate today) {
+        return endDt != null && calculateNextDueDate(expenseCycleCd, anchorDt, endDt, today) == null;
     }
 
     /** 지출주기 코드를 해석한 결과. monthBased면 개월 간격, 아니면 일 간격 */
@@ -365,6 +376,67 @@ public class FixedExpenseService {
                 remaining.setScale(0, RoundingMode.HALF_UP));
     }
 
+    /**
+     * 지정한 월의 고정지출 결제 예정 합계. 이번 달 요약의 monthlyTotal 과 같은 규칙(resolveDueDatesBetween)을 임의 월에 적용한다.
+     * 삭제된 고정지출은 제외되므로 과거 월도 "현재 등록된 고정지출" 기준이다.
+     */
+    @Transactional(readOnly = true)
+    public BigDecimal calculateMonthlyTotal(String loginId, YearMonth yearMonth) {
+        User user = findActiveUser(loginId);
+        LocalDate monthStart = yearMonth.atDay(1);
+        LocalDate monthEnd = yearMonth.atEndOfMonth();
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (FixedExpense fe : fixedExpenseRepository.findByUserIdAndDelAtOrderByRgsDtDesc(user.getUserId(), "N")) {
+            if (fe.getAmount() == null) continue;
+            int dueCount = resolveDueDatesBetween(fe.getExpenseCycleCd(), fe.getAnchorDt(), fe.getEndDt(), monthStart, monthEnd).size();
+            total = total.add(fe.getAmount().multiply(BigDecimal.valueOf(dueCount)));
+        }
+        return total.setScale(0, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * 계좌·카드 화면용 계좌별 고정지출 집계.
+     * linkedCount 는 종료되지 않은 건수, 금액은 calculateSummary 의 monthlyTotal 과 같은 규칙(이번 달 결제 예정)이다.
+     * 종료 판정(isEnded)이 결제일 계산에 의존해 SQL 로 옮길 수 없으므로 메모리에서 집계한다.
+     */
+    @Transactional(readOnly = true)
+    public FixedExpenseAccountSummaryResponse findAccountSummary(String loginId) {
+        User user = findActiveUser(loginId);
+        LocalDate today = LocalDate.now();
+        YearMonth thisMonth = YearMonth.from(today);
+        LocalDate monthStart = thisMonth.atDay(1);
+        LocalDate monthEnd = thisMonth.atEndOfMonth();
+
+        // Collectors.groupingBy 는 null 키(계좌 미지정)에서 NPE 가 나므로 HashMap 으로 직접 모은다
+        Map<Long, Long> counts = new HashMap<>();
+        Map<Long, BigDecimal> amounts = new HashMap<>();
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (FixedExpense fe : fixedExpenseRepository.findByUserIdAndDelAtOrderByRgsDtDesc(user.getUserId(), "N")) {
+            if (!isEnded(fe, today)) counts.merge(fe.getAccountId(), 1L, Long::sum);
+            if (fe.getAmount() == null) continue;
+            int dueCount = resolveDueDatesBetween(fe.getExpenseCycleCd(), fe.getAnchorDt(), fe.getEndDt(), monthStart, monthEnd).size();
+            if (dueCount == 0) continue;
+            BigDecimal amount = fe.getAmount().multiply(BigDecimal.valueOf(dueCount));
+            amounts.merge(fe.getAccountId(), amount, BigDecimal::add);
+            total = total.add(amount);
+        }
+
+        Set<Long> accountIds = new HashSet<>(counts.keySet());
+        accountIds.addAll(amounts.keySet());
+        List<FixedExpenseAccountStatResponse> stats = accountIds.stream()
+                .map(id -> new FixedExpenseAccountStatResponse(
+                        id,
+                        counts.getOrDefault(id, 0L),
+                        amounts.getOrDefault(id, BigDecimal.ZERO).setScale(0, RoundingMode.HALF_UP)))
+                .sorted(Comparator.comparing(FixedExpenseAccountStatResponse::monthlyTotal).reversed())
+                .toList();
+
+        // 행별 반올림값을 더하지 않고 원값 합을 한 번만 반올림해 고정지출 화면 합계와 같게 한다
+        return new FixedExpenseAccountSummaryResponse(total.setScale(0, RoundingMode.HALF_UP), stats);
+    }
+
     /** 종료일은 기준일(시작일)보다 빠를 수 없다 */
     private void validateDateRange(LocalDate anchorDt, LocalDate endDt) {
         if (endDt != null && anchorDt != null && endDt.isBefore(anchorDt)) {
@@ -373,12 +445,16 @@ public class FixedExpenseService {
     }
 
     /**
-     * 지정한 계좌가 이 사용자의 것인지 검증한다.
+     * 지정한 계좌가 이 사용자의 것인지, 그리고 사용 중인지 검증한다.
      * ACCOUNT_ID 에는 FK가 없어 타 사용자 계좌ID를 실어 보낼 수 있으므로, 여기가 유일한 방어선이다.
+     * keepAccountId 와 같은 계좌면 미사용이어도 허용한다 (종료된 기존 내역이 원래 계좌를 그대로 유지하는 수정). 등록은 null.
      */
-    private void validateAccount(String userId, Long accountId) {
-        if (accountId != null && !accountRepository.existsByAccountIdAndUserIdAndDelAt(accountId, userId, "N")) {
-            throw new BusinessException("계좌를 찾을 수 없습니다.");
+    private void validateAccount(String userId, Long accountId, Long keepAccountId) {
+        if (accountId == null) return;
+        Account account = accountRepository.findByAccountIdAndUserIdAndDelAt(accountId, userId, "N")
+                .orElseThrow(() -> new BusinessException("계좌를 찾을 수 없습니다."));
+        if (!AccountService.USE_Y.equals(account.getUseAt()) && !accountId.equals(keepAccountId)) {
+            throw new BusinessException("사용하지 않는 계좌는 선택할 수 없습니다.");
         }
     }
 
@@ -393,12 +469,21 @@ public class FixedExpenseService {
         return fixedExpenseRepository.countByAccountIdAndDelAt(accountId, "N") > 0;
     }
 
+    /** 해당 계좌로 나가는 진행 중인(종료되지 않은) 고정지출 건수. 종료 판정이 결제일 계산에 의존해 메모리에서 센다 */
+    @Transactional(readOnly = true)
+    public long countActiveByAccountId(Long accountId) {
+        LocalDate today = LocalDate.now();
+        return fixedExpenseRepository.findByAccountIdAndDelAt(accountId, "N").stream()
+                .filter(fe -> !isEnded(fe, today))
+                .count();
+    }
+
     /** 고정지출 등록 */
     @Transactional
     public FixedExpenseResponse addFixedExpense(String loginId, Long accountId, String autoPayAt, String expenseCycleCd, String categoryCd, LocalDate anchorDt, LocalDate endDt, String fileGroupId, BigDecimal amount, String content, String memo) {
         validateDateRange(anchorDt, endDt);
         User user = findActiveUser(loginId);
-        validateAccount(user.getUserId(), accountId);
+        validateAccount(user.getUserId(), accountId, null);
 
         FixedExpense fixedExpense = FixedExpense.builder()
                 .userId(user.getUserId())
@@ -426,11 +511,14 @@ public class FixedExpenseService {
     public FixedExpenseResponse updateFixedExpense(String loginId, Long fixedExpenseId, Long accountId, String autoPayAt, String expenseCycleCd, String categoryCd, LocalDate anchorDt, LocalDate endDt, String fileGroupId, BigDecimal amount, String content, String memo) {
         validateDateRange(anchorDt, endDt);
         User user = findActiveUser(loginId);
-        validateAccount(user.getUserId(), accountId);
 
         FixedExpense fixedExpense = fixedExpenseRepository.findById(fixedExpenseId)
                 .filter(fe -> fe.getUserId().equals(user.getUserId()) && "N".equals(fe.getDelAt()))
                 .orElseThrow(() -> new BusinessException("고정지출을 찾을 수 없습니다."));
+        // 미사용 계좌를 그대로 두는 수정은 종료된 상태로 남을 때만 허용한다.
+        // 종료일을 비우거나 늘려 다시 진행 중이 되면, 미사용 계좌에 진행 중 고정지출이 생기므로 사용 중 계좌를 요구한다.
+        boolean endedAfterUpdate = isEnded(expenseCycleCd, anchorDt, endDt, LocalDate.now());
+        validateAccount(user.getUserId(), accountId, endedAfterUpdate ? fixedExpense.getAccountId() : null);
 
         fixedExpense.setAccountId(accountId);
         fixedExpense.setAutoPayAt(normalizeAutoPayAt(autoPayAt));
@@ -445,5 +533,25 @@ public class FixedExpenseService {
         fixedExpense.setUpdUserId(loginId);
 
         return toResponses(List.of(fixedExpense)).getFirst();
+    }
+
+    /**
+     * [from, to] 각 월의 고정지출 결제 예정 합계 (대시보드 추이용).
+     * calculateMonthlyTotal 과 같은 규칙(resolveDueDatesBetween)을 기간 전체에 한 번 적용해 결제일을 월별로 센다.
+     * 현재 등록된 고정지출 기준이라 과거 월도 이력이 아니다. 결제가 없는 달도 0 으로 채운다.
+     */
+    @Transactional(readOnly = true)
+    public Map<YearMonth, BigDecimal> calculateMonthlyTotals(String loginId, YearMonth from, YearMonth to) {
+        User user = findActiveUser(loginId);
+        Map<YearMonth, BigDecimal> totals = new TreeMap<>();
+        for (YearMonth m = from; !m.isAfter(to); m = m.plusMonths(1)) totals.put(m, BigDecimal.ZERO);
+
+        for (FixedExpense fe : fixedExpenseRepository.findByUserIdAndDelAtOrderByRgsDtDesc(user.getUserId(), "N")) {
+            if (fe.getAmount() == null) continue;
+            resolveDueDatesBetween(fe.getExpenseCycleCd(), fe.getAnchorDt(), fe.getEndDt(), from.atDay(1), to.atEndOfMonth())
+                    .forEach(due -> totals.merge(YearMonth.from(due), fe.getAmount(), BigDecimal::add));
+        }
+        totals.replaceAll((m, v) -> v.setScale(0, RoundingMode.HALF_UP));
+        return totals;
     }
 }

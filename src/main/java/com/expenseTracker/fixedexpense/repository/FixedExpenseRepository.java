@@ -24,6 +24,9 @@ public interface FixedExpenseRepository extends JpaRepository<FixedExpense, Long
                                @Param("keyword") String keyword, @Param("accountId") Long accountId,
                                @Param("expenseCycleCd") String expenseCycleCd);
 
+    /** 해당 계좌를 참조하는(삭제되지 않은) 고정지출 목록 — 진행 중 여부는 서비스에서 판정 */
+    List<FixedExpense> findByAccountIdAndDelAt(Long accountId, String delAt);
+
     /** 해당 계좌를 참조하는(삭제되지 않은) 고정지출 건수 */
     long countByAccountIdAndDelAt(Long accountId, String delAt);
 }

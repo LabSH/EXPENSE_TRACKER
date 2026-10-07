@@ -3,93 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>로그인 · 가계부</title>
+    <title>로그인 · 잔잔</title>
     <th:block th:replace="~{config/config :: config}"></th:block>
     <style>
         body { font-family: 'DM Sans', 'Gowun Dodum', sans-serif; background: #F5F3EF; color: #2C2A26; }
         input:focus { outline: none; }
-        /* 부드러운 데코 도형 */
-        .blob {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(60px);
-            opacity: 0.55;
-            pointer-events: none;
-        }
     </style>
 </head>
 <body class="min-h-screen overflow-hidden">
 
 <main class="relative min-h-screen flex">
 
-    <!-- ────────── 왼쪽: 브랜드 패널 ────────── -->
-    <section class="hidden lg:flex relative w-[46%] bg-green-light overflow-hidden">
-        <!-- 데코 blob -->
-        <div class="blob bg-green/35 w-[360px] h-[360px] -top-20 -left-20"></div>
-        <div class="blob bg-gold/30 w-[260px] h-[260px] bottom-10 left-40"></div>
-        <div class="blob bg-blue/25 w-[200px] h-[200px] top-1/3 right-10"></div>
+    <!-- ────────── 왼쪽: 잔잔한 수면 (배경·물결·잎사귀 스타일은 input.css 의 .calm 계열) ────────── -->
+    <!-- 공용 .hidden 은 !important 라 "hidden lg:flex" 를 쓰면 lg:flex 가 항상 진다. 좁은 화면에서만 숨기도록 max-lg:hidden 을 쓴다 -->
+    <section class="calm flex max-lg:hidden relative w-1/2 shrink-0 overflow-hidden">
+        <div class="calm-mist calm-mist--1"></div>
+        <div class="calm-mist calm-mist--2"></div>
+
+        <div class="pond">
+            <span class="ripple"></span>
+            <span class="ripple"></span>
+            <span class="ripple"></span>
+            <span class="ripple"></span>
+        </div>
+        <div class="float-leaf-shadow"></div>
+        <svg class="float-leaf" viewBox="-12 -37 24 40" aria-hidden="true">
+            <path d="M0 0V-6" stroke-width="2.4" stroke-linecap="round" class="stroke-green-dark"/>
+            <path d="M0-5C-9-13-9-26 1-35C8-27 9-14 0-5Z" class="fill-green"/>
+            <path d="M0-5C9-14 8-27 1-35Q0.8-20 0-5Z" opacity=".18" class="fill-cream-surface"/>
+            <g fill="none" stroke-linecap="round" class="stroke-cream-surface">
+                <path d="M0-8Q0.6-20 0.9-31" stroke-width="1.3"/>
+                <path d="M0.3-14Q-2.8-16-4.8-20M0.5-22Q-2.4-24-3.8-27.5M0.3-12Q2.8-14 4.8-18M0.5-20Q2.8-22 4.4-25.5" stroke-width=".9" opacity=".6"/>
+            </g>
+        </svg>
 
         <div class="relative z-10 flex flex-col justify-between p-12 w-full">
-            <!-- 로고 -->
+            <!-- 로고 — 사이드바와 같은 기록장 + 나뭇잎 펜 심볼 -->
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl-1 bg-green flex items-center justify-center text-white font-bold shadow-btn-green">₩</div>
+                <svg width="40" height="40" viewBox="0 0 64 64" class="shrink-0" aria-hidden="true">
+                    <rect x="13" y="9" width="34" height="46" rx="5" fill="none" stroke-width="3.2" class="stroke-green-dark"/>
+                    <path d="M21 9V55" stroke-width="3.2" class="stroke-green-dark"/>
+                    <path d="M27 24H40M27 32H40M27 40H35" stroke-width="2.6" stroke-linecap="round" class="stroke-green-dark"/>
+                    <g transform="translate(37 41) rotate(36)">
+                        <path d="M0 0V-6" stroke-width="2.4" stroke-linecap="round" class="stroke-green-dark"/>
+                        <path d="M0-5C-9-13-9-26 1-35C8-27 9-14 0-5Z" class="fill-green"/>
+                        <path d="M0-5C9-14 8-27 1-35Q0.8-20 0-5Z" opacity=".18" class="fill-cream-surface"/>
+                        <g fill="none" stroke-linecap="round" class="stroke-cream-surface">
+                            <path d="M0-8Q0.6-20 0.9-31" stroke-width="1.3"/>
+                            <path d="M0.3-14Q-2.8-16-4.8-20M0.5-22Q-2.4-24-3.8-27.5M0.3-12Q2.8-14 4.8-18M0.5-20Q2.8-22 4.4-25.5" stroke-width=".9" opacity=".6"/>
+                        </g>
+                    </g>
+                </svg>
                 <div>
-                    <div class="text-lg font-bold tracking-tight text-text">가계부</div>
-                    <div class="text-2xs-1 text-text-soft -mt-0.5">Personal Finance</div>
+                    <div class="font-batang font-bold text-2xl-1 leading-none text-text">잔 잔</div>
+                    <div class="text-2xs-1 text-text-soft mt-1 tracking-wider">Janjan · 가계부</div>
                 </div>
             </div>
 
-            <!-- 카피 + 미니 카드 -->
-            <div class="flex flex-col gap-8">
-                <div class="animate-slide-up">
-                    <h1 class="font-dodum text-4xl-2 tracking-tight text-text">
-                        오늘의 한 줄이<br>
-                        <span class="text-green">내일의 자산</span>이 됩니다
-                    </h1>
-                    <p class="mt-4 text-sm text-text-soft leading-relaxed max-w-[360px]">
-                        매일의 작은 기록이 모여 더 단단한 재무 습관을 만들어요.
-                        지금 바로 다시 시작해보세요.
-                    </p>
-                </div>
-
-                <!-- 모의 카드 -->
-                <div class="relative max-w-[340px]">
-                    <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-xl-1 bg-surface border border-border opacity-60"></div>
-                    <div class="relative rounded-xl-1 bg-surface border border-border p-5 shadow-soft-sm animate-floaty">
-                        <div class="flex justify-between items-start mb-4">
-                            <div>
-                                <div class="text-2xs-1 text-text-muted tracking-wider uppercase">이번 달 잔액</div>
-                                <div class="text-2xl font-semibold text-gold tracking-tight mt-1">
-                                    1,759,000<span class="text-xs-1 text-text-soft font-normal ml-1">원</span>
-                                </div>
-                            </div>
-                            <span class="text-3xs-1 px-2 py-1 rounded-full bg-green-light text-green font-semibold">+11%</span>
-                        </div>
-                        <div class="flex gap-3">
-                            <div class="flex-1">
-                                <div class="text-3xs-1 text-text-muted mb-1">수입</div>
-                                <div class="text-xs-1 font-semibold text-green">3,550,000원</div>
-                                <div class="h-1 bg-surface-2 rounded-full mt-2 overflow-hidden">
-                                    <div class="h-full bg-green rounded-full" style="width:88%"></div>
-                                </div>
-                            </div>
-                            <div class="flex-1">
-                                <div class="text-3xs-1 text-text-muted mb-1">지출</div>
-                                <div class="text-xs-1 font-semibold text-coral">1,791,000원</div>
-                                <div class="h-1 bg-surface-2 rounded-full mt-2 overflow-hidden">
-                                    <div class="h-full bg-coral rounded-full" style="width:50%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <!-- 카피 -->
+            <div class="max-w-[380px]">
+                <h1 class="font-dodum text-[34px] leading-[1.25] tracking-tight text-text">
+                    오늘의 흐름을<br>
+                    <span class="text-green">잔잔하게</span> 기록하세요
+                </h1>
+                <p class="mt-4 text-sm text-text-soft leading-relaxed">
+                    고정지출부터 하루 지출까지, 한곳에서 차분하게 관리해요.
+                </p>
             </div>
 
             <!-- 푸터 -->
             <div class="flex items-center gap-6 text-xs text-text-muted">
-                <span>© 2026 가계부</span>
-                <a href="#" class="hover:text-text-soft transition">이용약관</a>
-                <a href="#" class="hover:text-text-soft transition">개인정보</a>
+                <span>© 2026 잔 잔</span>
             </div>
         </div>
     </section>
@@ -99,8 +83,21 @@
 
         <!-- 모바일 로고 -->
         <div class="lg:hidden absolute top-6 left-6 flex items-center gap-2">
-            <div class="w-8 h-8 rounded-lg-1 bg-green flex items-center justify-center text-white font-bold text-sm">₩</div>
-            <div class="text-sm-1 font-bold tracking-tight">가계부</div>
+            <svg width="32" height="32" viewBox="0 0 64 64" class="shrink-0" aria-hidden="true">
+                <rect x="13" y="9" width="34" height="46" rx="5" fill="none" stroke-width="3.2" class="stroke-green-dark"/>
+                <path d="M21 9V55" stroke-width="3.2" class="stroke-green-dark"/>
+                <path d="M27 24H40M27 32H40M27 40H35" stroke-width="2.6" stroke-linecap="round" class="stroke-green-dark"/>
+                <g transform="translate(37 41) rotate(36)">
+                    <path d="M0 0V-6" stroke-width="2.4" stroke-linecap="round" class="stroke-green-dark"/>
+                    <path d="M0-5C-9-13-9-26 1-35C8-27 9-14 0-5Z" class="fill-green"/>
+                    <path d="M0-5C9-14 8-27 1-35Q0.8-20 0-5Z" opacity=".18" class="fill-cream-surface"/>
+                    <g fill="none" stroke-linecap="round" class="stroke-cream-surface">
+                        <path d="M0-8Q0.6-20 0.9-31" stroke-width="1.3"/>
+                        <path d="M0.3-14Q-2.8-16-4.8-20M0.5-22Q-2.4-24-3.8-27.5M0.3-12Q2.8-14 4.8-18M0.5-20Q2.8-22 4.4-25.5" stroke-width=".9" opacity=".6"/>
+                    </g>
+                </g>
+            </svg>
+            <div class="font-batang font-bold text-sm-1 tracking-tight">잔 잔</div>
         </div>
 
         <div class="w-full max-w-[400px] animate-fade-in">

@@ -28,6 +28,7 @@ public class FixedExpenseController {
 
         model.addAttribute("fixedExpenses", fixedExpenseFacade.findMyFixedExpenses(auth.getName()));
         model.addAttribute("accountOptions", fixedExpenseFacade.findAccountOptions(auth.getName()));
+        model.addAttribute("accountFilterOptions", fixedExpenseFacade.findAccountFilterOptions(auth.getName()));
         model.addAttribute("expenseCycles", fixedExpenseFacade.findExpenseCycles());
         model.addAttribute("categories", fixedExpenseFacade.findCategories());
         model.addAttribute("upcoming", fixedExpenseFacade.findUpcoming(auth.getName()));

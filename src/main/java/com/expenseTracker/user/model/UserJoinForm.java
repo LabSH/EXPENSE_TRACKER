@@ -33,7 +33,8 @@ public class UserJoinForm {
     @Size(max = 100)
     private String nickname;
 
-    @Email(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "올바른 이메일 형식이 아닙니다.")
+    // 선택 항목. 폼은 빈 입력을 ""로 보내고 @Email 의 regexp 는 ""에도 적용되므로 빈 값(^$)을 허용한다
+    @Email(regexp = "^$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "올바른 이메일 형식이 아닙니다.")
     @Size(max = 200)
     private String email;
 

@@ -10,6 +10,8 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, String> {
     /** 로그인ID와 삭제여부로 사용자 조회 */
     Optional<User> findByLoginIdAndDelAt(String loginId, String delAt);
+    /** 로그인ID 존재 여부 (삭제된 사용자 포함) */
+    boolean existsByLoginId(String loginId);
     /** 삭제여부로 사용자 목록을 등록일 역순으로 조회 */
     List<User> findByDelAtOrderByRgsDtDesc(String delAt, Pageable pageable);
     /** 삭제여부와 이름 키워드로 사용자 목록을 등록일 역순으로 조회 */

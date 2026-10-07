@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -50,6 +51,12 @@ public class AttachFileService {
             Map.entry("docx", List.of(SIG_ZIP)),
             Map.entry("xlsx", List.of(SIG_ZIP))
     );
+
+    // 파일그룹ID는 서버가 UUID 로 발급한다. 저장 폴더명으로 쓰이므로 이 형식만 받아 경로 조작(../)을 막는다
+    private static final Pattern GROUP_ID_PATTERN =
+            Pattern.compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
+    // 남의 파일인지·없는 파일인지 구분되지 않도록 같은 문구를 쓴다
+    private static final String NOT_FOUND = "파일을 찾을 수 없습니다.";
 
     private final AttachFileRepository attachFileRepository;
 
@@ -81,9 +88,10 @@ public class AttachFileService {
                 .collect(Collectors.toSet());
     }
 
-    /** 파일 목록을 업로드하고 저장 (그룹ID 없으면 신규 발급) */
+    /** 파일 목록을 업로드하고 저장 (그룹ID 없으면 신규 발급, 있으면 본인 그룹에만 추가) */
     @Transactional
     public List<AttachFileResponse> upload(String fileGroupId, List<MultipartFile> files, String userId) {
+        validateGroupOwner(fileGroupId, userId);
         String groupId = StringUtils.hasText(fileGroupId) ? fileGroupId : UUID.randomUUID().toString();
         int sortSn = attachFileRepository.findByIdFileGroupIdOrderBySortSn(groupId).size();
 
@@ -96,9 +104,10 @@ public class AttachFileService {
         return saved.stream().map(this::toResponse).toList();
     }
 
-    /** 파일그룹ID로 삭제되지 않은 첨부파일 목록 조회 */
+    /** 본인 파일그룹의 삭제되지 않은 첨부파일 목록 조회 */
     @Transactional(readOnly = true)
-    public List<AttachFileResponse> findByGroup(String fileGroupId) {
+    public List<AttachFileResponse> findByGroup(String fileGroupId, String userId) {
+        validateGroupOwner(fileGroupId, userId);
         return attachFileRepository.findByIdFileGroupIdOrderBySortSn(fileGroupId)
                 .stream()
                 .filter(f -> "N".equals(f.getDelAt()))
@@ -106,25 +115,52 @@ public class AttachFileService {
                 .toList();
     }
 
-    /** 다운로드용 리소스와 원본 파일명을 조회 */
+    /** 본인 첨부파일의 다운로드용 리소스와 원본 파일명을 조회 */
     @Transactional(readOnly = true)
-    public AttachFileDownload download(String fileGroupId, String fileId) {
-        AttachFile attachFile = getFile(fileGroupId, fileId);
+    public AttachFileDownload download(String fileGroupId, String fileId, String userId) {
+        AttachFile attachFile = getOwnedFile(fileGroupId, fileId, userId);
         return new AttachFileDownload(loadAsResource(attachFile), attachFile.getOrgFileNm());
     }
 
-    /** 첨부파일 논리 삭제 */
+    /** 본인 첨부파일 논리 삭제 */
     @Transactional
-    public void delete(String fileGroupId, String fileId) {
-        getFile(fileGroupId, fileId).setDelAt("Y");
+    public void delete(String fileGroupId, String fileId, String userId) {
+        getOwnedFile(fileGroupId, fileId, userId).setDelAt("Y");
     }
 
-    /** 파일그룹에 속한 첨부파일을 모두 논리 삭제 */
+    /** 파일그룹에서 본인이 올린 첨부파일을 모두 논리 삭제 (내역 삭제 시). 남이 올린 파일은 건드리지 않는다 */
     @Transactional
-    public void deleteByGroup(String fileGroupId) {
+    public void deleteByGroup(String fileGroupId, String userId) {
         attachFileRepository.findByIdFileGroupIdOrderBySortSn(fileGroupId).stream()
-                .filter(f -> "N".equals(f.getDelAt()))
+                .filter(f -> "N".equals(f.getDelAt()) && userId.equals(f.getRgsUserId()))
                 .forEach(f -> f.setDelAt("Y"));
+    }
+
+    /**
+     * 파일그룹이 이 사용자의 것인지 검증한다. 빈 값은 통과(첨부 없음).
+     * 형식이 틀리거나, 서버가 발급한 적 없는(파일 이력이 0건인) 그룹이거나, 남이 올린 파일이 하나라도 있으면 거부.
+     * 수입·지출·고정지출이 남의 fileGroupId 를 연결해 조회하거나, 내역 삭제로 남의 파일까지 지우는 것을 막는다.
+     * 서비스 쪽 형식 검사는 요청 DTO @Pattern 의 2차 방어선이다 (경로 변수·업로드 파라미터는 DTO 를 거치지 않음).
+     */
+    @Transactional(readOnly = true)
+    public void validateGroupOwner(String fileGroupId, String userId) {
+        if (!StringUtils.hasText(fileGroupId)) return;
+        if (!GROUP_ID_PATTERN.matcher(fileGroupId).matches()) {
+            throw new BusinessException(NOT_FOUND);
+        }
+        List<AttachFile> files = attachFileRepository.findByIdFileGroupIdOrderBySortSn(fileGroupId);
+        if (files.isEmpty() || files.stream().anyMatch(f -> !userId.equals(f.getRgsUserId()))) {
+            throw new BusinessException(NOT_FOUND);
+        }
+    }
+
+    /** 본인이 올린 삭제되지 않은 첨부파일 조회, 아니면 예외 발생 */
+    private AttachFile getOwnedFile(String fileGroupId, String fileId, String userId) {
+        AttachFile attachFile = getFile(fileGroupId, fileId);
+        if (!userId.equals(attachFile.getRgsUserId())) {
+            throw new BusinessException(NOT_FOUND);
+        }
+        return attachFile;
     }
 
     /** 삭제되지 않은 첨부파일을 그룹ID·파일ID로 조회, 없으면 예외 발생 */
@@ -136,7 +172,7 @@ public class AttachFileService {
 
         return attachFileRepository.findById(id)
                 .filter(f -> "N".equals(f.getDelAt()))
-                .orElseThrow(() -> new BusinessException("파일을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(NOT_FOUND));
     }
 
     /** 저장경로로부터 다운로드 가능한 Resource를 로드 */
@@ -161,8 +197,13 @@ public class AttachFileService {
         validateSignature(fileExt, file);
         String saveFileNm = fileId + (fileExt.isEmpty() ? "" : "." + fileExt);
 
-        Path dir = Path.of(uploadDir, fileGroupId);
-        Path target = dir.resolve(saveFileNm);
+        Path root = Path.of(uploadDir).toAbsolutePath().normalize();
+        Path dir = root.resolve(fileGroupId).normalize();
+        Path target = dir.resolve(saveFileNm).normalize();
+        // 그룹ID 형식 검증의 2차 방어선 — 저장 위치가 업로드 폴더 밖이면 거부한다
+        if (!target.startsWith(root)) {
+            throw new BusinessException("파일 경로가 올바르지 않습니다.");
+        }
         try {
             Files.createDirectories(dir);
             file.transferTo(target);

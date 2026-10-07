@@ -27,6 +27,8 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+    private final HtmxAwareAuthenticationEntryPoint authenticationEntryPoint;
+
     /** BCrypt 비밀번호 인코더 빈 등록 */
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -49,6 +51,8 @@ public class SecurityConfig {
                 .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                 .anyRequest().authenticated()
             )
+            // 세션이 없을 때 htmx·JSON 요청은 로그인 페이지 HTML 대신 창 이동/401 로 응답한다
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")

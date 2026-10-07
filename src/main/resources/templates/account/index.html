@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="content">
+
+    <main class="flex-1 overflow-y-auto h-screen p-9">
+        <div class="flex items-center gap-3.5 mb-8">
+            <button onclick="toggleSidebar()" class="w-8 h-8 rounded-xl border border-cream-border bg-cream-surface flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h12"/></svg>
+            </button>
+            <h1 class="font-bold text-ink tracking-tight text-3xl">계좌 · 카드관리</h1>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 items-start">
+            <div id="account-panel" class="bg-cream-surface border border-cream-border rounded-2xl overflow-hidden">
+                <!-- 카드 헤더 -->
+                <div class="px-6 py-4 border-b border-cream-border flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-ink">계좌·카드</h3>
+                    <span id="account-count" class="text-xs text-ink-muted">총 0개</span>
+                </div>
+
+                <!-- 필터 바 -->
+                <div class="px-6 py-3 border-b border-cream-border flex items-center gap-3 flex-wrap">
+                    <div th:replace="~{fragments/dropdown :: dropdown('account-type-filter', '유형', ${codes['ACCOUNTTYPE']}, 'cream', true)}"></div>
+
+                    <div class="relative">
+                        <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        <input id="account-keyword" type="text" placeholder="이름 검색..."
+                               class="pl-8 pr-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
+                    </div>
+
+                    <div class="w-px h-5 bg-cream-border"></div>
+                    <button id="btn-account-search"
+                            class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity border border-transparent">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        <span>검색</span>
+                    </button>
+                    <button id="btn-account-search-reset"
+                            class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">
+                        <span>초기화</span>
+                    </button>
+
+                    <button id="btn-open-account-modal"
+                            class="ml-auto flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-md shadow-sage/30 border border-transparent">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>추가</span>
+                    </button>
+                </div>
+
+                <!-- 컬럼 헤더 — 연결은 종료되지 않은 고정지출 건수 -->
+                <div class="grid px-6 py-3 bg-cream-subtle border-b border-cream-border text-xs font-semibold text-ink-muted uppercase tracking-wide" style="grid-template-columns:1fr 88px 140px 72px 128px">
+                    <span>이름</span><span>유형</span><span>발급기관</span><span class="text-right">연결</span><span class="text-right">관리</span>
+                </div>
+
+                <!-- 목록 -->
+                <div id="account-list"></div>
+            </div>
+
+            <!-- 우측 영역 — 결제수단별 지출 -->
+            <div id="account-side-panel" class="bg-cream-surface border border-cream-border rounded-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-cream-border flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-ink">결제수단별 지출</h3>
+                </div>
+
+                <!-- 이번 달 결제 예정 합계 + 결제수단별 비중 (고정지출 화면 결제 예정과 같은 기준) -->
+                <div class="px-6 py-5 border-b border-cream-border">
+                    <p class="text-xs text-ink-muted mb-1">이번 달 결제 예정</p>
+                    <p id="account-monthly-total" class="text-2xl font-bold text-ink tracking-tight">-</p>
+                    <p id="account-summary-meta" class="mt-1 text-xs text-ink-soft">-</p>
+                    <div id="account-share-list" class="mt-4 flex flex-col gap-2.5"></div>
+                </div>
+
+                <!-- 연결된 고정지출 (왼쪽에서 선택한 계좌) -->
+                <div class="px-6 py-3 bg-cream-subtle border-b border-cream-border flex items-center justify-between gap-3">
+                    <span class="text-xs font-semibold text-ink-muted uppercase tracking-wide">연결된 고정지출</span>
+                    <span id="account-linked-title" class="text-xs text-ink-soft truncate"></span>
+                </div>
+                <div id="account-linked-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 계좌·카드 추가/수정 모달 -->
+    <div id="account-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-md mx-4 shadow-2xl overflow-hidden">
+            <div class="px-7 pt-6 pb-5 border-b border-cream-border bg-sage-light flex justify-between items-center">
+                <h2 id="account-modal-title" class="text-lg font-bold text-ink">계좌·카드 추가</h2>
+                <button id="btn-close-account-modal" class="w-8 h-8 rounded-full bg-cream-border flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="px-7 py-5 flex flex-col gap-4">
+                <div class="[&>div>button]:w-full">
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">유형 <span class="text-blush">*</span></label>
+                    <div th:replace="~{fragments/dropdown :: dropdown('account-type-dd', '선택', ${codes['ACCOUNTTYPE']}, 'cream', false)}"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">이름 <span class="text-blush">*</span></label>
+                    <input id="account-nm" maxlength="50" placeholder="생활비 카드"
+                           class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">발급기관 <span class="font-normal text-ink-muted">(선택)</span></label>
+                    <input id="account-issuer" maxlength="50" placeholder="국민, 신한"
+                           class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">메모 <span class="font-normal text-ink-muted">(선택)</span></label>
+                    <textarea id="account-memo" maxlength="200" rows="2" placeholder="참고용 메모 (카드번호·비밀번호 등 민감정보는 입력하지 마세요)"
+                              class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors resize-none leading-relaxed"></textarea>
+                </div>
+            </div>
+            <div class="px-7 pb-6 flex gap-2.5">
+                <button id="btn-cancel-account" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-submit-account" class="flex-[2] py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90 bg-sage border border-transparent">추가하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 계좌·카드 삭제 확인 모달 -->
+    <div id="account-delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-sm mx-4 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-cream-border">
+                <h2 class="text-base font-bold text-ink">계좌·카드 삭제</h2>
+            </div>
+            <div class="px-6 py-5">
+                <p class="text-sm text-ink mb-1.5"><span id="account-delete-name" class="font-semibold text-blush"></span> 을(를) 삭제하시겠어요?</p>
+                <p id="account-delete-hint" class="text-xs text-ink-muted">이 계좌를 쓰는 고정지출이 있으면 삭제할 수 없어요.</p>
+            </div>
+            <div class="flex gap-2 px-6 pb-6">
+                <button id="btn-cancel-delete-account" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-confirm-delete-account" class="flex-[2] py-2.5 rounded-xl bg-blush text-white text-sm font-semibold hover:opacity-90 transition-opacity border border-transparent">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/account/index.js}"></script>
+
+</th:block>
+</body>
+</html>

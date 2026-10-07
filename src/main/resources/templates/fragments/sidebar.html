@@ -8,9 +8,26 @@
      class="shrink-0 transition-all duration-300 ease-out overflow-hidden"
      style="width:224px;margin-right:0">
     <aside class="w-56 bg-cream-surface border-r border-cream-border flex flex-col px-4 py-7 h-screen sticky top-0 shrink-0 overflow-hidden">
-        <div class="pl-3 mb-9">
-            <div class="text-xl font-bold text-ink tracking-tight">가계부</div>
-            <div class="text-xs text-ink-muted mt-0.5" id="sidebar-month-label"></div>
+        <!-- 로고 — 기록장 + 나뭇잎 펜 심볼 (파비콘 static/images/favicon.svg 는 같은 심볼의 단순화 버전) -->
+        <div class="flex items-center gap-3 pl-2 pb-6 mb-5 border-b border-cream-border">
+            <svg width="40" height="40" viewBox="0 0 64 64" class="shrink-0" aria-hidden="true">
+                <rect x="13" y="9" width="34" height="46" rx="5" fill="none" stroke-width="3.2" class="stroke-green-dark"/>
+                <path d="M21 9V55" stroke-width="3.2" class="stroke-green-dark"/>
+                <path d="M27 24H40M27 32H40M27 40H35" stroke-width="2.6" stroke-linecap="round" class="stroke-green-dark"/>
+                <g transform="translate(37 41) rotate(36)">
+                    <path d="M0 0V-6" stroke-width="2.4" stroke-linecap="round" class="stroke-green-dark"/>
+                    <path d="M0-5C-9-13-9-26 1-35C8-27 9-14 0-5Z" class="fill-green"/>
+                    <path d="M0-5C9-14 8-27 1-35Q0.8-20 0-5Z" opacity=".18" class="fill-cream-surface"/>
+                    <g fill="none" stroke-linecap="round" class="stroke-cream-surface">
+                        <path d="M0-8Q0.6-20 0.9-31" stroke-width="1.3"/>
+                        <path d="M0.3-14Q-2.8-16-4.8-20M0.5-22Q-2.4-24-3.8-27.5M0.3-12Q2.8-14 4.8-18M0.5-20Q2.8-22 4.4-25.5" stroke-width=".9" opacity=".6"/>
+                    </g>
+                </g>
+            </svg>
+            <div class="leading-none">
+                <div class="font-batang text-2xl font-bold text-ink tracking-tight">잔 잔</div>
+                <div class="mt-1.5 text-3xs-1 font-medium tracking-label uppercase text-ink-muted">Janjan · 가계부</div>
+            </div>
         </div>
 
         <nav class="flex flex-col gap-1 flex-1 relative" id="sidebar-nav">
@@ -25,6 +42,24 @@
                     <path d="M3 3h7v7H3V3m11 0h7v7h-7V3M3 14h7v7H3v-7m11 0h7v7h-7v-7"/>
                 </svg>
                 대시보드
+            </button>
+
+            <button hx-get="/account" hx-target="#main-content" hx-push-url="true"
+                    class="relative z-[1] flex items-center gap-3 px-3.5 py-1.5 rounded-xl text-sm transition-colors w-full text-left text-ink-soft font-normal border border-transparent"
+                    data-nav="account" onclick="setActiveNav('account')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+                </svg>
+                계좌 · 카드관리
+            </button>
+
+            <button hx-get="/fixed-expense" hx-target="#main-content" hx-push-url="true"
+                    class="relative z-[1] flex items-center gap-3 px-3.5 py-1.5 rounded-xl text-sm transition-colors w-full text-left text-ink-soft font-normal border border-transparent"
+                    data-nav="fixed-expense" onclick="setActiveNav('fixed-expense')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 2l4 4-4 4M3 13v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4m14 2v1a4 4 0 0 1-4 4H3"/>
+                </svg>
+                고정지출
             </button>
 
             <button hx-get="/income" hx-target="#main-content" hx-push-url="true"
@@ -43,15 +78,6 @@
                     <path d="M12 5v14m7-7-7 7-7-7"/>
                 </svg>
                 지출
-            </button>
-
-            <button hx-get="/fixed-expense" hx-target="#main-content" hx-push-url="true"
-                    class="relative z-[1] flex items-center gap-3 px-3.5 py-1.5 rounded-xl text-sm transition-colors w-full text-left text-ink-soft font-normal border border-transparent"
-                    data-nav="fixed-expense" onclick="setActiveNav('fixed-expense')">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 2l4 4-4 4M3 13v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4m14 2v1a4 4 0 0 1-4 4H3"/>
-                </svg>
-                고정지출
             </button>
 
             <button hx-get="/budget" hx-target="#main-content" hx-push-url="true"
@@ -82,30 +108,90 @@
             </button>
         </nav>
 
-        <div class="mx-1 p-4 bg-sage-light rounded-xl border border-sage-mid">
-            <div class="flex items-center gap-1.5 mb-1">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sage"><path d="M23 6l-9.5 9.5-5-5L1 18M17 6h6v6"/></svg>
-                <span class="text-xs font-semibold text-sage">이번 달 절약</span>
+        <!-- 프로필 — 클릭하면 위로 메뉴(내 정보 / 관리자 페이지 / 로그아웃)가 열린다 -->
+        <div id="profile-area" class="relative mt-4 pt-4 border-t border-cream-border" th:data-login-id="${#authentication.name}">
+            <div id="profile-menu"
+                 class="hidden absolute z-10 bottom-full inset-x-0 mb-2 p-1.5 bg-cream-surface border border-cream-border rounded-xl shadow-soft-md origin-bottom anim-popIn">
+                <button type="button" id="btn-open-my-info"
+                        class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-soft hover:bg-cream-subtle hover:text-ink transition-colors">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg>
+                    내 정보
+                </button>
+                <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}"
+                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-soft no-underline hover:bg-cream-subtle hover:text-ink transition-colors">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    관리자 페이지
+                </a>
+                <div class="h-px bg-cream-border my-1"></div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit"
+                            class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-soft hover:bg-blush-light hover:text-ink transition-colors">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                        로그아웃
+                    </button>
+                </form>
             </div>
-            <div class="text-lg font-bold text-sage">+220,000원</div>
-            <div class="text-xs text-ink-soft mt-0.5">지난달 대비 11% ↑</div>
-        </div>
-        <th:block sec:authorize="hasAuthority('ROLE_ADMIN')">
-            <div class="h-px bg-cream-border my-4"></div>
-            <a th:href="@{/admin}" style="text-decoration:none"
-               class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border border-cream-border text-xs font-medium text-ink-muted hover:border-admin-accent-mid hover:bg-admin-accent-light hover:text-admin-accent transition-all">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                관리자 페이지
-            </a>
-        </th:block>
-        <form th:action="@{/logout}" method="post" style="margin:0;margin-top:8px">
-            <button type="submit"
-                    class="w-full flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border border-cream-border text-xs font-medium text-ink-muted hover:border-blush hover:bg-blush-light hover:text-blush transition-all">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-                로그아웃
+
+            <button type="button" id="btn-profile" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu"
+                    class="w-full flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl text-left hover:bg-cream-subtle transition-colors">
+                <span id="profile-avatar"
+                      class="w-8 h-8 rounded-full bg-sage text-white text-xs font-bold flex items-center justify-center shrink-0"></span>
+                <span class="flex-1 min-w-0">
+                    <span id="profile-name" class="block text-sm font-semibold text-ink truncate" sec:authentication="name"></span>
+                    <span class="block text-2xs-1 text-ink-muted truncate" sec:authentication="name"></span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-ink-muted"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
             </button>
-        </form>
+        </div>
     </aside>
+</div>
+
+<!-- 내 정보 모달 (조회 전용) — 어느 메뉴에서든 열 수 있도록 index.html 에서 사이드바 래퍼 밖에 둔다 -->
+<div th:fragment="myInfoModal"
+     id="my-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center"
+     role="dialog" aria-modal="true" aria-labelledby="my-info-title">
+    <div class="absolute inset-0 bg-ink/40 backdrop-blur-md" data-my-info-close></div>
+    <div class="relative w-full max-w-md mx-4 bg-cream-surface border border-cream-border rounded-2xl shadow-xl anim-slideUp">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-cream-border">
+            <h3 id="my-info-title" class="text-sm font-bold text-ink">내 정보</h3>
+            <button type="button" data-my-info-close aria-label="닫기"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="px-6 py-4 space-y-3">
+            <div class="flex items-center gap-3">
+                <span id="my-info-avatar"
+                      class="w-11 h-11 rounded-full bg-sage text-white text-base font-bold flex items-center justify-center shrink-0"></span>
+                <div class="min-w-0">
+                    <p id="my-info-name" class="text-base font-bold text-ink truncate"></p>
+                    <p id="my-info-role" class="text-xs text-ink-muted"></p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-3 pt-3 border-t border-cream-border">
+                <div>
+                    <p class="text-2xs-1 text-ink-muted mb-0.5">아이디</p>
+                    <p id="my-info-login-id" class="text-sm text-ink break-all"></p>
+                </div>
+                <div>
+                    <p class="text-2xs-1 text-ink-muted mb-0.5">닉네임</p>
+                    <p id="my-info-nickname" class="text-sm text-ink break-all"></p>
+                </div>
+                <div>
+                    <p class="text-2xs-1 text-ink-muted mb-0.5">이메일</p>
+                    <p id="my-info-email" class="text-sm text-ink break-all"></p>
+                </div>
+                <div>
+                    <p class="text-2xs-1 text-ink-muted mb-0.5">가입일</p>
+                    <p id="my-info-joined" class="text-sm text-ink"></p>
+                </div>
+            </div>
+            <div class="pt-3 border-t border-cream-border">
+                <p class="text-xs text-ink-muted mb-1.5">약관 동의</p>
+                <ul id="my-info-consents" class="flex flex-col gap-1.5"></ul>
+            </div>
+        </div>
+    </div>
 </div>
 
 </body>

@@ -10,5 +10,7 @@ public record AccountResponse(
         String accountNm,
         String issuerNm,
         String memo,
-        LocalDateTime rgsDt
+        LocalDateTime rgsDt,
+        // Y=사용, N=미사용(만료 카드·해지 계좌). 미사용은 새 내역 입력에서 고를 수 없다
+        String useAt
 ) {}

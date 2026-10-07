@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.TenantId;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -27,6 +28,8 @@ public class FixedExpense extends BaseEntity {
     @Comment("고정지출ID")
     private Long fixedExpenseId;
 
+    // 업무 데이터 사용자 분리 — 조회·수정·삭제에 USER_ID 조건이 자동으로 붙는다 (UserIdTenantResolver)
+    @TenantId
     @Column(name = "USER_ID", length = 36, nullable = false)
     @Comment("사용자ID")
     private String userId;

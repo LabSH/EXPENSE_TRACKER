@@ -5,9 +5,15 @@ import com.expenseTracker.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+/**
+ * 개발계 전용 — 초기 관리자 계정(admin/admin)을 만든다.
+ * 비밀번호가 공개된 계정이라 운영계에서는 만들지 않는다 (운영 관리자는 필요할 때 DB 로 직접 등록).
+ */
+@Profile("dev")
 @Component
 @RequiredArgsConstructor
 public class DefaultDataInitializer implements ApplicationRunner {

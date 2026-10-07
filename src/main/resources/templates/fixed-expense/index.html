@@ -27,7 +27,7 @@
             <!-- 필터 바 -->
             <div class="px-6 py-3 border-b border-cream-border flex items-center gap-3 flex-wrap">
                 <!-- 계좌 옵션 라벨("이름 (기관 ****1234)")은 서버(AccountService.findMyAccountOptions)에서 조립해 CodeResponse로 내려준다 -->
-                <div th:replace="~{fragments/dropdown :: dropdown('fe-account-filter', '계좌', ${accountOptions}, 'cream', true)}"></div>
+                <div th:replace="~{fragments/dropdown :: dropdown('fe-account-filter', '계좌', ${accountFilterOptions}, 'cream', true)}"></div>
                 <div th:replace="~{fragments/dropdown :: dropdown('fe-cycle-filter', '주기', ${expenseCycles}, 'cream', true)}"></div>
 
                 <div class="relative">
@@ -232,8 +232,8 @@
                         <div th:replace="~{fragments/dropdown :: dropdown('fe-category-dd', '선택', ${categories}, 'cream', false)}"></div>
                     </div>
                 </div>
-                <!-- 기준일·종료일은 함께 읽어야 하므로 한 행에 묶고 간격을 좁힌다 -->
-                <div class="grid grid-cols-[1fr_1fr_auto] gap-3 items-end">
+                <!-- 기준일·종료일은 함께 읽어야 하므로 한 행에 묶는다. 위 행과 열 경계를 맞추려고 같은 grid-cols-2 gap-4 를 쓴다 -->
+                <div class="grid grid-cols-2 gap-4 items-end">
                     <div>
                         <label class="block text-xs font-medium text-ink-soft mb-1.5">기준일(시작일) <span class="text-blush">*</span></label>
                         <div class="relative" id="fe-anchor-dt-wrap">
@@ -246,7 +246,11 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-ink-soft mb-1.5">종료일 <span class="font-normal text-ink-muted">(선택)</span></label>
+                        <!-- 종료일·기준일·주기가 모두 정해지면 총 회차를 라벨 오른쪽에 즉시 보여준다 (별도 열을 두면 입력 폭이 위 행보다 짧아진다) -->
+                        <label class="flex items-center justify-between text-xs font-medium text-ink-soft mb-1.5">
+                            <span>종료일 <span class="font-normal text-ink-muted">(선택)</span></span>
+                            <span id="fe-total-installments" class="font-semibold text-sage whitespace-nowrap"></span>
+                        </label>
                         <div class="relative" id="fe-end-dt-wrap">
                             <button type="button" id="fe-end-dt-btn" onclick="togglePicker('fe-end-dt')"
                                     class="w-full flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink hover:bg-cream-subtle transition-colors">
@@ -256,8 +260,6 @@
                             <div id="fe-end-dt-cal" class="hidden z-50 anim-slideDown"></div>
                         </div>
                     </div>
-                    <!-- 종료일·기준일·주기가 모두 정해지면 총 회차를 즉시 보여준다 -->
-                    <span id="fe-total-installments" class="pb-2 text-xs font-semibold text-sage whitespace-nowrap"></span>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-ink-soft mb-1.5">금액 <span class="text-blush">*</span></label>

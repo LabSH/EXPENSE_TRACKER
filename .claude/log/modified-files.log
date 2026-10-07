@@ -1744,3 +1744,708 @@
 [2026-09-09 23:53:40] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html
   변경전:         async function searchFixedExpenses() {
   변경후:         /**
+[2026-10-05 00:05:02] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fragments\sidebar.html
+  변경전:                 고정지출
+  변경후:                 고정지출
+[2026-10-05 00:05:25] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\controller\AccountController.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:07:52] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전: 
+  변경후: 
+[2026-10-05 00:09:17] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fragments\sidebar.html
+  변경전:                 계좌 · 카드관리
+  변경후:                 계좌 · 카드관리
+[2026-10-05 00:09:35] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                         <span class="text-sm text-ink-soft truncate">${inEscapeHtml(inc.accountNm) || '-'}</span>
+  변경후: 
+[2026-10-05 00:12:53] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전: <span>일자</span><span>내용</span>
+  변경후: <span>수입일자</span><span>내용</span>
+[2026-10-05 00:13:35] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전: <span>수입일자</span><span>내용</span>
+  변경후: <span>소득일자</span><span>내용</span>
+[2026-10-05 00:14:54] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전: <h3 class="text-sm font-semibold text-ink">내역</h3>
+  변경후: <h3 class="text-sm font-semibold text-ink">소득내역</h3>
+[2026-10-05 00:21:09] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\DATABASE\DDL\TB_INCOME.sql
+  변경전: 
+  변경후: 
+[2026-10-05 00:21:10] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\DATABASE\DML\TB_CO_CODE_INCOMETYPE.sql
+  변경전: 
+  변경후: 
+[2026-10-05 00:23:32] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:     <!-- [임시] 프로토타입용 드롭다운 옵션. 백엔드 연동 시 codes['INCOMETYPE'] / accountOptions 로 교체하고 th:with 는 삭제할 것 -->
+  변경후:     <main
+[2026-10-05 00:23:33] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         </div>
+  변경후:         </div>
+[2026-10-05 00:23:34] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                 <div th:replace="~{fragments/dropdown :: dropdown('in-account-filter', '입금계좌', ${mockAccounts}, 'cream', true)}"></div>
+  변경후:                 <!-- 입금계좌 옵션은 계좌·카드 중 '계좌' 유형만 서버(IncomeFacade.findAccountOptions)에서 내려준다 -->
+[2026-10-05 00:23:35] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                         <div th:replace="~{fragments/dropdown :: dropdown('in-type-dd', '선택', ${mockIncomeTypes}, 'cream', false)}"></div>
+  변경후:                         <div th:replace="~{fragments/dropdown :: dropdown('in-type-dd', '선택', ${codes['INCOMETYPE']}, 'cream', false)}"></div>
+[2026-10-05 00:23:36] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                         <div th:replace="~{fragments/dropdown :: dropdown('in-account-dd', '선택', ${mockAccounts}, 'cream', false)}"></div>
+  변경후:                         <div th:replace="~{fragments/dropdown :: dropdown('in-account-dd', '선택', ${accountOptions}, 'cream', false)}"></div>
+[2026-10-05 00:23:37] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  변경후: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+[2026-10-05 00:23:38] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                     <!-- 고정지출 대비 — 수입 중 고정지출로 나가는 비율 -->
+  변경후:                     <!-- 고정지출 대비 — 수입 중 그 달 고정지출 결제 예정액이 차지하는 비율.
+[2026-10-05 00:23:39] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                         <span class="text-xs text-ink-soft">고정지출 제외 후</span>
+  변경후:                         <span class="text-xs text-ink-soft">고정지출 예정 <span id="in-summary-fixed" class="font-semibold text-ink">-</span> 제외 후</span>
+[2026-10-05 00:23:40] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                     <p id="in-view-memo" class="text-sm text-ink bg-cream border border-cream-border rounded-xl p-3.5 whitespace-pre-wrap break-all leading-relaxed max-h-40 overflow-y-auto"></p>
+  변경후:                     <p id="in-view-memo" class="text-sm text-ink bg-cream border border-cream-border rounded-xl p-3.5 whitespace-pre-wrap break-all leading-relaxed max-h-40 overflow-y-auto"></p>
+[2026-10-05 00:23:41] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                 <p class="text-xs text-ink-muted">복구할 수 없어요.</p>
+  변경후:                 <p class="text-xs text-ink-muted">첨부파일도 함께 삭제돼요. 복구할 수 없어요.</p>
+[2026-10-05 00:23:43] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                               class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors resize-none leading-relaxed"></textarea>
+  변경후:                               class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors resize-none leading-relaxed"></textarea>
+[2026-10-05 00:23:50] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전: 이력이 아니다 -->
+  변경후: 이력이 아니다 -->
+[2026-10-05 00:25:01] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\e0539ac2-051e-4e30-a7b5-4de7a2670940\scratchpad\income-script.html
+  변경전: 
+  변경후: 
+[2026-10-05 00:25:19] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전: 
+  변경후: 
+[2026-10-05 00:25:31] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\income\service\IncomeServiceTest.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:25:56] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전: grid items-center px-6 py-3.5 cursor-pointer
+  변경후: grid items-center px-6 py-4 cursor-pointer
+[2026-10-05 00:25:59] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     function formatWon(amount) {
+  변경후:     /** 금액을 천 단위 구분 원화 문자열로 변환한다 */
+[2026-10-05 00:26:00] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     function renderAll() {
+  변경후:     /** 목록·요약·연결 고정지출을 모두 다시 그린다 */
+[2026-10-05 00:26:01] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     function resetSearch() {
+  변경후:     /** 유형·이름 검색 조건을 초기화하고 목록을 다시 그린다 */
+[2026-10-05 00:26:50] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\income\dto\IncomeResponse.java
+  변경전: public record IncomeResponse(
+  변경후: /** 수입 목록·상세 응답. accountNm·incomeTypeNm 은 서버에서 채운 표시용 이름 */
+[2026-10-05 00:27:30] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         let inYearMonth = INCOME_YEAR_MONTH;   // 'YYYY-MM' — 서버가 정한 조회 월
+  변경후:         let inYearMonth = INCOME_YEAR_MONTH;   // 'YYYY-MM' — 화면에 그려진 월
+[2026-10-05 00:27:31] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         function inFilterParams() {
+  변경후:         function inFilterParams(yearMonth) {
+[2026-10-05 00:27:32] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:          * 요약은 필터와 무관하게 월 전체 기준이라 yearMonth만 넘긴다.
+  변경후:          * 요약은 필터와 무관하게 월 전체 기준이라 yearMonth만 넘긴다.
+[2026-10-05 00:27:33] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                 const list = await loadIncomes();
+  변경후:                 const list = await loadIncomes();
+[2026-10-05 00:27:34] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         /** 파일ID 목록을 병렬 삭제 (best-effort). 실패한 건 수를 반환한다. */
+  변경후:         /**
+[2026-10-05 00:27:35] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:             try {
+  변경후:             if (inSubmitting) return;
+[2026-10-05 00:32:29] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                 <div class="relative">
+  변경후:                 <!-- 검색창은 남는 폭만 차지해 필터바가 한 줄에 들어오게 한다. 8rem 보다 좁아질 때만 줄바꿈 -->
+[2026-10-05 00:37:01] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전: 
+  변경후: 
+[2026-10-05 00:37:45] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\fixedexpense\dto\FixedExpenseAccountStatResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:37:46] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:             document.getElementById('ex-income-label').textContent = income > 0 ? `수입 대비 ${rate}%` : '수입 없음';
+  변경후:             // 막대는 100%에서 잘리므로 초과 여부는 색만이 아니라 문구로도 알린다
+[2026-10-05 00:37:46] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\fixedexpense\dto\FixedExpenseAccountSummaryResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:37:47] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전: <span class="text-sm font-semibold text-ink">-${exFormatWon(ex.amount)}</span>
+  변경후: <span class="text-sm font-semibold text-ink whitespace-nowrap">-${exFormatWon(ex.amount)}</span>
+[2026-10-05 00:37:48] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\dto\AccountOverviewResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:37:49] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\fixedexpense\service\FixedExpenseService.java
+  변경전:     /** 종료일은 기준일(시작일)보다 빠를 수 없다 */
+  변경후:     /**
+[2026-10-05 00:38:37] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\fixedexpense\service\FixedExpenseServiceTest.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:39:54] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:  * [임시] 연결 건수·월 지출·결제수단별 비중은 /fixed-expense/data 를 받아 화면에서 집계한다.
+  변경후:  * 계좌 목록과 결제수단별 고정지출 요약은 /account/data 한 번으로 받고(서버 집계),
+[2026-10-05 00:39:55] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     // 지출주기 -> 월 환산 배수 (TB_CO_CODE_EXPENSECYCLE 기준)
+  변경후:     let accounts = [];
+[2026-10-05 00:39:56] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     /** 종료되지 않은, 해당 계좌에 연결된 고정지출 */
+  변경후:     /** 해당 계좌의 종료되지 않은 연결 고정지출 건수 (서버 집계) */
+[2026-10-05 00:39:57] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:             const linked = linkedOf(a.accountId);
+  변경후:             const linkedCount = linkedCountOf(a.accountId);
+[2026-10-05 00:39:58] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전: text-right">${linked.length}건</span>
+  변경후: text-right">${linkedCount}건</span>
+[2026-10-05 00:40:28] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     /** 우측 상단: 월 고정지출 합계와 결제수단별 비중 막대 (필터와 무관하게 전체 기준) */
+  변경후:     /** 우측 상단: 이번 달 결제 예정 합계와 결제수단별 비중 막대 (필터와 무관하게 전체 기준, 서버 정렬 순서 유지) */
+[2026-10-05 00:40:29] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:         box.innerHTML = rows.map(r => {
+  변경후:         box.innerHTML = rows.map(r => {
+[2026-10-05 00:40:30] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     /** 우측 하단: 선택한 계좌에 연결된 고정지출 목록 */
+  변경후:     /** 우측 하단: 선택한 계좌에 연결된 고정지출 목록을 그린다. account 가 없으면 선택 안내를 보여준다 */
+[2026-10-05 00:40:31] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     /** 목록·요약·연결 고정지출을 모두 다시 그린다 */
+  변경후:     /** 선택한 계좌의 종료되지 않은 고정지출을 받아 다음 결제일 순으로 그린다 */
+[2026-10-05 00:40:32] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:         const linkedCount = linkedOf(id).length;
+  변경후:         // 연결 건수는 종료되지 않은 고정지출만 센다. 서버는 종료된 고정지출·수입 내역이 있어도 삭제를 막으므로 0건일 때도 안내한다
+[2026-10-05 00:41:05] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:         } catch (e) {
+  변경후:         } catch (e) {
+[2026-10-05 00:41:28] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:         const requestedId = selectedId;
+  변경후:         // 응답 전까지 이전 계좌의 목록이 남아 선택한 행과 어긋나 보이지 않도록 먼저 비운다
+[2026-10-05 00:42:17] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                     <div>
+  변경후:                     <div>
+[2026-10-05 00:42:18] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                           mockAccounts=${ { {'codeId':'1','codeNm':'생활비 카드 (국민)'}, {'codeId':'2','codeNm':'월급통장 (국민)'}, {'codeId':'3','codeNm':'현금'} } }">
+  변경후:                           mockAccounts=${ { {'codeId':'1','codeNm':'생활비 카드 (국민)'}, {'codeId':'2','codeNm':'월급통장 (국민)'}, {'codeId':'3','codeNm':'현금'} } },
+[2026-10-05 00:42:19] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                     <div>
+  변경후:                     <div>
+[2026-10-05 00:42:54] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         const EX_MOCK_INCOME_TOTAL = 3613420;  // 그 달 수입 합계 (수입 화면 월 요약값)
+  변경후:         const EX_MOCK_INCOME_TOTAL = 3613420;  // 그 달 수입 합계 (수입 화면 월 요약값)
+[2026-10-05 00:42:55] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         function exMock(id, monthOffset, day, categoryCd, categoryNm, accountId, accountNm, amount, content, memo) {
+  변경후:         function exMock(id, monthOffset, day, categoryCd, categoryNm, accountId, accountNm, amount, content, memo, installmentMonths) {
+[2026-10-05 00:42:56] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전: '운동화', '온라인 주문, 10/8 배송 예정'),
+  변경후: '운동화', '온라인 주문, 10/8 배송 예정', 3),
+[2026-10-05 00:42:57] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         function exMonthKey(year, month) {
+  변경후:         function exIsCard(accountId) {
+[2026-10-05 00:42:58] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                         <span class="text-sm text-ink truncate">${exEscapeHtml(ex.content)}</span>
+  변경후:                         <span class="flex items-center gap-2 min-w-0">
+[2026-10-05 00:42:59] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:             document.getElementById('ex-view-amount').textContent = `-${exFormatWon(ex.amount)}`;
+  변경후:             document.getElementById('ex-view-amount').textContent = `-${exFormatWon(ex.amount)}`;
+[2026-10-05 00:43:00] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:             Dropdown.reset('ex-category-dd');
+  변경후:             Dropdown.reset('ex-category-dd');
+[2026-10-05 00:43:01] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:             document.getElementById('ex-memo').value = ex.memo || '';
+  변경후:             document.getElementById('ex-memo').value = ex.memo || '';
+[2026-10-05 00:43:02] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:             document.getElementById('ex-account-dd-dd')?.classList.add('hidden');
+  변경후:             document.getElementById('ex-account-dd-dd')?.classList.add('hidden');
+[2026-10-05 00:43:03] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                 content,
+  변경후:                 content,
+[2026-10-05 00:43:04] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         document.getElementById('ex-amount').addEventListener('input', exFormatAmountInput);
+  변경후:         document.getElementById('ex-amount').addEventListener('input', e => { exFormatAmountInput(e); exSyncInstallment(); });
+[2026-10-05 00:54:32] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\DATABASE\DDL\TB_EX_EXPENSE.sql
+  변경전: 
+  변경후: 
+[2026-10-05 00:54:33] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\DATABASE\DML\TB_CO_CODE_CATEGORY.sql
+  변경전:   ('CATEGORY_006', 'CATEGORY', '기타',      6, 'Y', TIMESTAMP '2026-08-03 00:00:00.000000', 'admin', NULL, NULL)
+  변경후:   ('CATEGORY_006', 'CATEGORY', '기타',     99, 'Y', TIMESTAMP '2026-08-03 00:00:00.000000', 'admin', NULL, NULL)
+[2026-10-05 00:54:34] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\home\controller\HomeController.java
+  변경전:     /** 지출 페이지(또는 HTMX 조각) 뷰 반환 */
+  변경후: 
+[2026-10-05 00:54:35] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\service\AccountService.java
+  변경전:     public static final String ACCOUNT_TYPE_BANK = "ACCOUNTTYPE_002";
+  변경후:     public static final String ACCOUNT_TYPE_BANK = "ACCOUNTTYPE_002";
+[2026-10-05 00:54:36] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\facade\AccountFacade.java
+  변경전:             throw new BusinessException("이 계좌를 사용 중인 수입 내역이 있어 삭제할 수 없습니다.");
+  변경후:             throw new BusinessException("이 계좌를 사용 중인 수입 내역이 있어 삭제할 수 없습니다.");
+[2026-10-05 00:54:37] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\facade\AccountFacade.java
+  변경전:     private final IncomeService incomeService;
+  변경후:     private final IncomeService incomeService;
+[2026-10-05 00:54:38] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\facade\AccountFacade.java
+  변경전: import com.expenseTracker.common.exception.BusinessException;
+  변경후: import com.expenseTracker.common.exception.BusinessException;
+[2026-10-05 00:54:39] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\income\service\IncomeService.java
+  변경전:     /** 소득종류별 합계·건수.
+  변경후:     /** 해당 월 수입 합계 (지출 화면 요약용) */
+[2026-10-05 00:55:07] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\entity\Expense.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:55:08] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\repository\ExpenseRepository.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:55:09] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\AddExpenseRequest.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:55:10] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\ExpenseResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:55:11] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\ExpenseSummaryResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:55:12] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\ExpenseCategorySummaryResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:56:15] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\service\ExpenseService.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:56:16] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\facade\ExpenseFacade.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:56:18] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\controller\ExpenseController.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:56:52] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\service\ExpenseServiceTest.java
+  변경전: 
+  변경후: 
+[2026-10-05 00:57:21] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                     <p id="ex-summary-total" class="text-2xl font-bold text-ink tracking-tight">-</p>
+  변경후:                     <!-- 월 지출 = 직접 지출(할부는 그 달 청구분) + 고정지출. 고정지출은 금액만 보여주고 내역은 고정지출 화면에서 본다 -->
+[2026-10-05 00:57:40] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:     <!-- [임시] 프로토타입용 드롭다운 옵션. 백엔드 연동 시 실제 카테고리 공통코드 / accountOptions 로 교체하고 th:with 는 삭제할 것 -->
+  변경후:     <main
+[2026-10-05 00:57:41] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                 <div th:replace="~{fragments/dropdown :: dropdown('ex-account-filter', '결제수단', ${mockAccounts}, 'cream', true)}"></div>
+  변경후:                 <!-- 결제수단 옵션은 카드·계좌·현금 전체를 서버(ExpenseFacade.findAccountOptions)에서 내려준다 -->
+[2026-10-05 00:57:43] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                         <div th:replace="~{fragments/dropdown :: dropdown('ex-account-dd', '선택', ${mockAccounts}, 'cream', false)}"></div>
+  변경후:                         <div th:replace="~{fragments/dropdown :: dropdown('ex-account-dd', '선택', ${accountOptions}, 'cream', false)}"></div>
+[2026-10-05 00:57:44] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                         <div th:replace="~{fragments/dropdown :: dropdown('ex-category-dd', '선택', ${mockCategories}, 'cream', false)}"></div>
+  변경후:                         <div th:replace="~{fragments/dropdown :: dropdown('ex-category-dd', '선택', ${codes['CATEGORY']}, 'cream', false)}"></div>
+[2026-10-05 00:57:45] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                     <div>
+  변경후:                     <!-- 할부 개월 옵션은 공통코드가 아닌 고정값. ExpenseService.INSTALLMENT_OPTIONS 와 같아야 한다 -->
+[2026-10-05 00:57:46] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                 <p class="text-xs text-ink-muted">첨부파일도 함께 삭제돼요. 복구할 수 없어요.</p>
+  변경후:                 <p id="ex-delete-installment" class="hidden text-xs font-semibold text-blush mb-1">할부는 모든 회차가 함께 삭제돼요.</p>
+[2026-10-05 00:58:01] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                     <p id="ex-view-memo" class="text-sm text-ink bg-cream border border-cream-border rounded-xl p-3.5 whitespace-pre-wrap break-all leading-relaxed max-h-40 overflow-y-auto"></p>
+  변경후:                     <p id="ex-view-memo" class="text-sm text-ink bg-cream border border-cream-border rounded-xl p-3.5 whitespace-pre-wrap break-all leading-relaxed max-h-40 overflow-y-auto"></p>
+[2026-10-05 00:58:02] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                 <!-- [임시] 프로토타입은 업로드하지 않고 자리만 보여준다. 연동 시 수입 화면과 같은 업로드/스테이징 흐름으로 교체 -->
+  변경후:                 <div>
+[2026-10-05 00:58:03] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                     <input type="file" id="ex-file-input" multiple class="hidden">
+  변경후:                     <input type="file" id="ex-file-input" multiple class="hidden">
+[2026-10-05 00:58:04] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         </div>
+  변경후:         </div>
+[2026-10-05 00:59:34] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\e0539ac2-051e-4e30-a7b5-4de7a2670940\scratchpad\expense-script.html
+  변경전: 
+  변경후: 
+[2026-10-05 01:00:56] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:             exSyncInstallment();
+  변경후:             exSyncInstallment();
+[2026-10-05 01:01:06] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\AddExpenseRequest.java
+  변경전:         @NotNull(message = "할부 개월 수는 필수입니다.")
+  변경후:         @NotNull(message = "할부 개월 수는 필수입니다.")
+[2026-10-05 01:01:07] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\AddExpenseRequest.java
+  변경전: import jakarta.validation.constraints.Digits;
+  변경후: import jakarta.validation.constraints.Digits;
+[2026-10-05 01:05:45] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\ExpenseSummaryResponse.java
+  변경전:  *  - monthTotal = expenseTotal + fixedExpenseTotal, prevMonthTotal 은 지난달의 같은 값
+  변경후:  *  - monthTotal = expenseTotal + fixedExpenseTotal (참고용으로 작게 표시)
+[2026-10-05 01:05:46] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\dto\ExpenseSummaryResponse.java
+  변경전:         BigDecimal prevMonthTotal,
+  변경후:         BigDecimal prevExpenseTotal,
+[2026-10-05 01:05:47] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\service\ExpenseService.java
+  변경전:                                                    BigDecimal prevFixedExpenseTotal, BigDecimal incomeTotal) {
+  변경후:                                                    BigDecimal incomeTotal) {
+[2026-10-05 01:05:49] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\service\ExpenseService.java
+  변경전:                 prevExpenseTotal.add(prevFixedExpenseTotal),
+  변경후:                 prevExpenseTotal,
+[2026-10-05 01:05:50] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\facade\ExpenseFacade.java
+  변경전:     /** 월 요약 — 그 달과 지난달 고정지출 합계, 그 달 수입 합계를 함께 실어 계산한다 */
+  변경후:     /** 월 요약 — 그 달 고정지출 합계와 수입 합계를 함께 실어 계산한다 */
+[2026-10-05 01:05:51] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\service\ExpenseServiceTest.java
+  변경전:         ExpenseSummaryResponse s = expenseService.findMonthSummary(LOGIN_ID, oct,
+  변경후:         ExpenseSummaryResponse s = expenseService.findMonthSummary(LOGIN_ID, oct,
+[2026-10-05 01:05:52] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\service\ExpenseServiceTest.java
+  변경전:                 BigDecimal.valueOf(500_000), BigDecimal.ZERO, BigDecimal.valueOf(500_000));
+  변경후:                 BigDecimal.valueOf(500_000), BigDecimal.valueOf(500_000));
+[2026-10-05 01:06:16] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                     <!-- 월 지출 = 직접 지출(할부는 그 달 청구분) + 고정지출. 고정지출은 금액만 보여주고 내역은 고정지출 화면에서 본다 -->
+  변경후:                     <!-- 큰 숫자·지난달 대비는 직접 지출(할부는 그 달 청구분)만. 고정지출 포함 총액은 참고용으로 작게 보여준다 -->
+[2026-10-05 01:06:17] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:             const diff = Number(summary.monthTotal) - Number(summary.prevMonthTotal);
+  변경후:             // 지난달 대비는 고정지출을 빼고 직접 지출끼리만 비교한다
+[2026-10-05 01:06:18] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         // 카테고리별 막대 색. 디자인 토큰 순서대로 돌려 쓴다 (수입 화면과 동일)
+  변경후:         /*
+[2026-10-05 01:06:19] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                         <span><span class="px-1.5 py-0.5 rounded-md bg-cream-subtle text-ink-soft text-2xs-1 font-semibold">${exEscapeHtml(ex.categoryNm)}</span></span>
+  변경후:                         <span class="min-w-0">${exCategoryBadge(ex.categoryCd, ex.categoryNm)}</span>
+[2026-10-05 01:06:20] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:                 const color = EX_CATEGORY_COLORS[i % EX_CATEGORY_COLORS.length];
+  변경후:                 const color = exCategoryTone(c.categoryCd).dot;
+[2026-10-05 01:07:25] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:          * 코드ID는 DATABASE/DML/TB_CO_CODE_CATEGORY.sql 기준. 일상 지출(007~013)은 서로 겹치지 않게 배정했고,
+  변경후:          * 코드ID는 DATABASE/DML/TB_CO_CODE_CATEGORY.sql 기준. 등록되지 않은 코드와 '기타'는 중립색.
+[2026-10-05 01:09:27] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전: inline-flex items-center gap-1 max-w-full
+  변경후: inline-flex items-center gap-1.5 max-w-full
+[2026-10-05 01:09:28] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         // 소득종류별 막대 색. 디자인 토큰 순서대로 돌려 쓴다
+  변경후:         /*
+[2026-10-05 01:09:29] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                         <span><span class="px-1.5 py-0.5 rounded-md bg-cream-subtle text-ink-soft text-2xs-1 font-semibold">${inEscapeHtml(inc.incomeTypeNm)}</span></span>
+  변경후:                         <span class="min-w-0">${inTypeBadge(inc.incomeTypeCd, inc.incomeTypeNm)}</span>
+[2026-10-05 01:09:30] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                 const color = IN_TYPE_COLORS[i % IN_TYPE_COLORS.length];
+  변경후:                 const color = inTypeTone(t.incomeTypeCd).dot;
+[2026-10-05 01:51:58] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\respond-in-korean.md
+  변경전: 
+  변경후: 
+[2026-10-05 01:58:24] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전: 
+  변경후: 
+[2026-10-05 01:59:54] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전: <span class="w-2.5 h-2.5 shrink-0 rounded-full ${f.bar}"></span>
+  변경후: <span class="w-2 h-2 shrink-0 rounded-full ${f.bar}"></span>
+[2026-10-05 02:02:59] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                         <div class="min-w-0 flex-1">
+  변경후:                         <!-- 한 줄: 내용(길면 말줄임) → 할부 회차 → 종류 배지. 배지는 줄지 않고 내용만 줄어든다 -->
+[2026-10-05 02:05:49] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         <div class="grid grid-cols-2 gap-6 items-start">
+  변경후:         <!-- 월별 수입·지출 추이 — 선택한 달까지 최근 12개월. 지출 = 직접 지출 + 고정지출 (두 선의 간격 = 남은 금액) -->
+[2026-10-05 02:06:37] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         // 흐름 막대 3색 — 색약 검증(validate_palette) 통과 조합: gold / blush / sky
+  변경후:         /*
+[2026-10-05 02:06:38] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                 ? DB_FLOW.filter(f => values[f.key] > 0).map(f => {
+  변경후:                 ? DB_FLOW.filter(f => f.fill && values[f.key] > 0).map(f => {
+[2026-10-05 02:06:39] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         /* ───────────────────────────── 임시 데이터 끝 ───────────────────────── */
+  변경후:         /** [임시] 월별 추이 목업 — 그 달 수입·총지출(직접+고정). 위 DB_MOCK 이 있는 달은 그 값을 쓴다 */
+[2026-10-05 02:06:40] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         /** [임시] 목업에서 그 달 데이터를 꺼내 그린다. 연동 시 GET /dashboard/data?yearMonth= 로 교체 */
+  변경후:         /** 축 금액 표기 — 1억 이상은 '억', 그 아래는 '만' 단위 */
+[2026-10-05 02:06:41] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             dbRenderTiles(d);
+  변경후:             dbRenderTiles(d);
+[2026-10-05 02:06:42] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         document.getElementById('btn-db-next-month').addEventListener('click', () => moveDbMonth(1));
+  변경후:         document.getElementById('btn-db-next-month').addEventListener('click', () => moveDbMonth(1));
+[2026-10-05 02:07:41] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             { key: 'remaining', label: '남은 금액', bar: 'bg-cream-border', fill: false },
+  변경후:             // 범례 점은 빈 트랙과 같은 뜻의 '빈 원'(테두리만)으로 그려 배경 위에서도 보이게 한다
+[2026-10-05 02:07:42] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전: min-w-[9rem]
+  변경후: min-w-36
+[2026-10-05 02:08:20] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         /** 0부터 시작하는 깔끔한 눈금 간격 (1·2·2.5·5 × 10^n) */
+  변경후:         /**
+[2026-10-05 02:08:21] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             dbTrendPoints = points;
+  변경후:             dbTrendPoints = points;
+[2026-10-05 02:08:22] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             const nearest = clientX => {
+  변경후:             const nearest = clientX => {
+[2026-10-05 02:08:23] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전: class="block w-full h-full overflow-visible" role="img" aria-label="최근 12개월 월별 수입과 지출 추이">
+  변경후: class="block w-full h-full overflow-visible" role="group" aria-label="최근 12개월 월별 수입과 지출 추이">
+[2026-10-05 02:10:05] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\e0539ac2-051e-4e30-a7b5-4de7a2670940\scratchpad\trend-chart.js
+  변경전: 
+  변경후: 
+[2026-10-05 02:10:31] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         let dbTrendPoints = [];
+  변경후:         let dbTrendPoints = [];
+[2026-10-05 02:10:32] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             const pad = { top: 12, right: 44, bottom: 26, left: 44 };
+  변경후:             dbTrendWidth = width;
+[2026-10-05 02:10:33] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             if (document.getElementById('db-trend')) dbRenderTrend(dbTrendPoints, false);
+  변경후:             // 관찰 시작 직후의 첫 콜백(폭 변화 없음)이 처음 그리기 애니메이션을 끊지 않게, 폭이 바뀐 경우만 다시 그린다
+[2026-10-05 02:25:57] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             if (d) return { yearMonth, income: d.incomeTotal, expense: d.expenseTotal + d.fixedExpenseTotal };
+  변경후:             if (d) return { yearMonth, income: d.incomeTotal, directExpense: d.expenseTotal, expense: d.expenseTotal + d.fixedExpenseTotal };
+[2026-10-05 02:25:58] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         const DB_TREND_MONTHS = 12;
+  변경후:         const DB_TREND_MONTHS = 6;
+[2026-10-05 02:25:59] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             dbRenderTrend(dbTrendFor(dbYearMonth), true);
+  변경후:             const trend = dbTrendFor(dbYearMonth);
+[2026-10-05 02:26:35] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         /** [임시] 선택한 달까지 최근 12개월 추이. 연동 시 서버 응답으로 교체 */
+  변경후:         /** [임시] 선택한 달까지 최근 6개월 추이. 연동 시 서버 응답으로 교체 */
+[2026-10-05 02:26:36] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         window.__dbTrendObserver = new ResizeObserver(() => {
+  변경후:         window.__dbTrendObserver = new ResizeObserver(() => {
+[2026-10-05 02:31:37] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                     <!-- 범례 — 선 차트라 사각형 대신 짧은 선 키 -->
+  변경후:                     <!-- 범례 — 선 차트라 사각형 대신 짧은 선 키. 누르면 그 선을 숨기거나 다시 보여준다 -->
+[2026-10-05 02:32:34] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\e0539ac2-051e-4e30-a7b5-4de7a2670940\scratchpad\trend-v3.js
+  변경전: 
+  변경후: 
+[2026-10-05 02:32:48] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             DB_TREND.forEach(s => {
+  변경후:             // 범례로 숨긴 선은 툴팁에서도 뺀다
+[2026-10-05 02:32:49] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             const gap = p.income - p.expense;
+  변경후:             // 차액은 두 선이 모두 보일 때만 의미가 있다
+[2026-10-05 02:33:01] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             const draw = factor => {
+  변경후:             // 큰 차트와 같은 규칙: enter 는 바닥에서, update 는 지금 그려진 위치에서 새 위치로 (1000ms easeOutQuart)
+[2026-10-05 02:33:23] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         document.getElementById('btn-db-next-month').addEventListener('click', () => moveDbMonth(1));
+  변경후:         document.getElementById('btn-db-next-month').addEventListener('click', () => moveDbMonth(1));
+[2026-10-05 02:33:37] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                 const toY = points.map(p => y(p[s.key]));
+  변경후:                 // 숨긴 선은 바닥으로 내려가며 사라진다 (새 y축 범위 밖으로 삐져나가지 않게). 다시 켜면 바닥에서 솟아오른다
+[2026-10-05 02:34:52] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             /** 진행률 e(0~1)만큼 from → to 사이 모양으로 그리고, 지금 그려진 상태를 기록한다 */
+  변경후:             /*
+[2026-10-05 02:34:53] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                     sr.g.style.opacity = opacity;
+  변경후:                     sr.g.style.opacity = opacity;
+[2026-10-05 02:39:06] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         function dbRenderSpark(svgId, values, color, mode) {
+  변경후:         function dbRenderSpark(svgId, values, color, mode, months, format) {
+[2026-10-05 02:39:08] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             svg.append(area, line, dot);
+  변경후:             svg.append(area, line, dot);
+[2026-10-05 02:40:00] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             document.getElementById('db-flow-bar').innerHTML = base > 0
+  변경후:             // 막대 조각은 한 번만 만들고 폭만 바꾼다 — 처음엔 0에서 차오르고, 월 이동 땐 지금 길이에서 새 길이로 움직인다
+[2026-10-05 02:40:01] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             const bar = document.getElementById('db-usage-bar');
+  변경후:             const bar = document.getElementById('db-usage-bar');
+[2026-10-05 02:40:03] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                             <div class="h-full rounded-full ${dot}" style="width:${rate}%"></div>
+  변경후:                             <div class="h-full rounded-full ${dot}" style="width:0%" data-grow="${rate}"></div>
+[2026-10-05 02:40:04] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전: <div id="db-usage-bar" class="h-full rounded-full bg-sage transition-all" style="width:0%"></div>
+  변경후: <div id="db-usage-bar" class="h-full rounded-full bg-sage" style="width:0%"></div>
+[2026-10-05 02:40:16] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                             <div class="h-full rounded-full ${dot}" style="width:0%" data-grow="${rate}"></div>
+  변경후:                             <div class="h-full rounded-full ${dot}" style="width:0%" data-grow="${rate}"></div>
+[2026-10-05 02:40:17] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         function dbShiftMonth(yearMonth, delta) {
+  변경후:         function dbShiftMonth(yearMonth, delta) {
+[2026-10-05 02:44:16] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         function moveDbMonth(delta) {
+  변경후:         /** 대시보드는 이번 달까지만 본다 — 이번 달보다 뒤로는 이동하지 않는다 */
+[2026-10-05 02:44:17] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         let dbYearMonth = dbMockMonth(0);
+  변경후:         // 이번 달 'YYYY-MM'. 대시보드는 이번 달까지만 이동할 수 있다
+[2026-10-05 02:44:25] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             if (sidebarLabel) sidebarLabel.textContent = label;
+  변경후:             if (sidebarLabel) sidebarLabel.textContent = label;
+[2026-10-05 02:48:41] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         let inYearMonth = INCOME_YEAR_MONTH;   // 'YYYY-MM' — 화면에 그려진 월
+  변경후:         // 이번 달 'YYYY-MM'. 수입은 실제로 들어온 돈이라 이번 달보다 뒤로는 이동하지 않는다
+[2026-10-05 02:48:42] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:             document.getElementById('in-summary-month').textContent = `${m}월`;
+  변경후:             document.getElementById('in-summary-month').textContent = `${m}월`;
+[2026-10-05 02:48:43] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         /** 월 이동. 실패하면 요청 월을 화면에 그려진 월로 되돌린다 */
+  변경후:         /** 월 이동 (이번 달까지만). 실패하면 요청 월을 화면에 그려진 월로 되돌린다 */
+[2026-10-05 02:51:20] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\calendar.js
+  변경전:         const minDate = id === 'to'   ? (CAL.from ? CAL.from.date : '') : '';
+  변경후:         const minDate = id === 'to'   ? (CAL.from ? CAL.from.date : '') : '';
+[2026-10-05 02:51:21] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\calendar.js
+  변경전:         reset(id) {
+  변경후:         reset(id) {
+[2026-10-05 02:51:37] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\income\dto\AddIncomeRequest.java
+  변경전:         @NotNull(message = "소득일자는 필수입니다.")
+  변경후:         // 수입은 실제로 들어온 돈만 기록한다 — 오늘 이후 날짜는 받지 않는다
+[2026-10-05 02:51:38] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\income\dto\AddIncomeRequest.java
+  변경전: import jakarta.validation.constraints.NotNull;
+  변경후: import jakarta.validation.constraints.NotNull;
+[2026-10-05 02:51:40] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:                 Toast.error('소득종류, 소득일자, 내용, 금액을 모두 입력해주세요.');
+  변경후:                 Toast.error('소득종류, 소득일자, 내용, 금액을 모두 입력해주세요.');
+[2026-10-05 02:51:41] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\income\index.html
+  변경전:         CalendarPicker.init(['in-income-dt'], 'cream');
+  변경후:         CalendarPicker.init(['in-income-dt'], 'cream');
+[2026-10-05 02:51:52] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\income\dto\AddIncomeRequestTest.java
+  변경전: 
+  변경후: 
+[2026-10-05 02:53:00] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         function dbRenderRecent(list) {
+  변경후:         /** 최근 내역이 카드 높이를 넘고 아직 끝까지 내리지 않았으면 아래 그라데이션을 보여준다 */
+[2026-10-05 02:53:01] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         document.querySelectorAll('[data-trend-toggle]').forEach(btn => btn.addEventListener('click', () => {
+  변경후:         document.getElementById('db-recent-list').addEventListener('scroll', dbSyncRecentFade, { passive: true });
+[2026-10-05 02:53:02] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                 dbRenderSparkCards(dbSparkTrend, 'none');
+  변경후:                 dbRenderSparkCards(dbSparkTrend, 'none');
+[2026-10-05 02:58:09] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         /**
+  변경후:         /**
+[2026-10-05 02:58:10] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             document.getElementById('db-income').textContent = dbFormatWon(d.incomeTotal);
+  변경후:             dbTween(document.getElementById('db-income'), d.incomeTotal, dbFormatWon);
+[2026-10-05 02:58:11] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             document.getElementById('db-flow-legend').innerHTML = DB_FLOW.map(f => {
+  변경후:             // 범례도 한 번만 만들고 숫자만 카운트로 바꾼다 (월 이동 때 숫자가 이어서 움직이게)
+[2026-10-05 02:58:55] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:                         <span class="shrink-0 text-sm font-semibold whitespace-nowrap ${income ? 'text-sage' : 'text-ink'}">${income ? '+' : '-'}${dbFormatWon(r.amount)}</span>
+  변경후:                         <span class="shrink-0 text-sm font-semibold whitespace-nowrap ${income ? 'text-sage' : 'text-ink'}">${income ? '+' : '-'}${dbFormatWon(r.amount)}</span>
+[2026-10-05 02:59:50] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             // 이번 달에 없는 카테고리 줄은 지운다
+  변경후:             // 이번 달에 없는 카테고리 줄은 지운다
+[2026-10-05 03:03:13] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             return d;
+  변경후:             return d;
+[2026-10-05 03:11:15] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\income\service\IncomeService.java
+  변경전:     /** 해당 월 수입 합계 (지출 화면 요약용) */
+  변경후:     /**
+[2026-10-05 03:11:16] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\income\service\IncomeService.java
+  변경전: import java.util.Objects;
+  변경후: import java.util.Objects;
+[2026-10-05 03:11:17] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\service\ExpenseService.java
+  변경전:     /** 해당 계좌를 사용 중인(삭제되지 않은) 지출이 있는지 확인 */
+  변경후:     /**
+[2026-10-05 03:11:18] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\service\ExpenseService.java
+  변경전: import java.util.Set;
+  변경후: import java.util.Set;
+[2026-10-05 03:11:19] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\fixedexpense\service\FixedExpenseService.java
+  변경전:         fixedExpense.setUpdUserId(loginId);
+  변경후:         fixedExpense.setUpdUserId(loginId);
+[2026-10-05 03:12:08] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\dashboard\dto\DashboardResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:12:09] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\dashboard\dto\DashboardRecentResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:12:10] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\dashboard\dto\DashboardTrendResponse.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:12:10] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\dashboard\service\DashboardService.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:12:11] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\dashboard\facade\DashboardFacade.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:12:12] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\dashboard\controller\DashboardController.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:12:13] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\home\controller\HomeController.java
+  변경전:     /** 메인 페이지 뷰 반환 */
+  변경후: 
+[2026-10-05 03:12:55] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\fixedexpense\service\FixedExpenseMonthlyTotalsTest.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:12:56] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\dashboard\service\DashboardServiceTest.java
+  변경전: 
+  변경후: 
+[2026-10-05 03:13:05] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\service\ExpenseServiceTest.java
+  변경전:         assertThat(s.usageRate()).isNull();
+  변경후:         assertThat(s.usageRate()).isNull();
+[2026-10-05 03:14:15] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         function dbRenderTiles(d) {
+  변경후:         /** 요약 타일 — 남은 금액·사용률은 서버(지출 월 요약과 같은 규칙) 값을 그대로 쓴다 */
+[2026-10-05 03:14:16] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             const rate = available > 0 ? Math.round((d.expenseTotal / available) * 100) : null;
+  변경후:             const rate = d.usageRate == null ? null : Number(d.usageRate);
+[2026-10-05 19:49:15] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\resources\templates\setting\index.html
+  변경전: 
+  변경후: 
+[2026-10-05 19:49:25] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css
+  변경전:         @apply absolute top-0.75 left-0.75 w-3 h-3 text-white opacity-0 peer-checked:opacity-100 transition;
+  변경후:         @apply absolute top-0.75 left-0.75 w-3 h-3 text-white opacity-0 peer-checked:opacity-100 transition;
+[2026-10-05 19:49:40] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:             const seq = ++dbLoadSeq;
+  변경후:             const seq = ++dbLoadSeq;
+[2026-10-05 19:49:42] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\templates\dashboard\index.html
+  변경전:         function dbDaysForAverage(yearMonth) {
+  변경후:         function dbDaysForAverage(yearMonth) {
+[2026-10-05 19:54:38] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\init\DefaultCodeInitializer.java
+  변경전: 
+  변경후: 
+[2026-10-05 19:54:56] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\init\DefaultCodeInitializerTest.java
+  변경전: 
+  변경후: 
+[2026-10-05 20:03:48] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\user\model\UserJoinForm.java
+  변경전:     @Email(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "올바른 이메일 형식이 아닙니다.")
+  변경후:     // 선택 항목. 폼은 빈 입력을 ""로 보내고 @Email 의 regexp 는 ""에도 적용되므로 빈 값(^$)을 허용한다
+[2026-10-05 20:42:08] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html
+  변경전:                 <!-- 기준일·종료일은 함께 읽어야 하므로 한 행에 묶고 간격을 좁힌다 -->
+  변경후:                 <!-- 기준일·종료일은 함께 읽어야 하므로 한 행에 묶는다. 위 행과 열 경계를 맞추려고 같은 grid-cols-2 gap-4 를 쓴다 -->
+[2026-10-05 20:42:10] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html
+  변경전:                         <label class="block text-xs font-medium text-ink-soft mb-1.5">종료일 <span class="font-normal text-ink-muted">(선택)</span></label>
+  변경후:                         <!-- 종료일·기준일·주기가 모두 정해지면 총 회차를 라벨 오른쪽에 즉시 보여준다 (별도 열을 두면 입력 폭이 위 행보다 짧아진다) -->
+[2026-10-05 20:42:12] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html
+  변경전:                     <!-- 종료일·기준일·주기가 모두 정해지면 총 회차를 즉시 보여준다 -->
+  변경후:                 </div>
+[2026-10-05 20:44:35] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전: icon: '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/>' }, // 계좌
+  변경후: icon: '<path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/>' }, // 계좌 (저금통)
+[2026-10-05 20:44:37] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전: icon: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>' }, // 현금
+  변경후: icon: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>' }, // 현금 (동전)
+[2026-10-05 20:48:05] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:                     <span class="flex items-center gap-2.5 min-w-0">
+  변경후:                     <span class="text-sm text-ink truncate">${escapeHtml(a.accountNm)}</span>
+[2026-10-05 21:09:20] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css
+  변경전: /* 토스트가 화면 밖으로 나간 동안 가로 스크롤이 생기지 않도록 막는다.
+  변경후: /* 로그인·회원가입 왼쪽 브랜드 패널의 '잔잔한 수면' 배경 (templates/login/index.html, templates/user/join.html).
+[2026-10-05 21:09:37] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\75a0d241-37f4-4b47-b2fc-ad2cc5127a2f\scratchpad\login-left.html
+  변경전: 
+  변경후: 
+[2026-10-05 21:09:42] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\75a0d241-37f4-4b47-b2fc-ad2cc5127a2f\scratchpad\mobile-logo.html
+  변경전: 
+  변경후: 
+[2026-10-05 21:10:54] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css
+  변경전: linear-gradient(180deg, #F5F3EF 0%,
+  변경후: linear-gradient(180deg, var(--color-bg) 0%,
+[2026-10-05 21:10:55] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css
+  변경전: background: rgb(220 163 47 / .18); animation-delay
+  변경후: background: color-mix(in oklch, var(--color-gold) 18%, transparent); animation-delay
+[2026-10-05 21:10:56] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css
+  변경전: border: 1.5px solid oklch(0.58 0.1 152 / .5);
+  변경후: border: 1.5px solid color-mix(in oklch, var(--color-green) 50%, transparent);
+[2026-10-07 20:53:42] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\account-use-at-plan.md
+  변경전: description: "계좌·카드 사용/미사용(USE_AT) 전환 기능 — 결정 사항과 보류 이유 (2026-10-05 결정, 미구현)"
+  변경후: description: "계좌·카드 사용/미사용(USE_AT) 전환 기능 — 결정 사항과 구현 규칙 (2026-10-05 구현 완료)"
+[2026-10-07 21:12:49] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\config\HtmxAwareAuthenticationEntryPoint.java
+  변경전: 
+  변경후: 
+[2026-10-07 21:12:57] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\ajax.js
+  변경전:         const res = await fetch(url, { ...opts, headers });
+  변경후:         const res = await fetch(url, { ...opts, headers });
+[2026-10-07 21:13:04] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\HtmxAwareAuthenticationEntryPointTest.java
+  변경전: 
+  변경후: 
+[2026-10-07 21:29:38] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\security\LoginUser.java
+  변경전: 
+  변경후: 
+[2026-10-07 21:29:45] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\config\UserIdTenantResolver.java
+  변경전: 
+  변경후: 
+[2026-10-07 21:29:48] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\service\UserSecurityService.java
+  변경전:         return org.springframework.security.core.userdetails.User.builder()
+  변경후:         // USER_ID 를 principal 에 담아 업무 데이터 조회의 사용자 조건(tenant)으로 쓴다
+[2026-10-07 21:30:17] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\auth\service\UserSecurityServiceTest.java
+  변경전:     private UserDetails load(String useAt) {
+  변경후:     private UserDetails load(String useAt) {
+[2026-10-07 21:30:28] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\UserIdTenantResolverTest.java
+  변경전: 
+  변경후: 
+[2026-10-07 21:30:36] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\UserTenantIsolationTest.java
+  변경전: 
+  변경후: 
+[2026-10-07 21:31:07] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\security\LoginUser.java
+  변경전:     public LoginUser(
+  변경후:     /** USER_ID 와 로그인 정보를 담은 principal 생성 */
+[2026-10-07 23:30:06] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\application.properties
+  변경전: spring.application.name=expenseTracker
+  변경후: spring.application.name=expenseTracker
+[2026-10-07 23:46:43] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\run-jar.bat
+  변경전: 
+  변경후: 

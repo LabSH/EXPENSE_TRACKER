@@ -30,6 +30,8 @@ public record AddFixedExpenseRequest(
         // 종료일(선택). null이면 무기한. anchorDt 이상인지는 Service에서 검증
         LocalDate endDt,
 
+        // 첨부파일 그룹ID(선택) — 서버가 발급한 UUID 만 허용. 소유자 검증은 AttachFileService.validateGroupOwner
+        @Pattern(regexp = "^$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", message = "첨부파일 정보가 올바르지 않습니다.")
         String fileGroupId,
 
         @NotNull(message = "금액은 필수입니다.")

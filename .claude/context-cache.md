@@ -1,20 +1,20 @@
-- [23:42] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |         /**
-- [23:45] [session:901d6498-2362-4355-a275-fad48f060461] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |         /** 파일ID 목록을 병렬 삭제 (best-effort). 
-- [23:45] [session:901d6498-2362-4355-a275-fad48f060461] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\file.js |             document.body.appendChild(a);
-- [23:46] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\exception\BusinessException.java | package com.expenseTracker.common.exception;
-- [23:46] [session:8285a0b0-5b49-4a4d-9eef-613696a74fdb] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\layout.js | let currentActiveNav = 'dashboard';
-- [23:46] [session:8285a0b0-5b49-4a4d-9eef-613696a74fdb] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\admin-nav.js |         var btn = document.getElementById('sidebar-toggle');
-- [23:47] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\advice\GlobalExceptionHandler.java | package com.expenseTracker.common.advice;
-- [23:48] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\TempExceptionHandlerTest.java | package com.expenseTracker;
-- [23:48] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\advice\GlobalExceptionHandlerTest.java | package com.expenseTracker.common.advice;
-- [23:49] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\advice\GlobalExceptionHandlerTest.java | /** Ajax 오류 응답에 내부 정보(SQL/JPQL 등)가 섞
-- [23:51] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |             const amountVal = document.getElementById('fe-am
-- [23:51] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |                         <label class="block text-xs font-med
-- [23:51] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |                         <label class="block text-xs font-med
-- [23:51] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |                         <label class="block text-xs font-med
-- [23:51] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |                     <label class="block text-xs font-medium 
-- [23:51] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |                     <label class="block text-xs font-medium 
-- [23:53] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\fixedexpense\service\FixedExpenseService.java |     /**
-- [23:53] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\fixedexpense\facade\FixedExpenseFacade.java |     /** 고정지출 화면 우측 패널 데이터(전체 �
-- [23:53] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\fixedexpense\controller\FixedExpenseController.java |     /** 고정지출 우측 패널 데이터(이번 달 요�
-- [23:53] [session:b7bbd5e3-5742-44b4-a2d6-dcf315d40562] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fixed-expense\index.html |         /**
+- [20:48] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js |                     <span class="text-sm text-ink truncate">
+- [21:09] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | /* 로그인·회원가입 왼쪽 브랜드 패널의 '잔�
+- [21:09] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\75a0d241-37f4-4b47-b2fc-ad2cc5127a2f\scratchpad\login-left.html |     <!-- ────────── 왼쪽: 잔잔한 �
+- [21:09] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\75a0d241-37f4-4b47-b2fc-ad2cc5127a2f\scratchpad\mobile-logo.html |         <!-- 모바일 로고 -->
+- [21:10] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | linear-gradient(180deg, var(--color-bg) 0%,
+- [21:10] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | background: color-mix(in oklch, var(--color-gold) 18%, trans
+- [21:10] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | border: 1.5px solid color-mix(in oklch, var(--color-green) 5
+- [20:53] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\account-use-at-plan.md | description: "계좌·카드 사용/미사용(USE_AT) 전환
+- [21:12] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\config\HtmxAwareAuthenticationEntryPoint.java | package com.expenseTracker.common.config;
+- [21:12] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\ajax.js |         const res = await fetch(url, { ...opts, headers });
+- [21:13] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\HtmxAwareAuthenticationEntryPointTest.java | package com.expenseTracker.common.config;
+- [21:29] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\security\LoginUser.java | package com.expenseTracker.auth.security;
+- [21:29] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\config\UserIdTenantResolver.java | package com.expenseTracker.common.config;
+- [21:29] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\service\UserSecurityService.java |         // USER_ID 를 principal 에 담아 업무 데이터
+- [21:30] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\auth\service\UserSecurityServiceTest.java |     private UserDetails load(String useAt) {
+- [21:30] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\UserIdTenantResolverTest.java | package com.expenseTracker.common.config;
+- [21:30] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\UserTenantIsolationTest.java | package com.expenseTracker.common.config;
+- [21:31] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\security\LoginUser.java |     /** USER_ID 와 로그인 정보를 담은 principal 생
+- [23:30] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\application.properties | spring.application.name=expenseTracker
+- [23:46] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\run-jar.bat | @echo off

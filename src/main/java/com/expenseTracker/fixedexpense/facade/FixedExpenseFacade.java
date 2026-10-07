@@ -37,7 +37,7 @@ public class FixedExpenseFacade {
     public void deleteFixedExpense(String loginId, Long fixedExpenseId) {
         String fileGroupId = fixedExpenseService.deleteFixedExpense(loginId, fixedExpenseId);
         if (fileGroupId != null && !fileGroupId.isBlank()) {
-            attachFileService.deleteByGroup(fileGroupId);
+            attachFileService.deleteByGroup(fileGroupId, loginId);
         }
     }
 
@@ -51,9 +51,14 @@ public class FixedExpenseFacade {
         return fixedExpenseService.findUpcoming(loginId, keyword, accountId, expenseCycleCd);
     }
 
-    /** 고정지출 계좌 드롭다운 옵션 조회 (라벨이 조립된 CodeResponse 형태) */
+    /** 고정지출 계좌 입력 드롭다운 옵션 조회 — 사용 중인 계좌만 (라벨이 조립된 CodeResponse 형태) */
     public List<CodeResponse> findAccountOptions(String loginId) {
         return accountService.findMyAccountOptions(loginId);
+    }
+
+    /** 고정지출 계좌 필터 드롭다운 옵션 — 미사용 계좌에 걸린 내역도 찾을 수 있도록 전체 */
+    public List<CodeResponse> findAccountFilterOptions(String loginId) {
+        return accountService.findMyAccountFilterOptions(loginId);
     }
 
     /** 지출주기 공통코드 목록 조회 */
@@ -74,12 +79,14 @@ public class FixedExpenseFacade {
 
     /** 고정지출 등록 */
     public FixedExpenseResponse addFixedExpense(String loginId, AddFixedExpenseRequest req) {
+        attachFileService.validateGroupOwner(req.fileGroupId(), loginId);
         return fixedExpenseService.addFixedExpense(loginId, req.accountId(), req.autoPayAt(), req.expenseCycleCd(),
                 req.categoryCd(), req.anchorDt(), req.endDt(), req.fileGroupId(), req.amount(), req.content(), req.memo());
     }
 
     /** 고정지출 수정 */
     public FixedExpenseResponse updateFixedExpense(String loginId, Long fixedExpenseId, AddFixedExpenseRequest req) {
+        attachFileService.validateGroupOwner(req.fileGroupId(), loginId);
         return fixedExpenseService.updateFixedExpense(loginId, fixedExpenseId, req.accountId(), req.autoPayAt(),
                 req.expenseCycleCd(), req.categoryCd(), req.anchorDt(), req.endDt(), req.fileGroupId(), req.amount(), req.content(), req.memo());
     }

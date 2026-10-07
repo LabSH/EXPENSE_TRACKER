@@ -2,156 +2,1118 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="content">
-
-    <main id="main-area" class="flex-1 overflow-y-auto h-screen p-9">
-
-        <!-- 헤더 -->
-        <div class="flex justify-between items-start mb-8">
-            <div class="flex items-center gap-3.5">
-                <button id="btn-toggle-sidebar" class="w-8 h-8 rounded-xl border border-cream-border bg-cream-surface flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors shrink-0">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h12"/></svg>
-                </button>
-                <div>
-                    <h1 id="page-title" class="font-bold text-ink tracking-tight text-3xl"></h1>
-                    <div class="flex items-center gap-2 mt-1.5">
-                        <button id="btn-prev-month" class="w-6 h-6 rounded-lg border border-cream-border flex items-center justify-center text-ink-muted hover:bg-cream-subtle transition-colors">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                        </button>
-                        <span id="month-nav-label" class="text-xs text-ink-muted w-20 text-center"></span>
-                        <button id="btn-next-month" class="w-6 h-6 rounded-lg border border-cream-border flex items-center justify-center text-ink-muted hover:bg-cream-subtle transition-colors">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <button id="btn-open-modal" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-md shadow-sage/30 border border-transparent">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-                내역 추가
+    <main class="flex-1 overflow-y-auto h-screen p-9">
+        <!-- 헤더 — 수입·지출 화면과 같은 형식 + 월 이동 -->
+        <div class="flex items-center gap-3.5 mb-8">
+            <button onclick="toggleSidebar()" class="w-8 h-8 rounded-xl border border-cream-border bg-cream-surface flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h12"/></svg>
             </button>
+            <h1 class="font-bold text-ink tracking-tight text-3xl">대시보드</h1>
+            <div class="flex items-center gap-0.5 ml-2">
+                <button id="btn-db-prev-month" type="button" title="이전 달"
+                        class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span id="db-month-label" class="min-w-[5.5rem] text-center text-sm font-semibold text-ink">-</span>
+                <button id="btn-db-next-month" type="button" title="다음 달"
+                        class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-ink-muted">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
         </div>
 
-        <!-- 요약 카드 -->
-        <div class="grid grid-cols-3 gap-4 mb-8" id="summary-cards"></div>
-
-        <!-- 메인 그리드 -->
-        <div class="grid gap-5" style="grid-template-columns:1fr 288px">
-            <div class="flex flex-col gap-5">
-                <div id="chart-section" class="bg-cream-surface border border-cream-border rounded-2xl p-6">
-                    <h3 class="text-sm font-semibold text-ink mb-5">이번 달 수입 분석</h3>
-                    <div id="donut-chart"></div>
-                </div>
-                <div class="bg-cream-surface border border-cream-border rounded-2xl p-6">
-                    <div class="flex justify-between items-center mb-1">
-                        <h3 class="text-sm font-semibold text-ink">최근 내역</h3>
-                        <button class="text-xs font-medium text-sage hover:opacity-70 transition-opacity">전체보기 →</button>
+        <!-- 요약 타일 4개 — 값은 글자 토큰(ink), 색은 증감 표시에만 -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="bg-cream-surface border border-cream-border rounded-2xl px-6 py-5">
+                <p class="text-xs font-medium text-ink-soft mb-1">수입</p>
+                <p id="db-income" class="text-2xl font-bold text-ink tracking-tight">-</p>
+                <p class="mt-1 text-xs text-ink-soft">지난달 대비 <span id="db-income-diff" class="font-semibold">-</span></p>
+            </div>
+            <div class="bg-cream-surface border border-cream-border rounded-2xl px-6 py-5">
+                <p class="text-xs font-medium text-ink-soft mb-1">지출</p>
+                <p id="db-expense" class="text-2xl font-bold text-ink tracking-tight">-</p>
+                <p class="mt-1 text-xs text-ink-soft">지난달 대비 <span id="db-expense-diff" class="font-semibold">-</span></p>
+            </div>
+            <div class="bg-cream-surface border border-cream-border rounded-2xl px-6 py-5">
+                <p class="text-xs font-medium text-ink-soft mb-1">고정지출</p>
+                <p id="db-fixed" class="text-2xl font-bold text-ink tracking-tight">-</p>
+                <p class="mt-1 text-xs text-ink-soft">이번 달 결제 예정</p>
+            </div>
+            <div class="bg-cream-surface border border-cream-border rounded-2xl px-6 py-5">
+                <p class="text-xs font-medium text-ink-soft mb-1">남은 금액</p>
+                <p id="db-remaining" class="text-2xl font-bold text-ink tracking-tight">-</p>
+                <!-- 가용 금액(수입 − 고정지출) 사용률 미터. 예산 기능이 생기기 전까지 예산 카드를 대신한다 -->
+                <div class="mt-2 flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-cream-subtle overflow-hidden">
+                        <div id="db-usage-bar" class="h-full rounded-full bg-sage" style="width:0%"></div>
                     </div>
-                    <div id="transactions-list"></div>
-                </div>
-            </div>
-            <div class="flex flex-col gap-5">
-                <div class="bg-cream-surface border border-cream-border rounded-2xl p-6">
-                    <h3 class="text-sm font-semibold text-ink mb-5">카테고리별 지출</h3>
-                    <div id="categories-list"></div>
-                </div>
-                <div class="bg-cream-surface border border-cream-border rounded-2xl p-6">
-                    <h3 class="text-sm font-semibold text-ink mb-4">이번 달 예산</h3>
-                    <div id="budget-donut"></div>
+                    <span id="db-usage-label" class="shrink-0 text-xs text-ink-muted">-</span>
                 </div>
             </div>
         </div>
 
+        <!--
+            추이 영역 — 좌: 월별 수입·지출(6개월), 우: 스파크라인 카드 2개(높이 반씩).
+            지출 = 직접 지출 + 고정지출 (두 선의 간격 = 남은 금액)
+        -->
+        <div id="db-trend-row" class="grid grid-cols-2 gap-6 mb-6">
+            <div class="bg-cream-surface border border-cream-border rounded-2xl">
+                <div class="px-6 py-4 border-b border-cream-border flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-ink">월별 수입·지출 <span class="ml-1 text-xs font-normal text-ink-muted">최근 6개월</span></h3>
+                    <!-- 범례 — 선 차트라 사각형 대신 짧은 선 키. 누르면 그 선을 숨기거나 다시 보여준다 -->
+                    <div class="flex items-center gap-1 text-xs text-ink-soft">
+                        <button type="button" data-trend-toggle="income" aria-pressed="true"
+                                class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-cream-subtle transition-colors aria-[pressed=false]:text-ink-muted aria-[pressed=false]:line-through">
+                            <span class="w-3.5 h-0.5 rounded-full bg-sky"></span>수입
+                        </button>
+                        <button type="button" data-trend-toggle="expense" aria-pressed="true"
+                                class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-cream-subtle transition-colors aria-[pressed=false]:text-ink-muted aria-[pressed=false]:line-through">
+                            <span class="w-3.5 h-0.5 rounded-full bg-blush"></span>지출 (고정지출 포함)
+                        </button>
+                    </div>
+                </div>
+                <div class="px-6 pt-4 pb-3">
+                    <div id="db-trend" class="relative h-56">
+                        <svg id="db-trend-svg" class="block w-full h-full overflow-visible" role="group" aria-label="최근 6개월 월별 수입과 지출 추이"></svg>
+                        <!-- 툴팁 — 값은 진하게, 항목명은 보조. 내용은 textContent 로만 채운다 -->
+                        <div id="db-trend-tooltip" class="hidden absolute top-0 z-10 pointer-events-none transition-all duration-150 ease-out min-w-36 px-3 py-2 rounded-xl border border-cream-border bg-cream-surface shadow-lg"></div>
+                    </div>
+                    <!-- 표 보기 (스크린리더용). 툴팁·그래프 없이도 모든 값에 닿을 수 있게 한다 -->
+                    <table class="sr-only">
+                        <caption>최근 6개월 월별 수입과 지출</caption>
+                        <thead><tr><th scope="col">월</th><th scope="col">수입</th><th scope="col">지출</th></tr></thead>
+                        <tbody id="db-trend-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 스파크라인 카드 2개 — 왼쪽 차트 높이에 맞춰 반씩 나눈다. 값 + 지난달 대비 배지 + 최근 6개월 흐름 -->
+            <div class="grid grid-rows-2 gap-6">
+                <div class="bg-cream-surface border border-cream-border rounded-2xl px-6 py-5 flex flex-col">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-medium text-ink-soft">일평균 지출 <span class="font-normal text-ink-muted">· 고정지출 제외</span></p>
+                            <p id="db-daily-value" class="mt-0.5 text-2xl font-bold text-ink tracking-tight">-</p>
+                        </div>
+                        <span id="db-daily-badge" class="shrink-0 px-2 py-1 rounded-full text-2xs-1 font-semibold">-</span>
+                    </div>
+                    <div class="relative flex-1 min-h-14 mt-3">
+                        <svg id="db-daily-spark" class="absolute inset-0 w-full h-full overflow-visible" role="group" aria-label="최근 6개월 일평균 지출 추이"></svg>
+                        <!-- 스파크라인 툴팁 — 세로줄 어디서든 가장 가까운 달을 잡는다 (interaction index / intersect false) -->
+                        <div id="db-daily-spark-tip" class="hidden absolute -top-8 z-10 pointer-events-none whitespace-nowrap px-2 py-1 rounded-lg border border-cream-border bg-cream-surface shadow-sm text-2xs-1"></div>
+                    </div>
+                </div>
+                <div class="bg-cream-surface border border-cream-border rounded-2xl px-6 py-5 flex flex-col">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-medium text-ink-soft">남은 금액 <span class="font-normal text-ink-muted">· 수입 − 고정지출 − 지출</span></p>
+                            <p id="db-left-value" class="mt-0.5 text-2xl font-bold text-ink tracking-tight">-</p>
+                        </div>
+                        <span id="db-left-badge" class="shrink-0 px-2 py-1 rounded-full text-2xs-1 font-semibold">-</span>
+                    </div>
+                    <div class="relative flex-1 min-h-14 mt-3">
+                        <svg id="db-left-spark" class="absolute inset-0 w-full h-full overflow-visible" role="group" aria-label="최근 6개월 남은 금액 추이"></svg>
+                        <!-- 스파크라인 툴팁 — 세로줄 어디서든 가장 가까운 달을 잡는다 (interaction index / intersect false) -->
+                        <div id="db-left-spark-tip" class="hidden absolute -top-8 z-10 pointer-events-none whitespace-nowrap px-2 py-1 rounded-lg border border-cream-border bg-cream-surface shadow-sm text-2xs-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+            <!-- 좌측 — 이번 달 현황 + 카테고리별 지출 -->
+            <div class="bg-cream-surface border border-cream-border rounded-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-cream-border">
+                    <h3 class="text-sm font-semibold text-ink">이번 달 현황</h3>
+                </div>
+                <!-- 수입이 어디로 갔는지 = 부분과 전체 → 가로 누적 막대 (도넛 대신). 지출이 수입을 넘으면 막대 기준을 지출 총액으로 바꾼다 -->
+                <div class="px-6 py-5 border-b border-cream-border">
+                    <div id="db-flow-bar" class="flex gap-0.5 h-3 rounded-full overflow-hidden bg-cream-subtle"></div>
+                    <div id="db-flow-legend" class="mt-4 flex flex-col gap-2.5"></div>
+                </div>
+
+                <div class="px-6 py-3 bg-cream-subtle border-b border-cream-border">
+                    <span class="text-xs font-semibold text-ink-muted uppercase tracking-wide">카테고리별 지출</span>
+                </div>
+                <div id="db-category-list"></div>
+            </div>
+
+            <!--
+                우측 — 최근 내역 (수입·지출 통합).
+                두 카드의 아래 선을 맞추려고 높이는 왼쪽(이번 달 현황)이 정하고, 이 카드는 그 높이를 채운다.
+                바깥 div 는 grid 높이만 받고(relative), 카드는 absolute 로 깔아 내용 길이가 행 높이를 키우지 않게 한다.
+                넘치는 내역은 카드 안에서만 스크롤되고, 아래에 더 있으면 옅은 그라데이션으로 알린다.
+            -->
+            <div class="relative min-h-80">
+                <div class="absolute inset-0 flex flex-col bg-cream-surface border border-cream-border rounded-2xl overflow-hidden">
+                    <div class="shrink-0 px-6 py-4 border-b border-cream-border flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-ink">최근 내역</h3>
+                        <span class="text-xs text-ink-muted">수입·지출 최근 10건</span>
+                    </div>
+                    <div class="relative flex-1 min-h-0">
+                        <!-- 행들이 카드 높이를 똑같이 나눠 갖는다 (행당 48~72px). 모자라면 이 안에서만 스크롤 -->
+                        <div id="db-recent-list" class="h-full overflow-y-auto flex flex-col"></div>
+                        <div id="db-recent-fade" class="hidden pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-cream-surface to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </main>
 
-    <!-- 내역 추가 모달 -->
-    <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
-        <div class="anim-slideUp bg-cream-surface rounded-2xl w-[460px] shadow-2xl overflow-hidden">
-            <div id="modal-header" class="px-7 pt-6 pb-5 border-b border-cream-border bg-blush-light">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-lg font-bold text-ink">내역 추가</h2>
-                    <button id="btn-close-modal" class="w-8 h-8 rounded-full bg-cream-border flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                    </button>
-                </div>
-                <div class="flex gap-2">
-                    <button id="type-expense" class="flex-1 py-1.5 rounded-xl border-2 text-sm font-semibold transition-all bg-blush border-blush text-white border border-transparent">지출</button>
-                    <button id="type-income"  class="flex-1 py-1.5 rounded-xl border-2 text-sm font-semibold transition-all border-cream-border bg-transparent text-ink-soft hover:bg-cream-subtle border border-transparent">수입</button>
-                </div>
-            </div>
-            <div class="px-7 py-5 flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-ink-soft mb-1.5">
-                            <span class="flex items-center gap-1">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-                                사용일자
-                            </span>
-                        </label>
-                        <input type="date" id="modal-date" class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-ink-soft mb-1.5">
-                            <span class="flex items-center gap-1">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9ZM3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2M6 14h.01M10 14h4"/></svg>
-                                결제수단
-                            </span>
-                        </label>
-                        <div class="relative" id="payment-dd-wrap">
-                            <button id="payment-dd-btn" class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border text-sm flex justify-between items-center bg-cream transition-colors">
-                                <span id="payment-dd-label">카드</span>
-                                <svg id="payment-dd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-ink-muted transition-transform duration-200"><path d="M6 9l6 6 6-6"/></svg>
-                            </button>
-                            <div id="payment-dd-options" class="hidden absolute top-[calc(100%+6px)] left-0 right-0 bg-cream-surface border border-cream-border rounded-xl overflow-hidden z-30 shadow-lg"></div>
+    <script th:inline="javascript">
+        var DASHBOARD = /*[[${dashboard}]]*/ null;
+        var DASHBOARD_YEAR_MONTH = /*[[${yearMonth}]]*/ '';
+        var DASHBOARD_CURRENT_MONTH = /*[[${currentYearMonth}]]*/ '';
+    </script>
+    <script>
+    // htmx는 swap마다 이 조각의 인라인 스크립트를 전역 스코프에서 다시 실행한다.
+    // IIFE로 감싸 최상위 const/let 재선언 SyntaxError를 막는다 (수입·지출 화면과 동일).
+    (function () {
+        'use strict';
+
+        /*
+         * 카테고리·소득종류 색. 지출·수입 화면의 배지 색과 같아야 한다.
+         * 같은 색 표가 지출·수입 화면에도 있으니 색을 바꿀 땐 세 곳을 함께 바꿀 것.
+         */
+        const DB_TONE = {
+            sage:    { badge: 'bg-sage-light',   dot: 'bg-sage' },
+            sky:     { badge: 'bg-sky-light',    dot: 'bg-sky' },
+            coral:   { badge: 'bg-coral-light',  dot: 'bg-coral' },
+            gold:    { badge: 'bg-gold/15',      dot: 'bg-gold' },
+            blue:    { badge: 'bg-blue-light',   dot: 'bg-blue' },
+            blush:   { badge: 'bg-blush-light',  dot: 'bg-blush' },
+            green:   { badge: 'bg-green-light',  dot: 'bg-green' },
+            neutral: { badge: 'bg-cream-subtle', dot: 'bg-ink-muted' },
+        };
+        const DB_TYPE_TONES = {
+            CATEGORY_001: DB_TONE.sky,   CATEGORY_002: DB_TONE.blue,  CATEGORY_003: DB_TONE.coral,
+            CATEGORY_004: DB_TONE.green, CATEGORY_005: DB_TONE.gold,  CATEGORY_006: DB_TONE.neutral,
+            CATEGORY_007: DB_TONE.blush, CATEGORY_008: DB_TONE.gold,  CATEGORY_009: DB_TONE.sky,
+            CATEGORY_010: DB_TONE.coral, CATEGORY_011: DB_TONE.green, CATEGORY_012: DB_TONE.blue,
+            CATEGORY_013: DB_TONE.sage,
+            INCOMETYPE_001: DB_TONE.sage, INCOMETYPE_002: DB_TONE.gold, INCOMETYPE_003: DB_TONE.sky,
+            INCOMETYPE_004: DB_TONE.coral, INCOMETYPE_005: DB_TONE.neutral,
+        };
+
+        /*
+         * 흐름 막대 — 고정지출 gold / 지출 blush (색약 검증 통과). 남은 금액은 칠하지 않고 막대 바탕(빈 트랙)으로 보여준다.
+         * sky 는 아래 라인 차트에서 '수입'이 쓰므로, 같은 화면에서 같은 색이 다른 뜻을 갖지 않게 남은 금액에는 쓰지 않는다.
+         * 지출 blush 는 라인 차트의 '지출'과 같은 뜻이라 그대로 맞춘다.
+         */
+        const DB_FLOW = [
+            { key: 'fixed',     label: '고정지출',  bar: 'bg-gold',  fill: true },
+            { key: 'expense',   label: '지출',      bar: 'bg-blush', fill: true },
+            // 범례 점은 빈 트랙과 같은 뜻의 '빈 원'(테두리만)으로 그려 배경 위에서도 보이게 한다
+            { key: 'remaining', label: '남은 금액', bar: 'bg-cream-subtle border border-ink-muted', fill: false },
+        ];
+
+        // 라인 차트 2색 — 수입 sky / 지출 blush (색약 검증 통과). SVG 속성에 쓰므로 CSS 변수로 참조한다
+        const DB_TREND = [
+            { key: 'income',  label: '수입', stroke: 'var(--color-sky)' },
+            { key: 'expense', label: '지출', stroke: 'var(--color-blush)' },
+        ];
+        const DB_TREND_MONTHS = 6;
+
+        // 카테고리별은 금액이 큰 순서로 5개까지 보여주고, 나머지는 모두 합쳐 '그 외' 한 줄로 묶는다
+        const DB_CATEGORY_LIMIT = 5;
+
+        // 이번 달 'YYYY-MM' — 서버 기준(브라우저 시계와 월 경계가 어긋나지 않게). 대시보드는 이번 달까지만 이동할 수 있다
+        const DB_CURRENT_MONTH = DASHBOARD_CURRENT_MONTH;
+        let dbYearMonth = DASHBOARD_YEAR_MONTH;   // 'YYYY-MM' — 화면에 그려진 월
+        let dbTargetMonth = DASHBOARD_YEAR_MONTH; // 'YYYY-MM' — 마지막으로 요청한 월 (‹ › 연타 시 누적)
+        let dbLoadSeq = 0;                        // 늦게 도착한 이전 응답을 버리기 위한 요청 순번
+        let dbData = DASHBOARD;                   // 지금 그려진 달의 서버 데이터
+
+        function dbEscapeHtml(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function dbFormatWon(amount) {
+            // -0 은 0 으로 (카운트가 0을 가로지를 때 "-0원"이 보이지 않게)
+            return `${(Math.round(Number(amount)) || 0).toLocaleString('ko-KR')}원`;
+        }
+
+        function dbTone(code) {
+            return DB_TYPE_TONES[code] || DB_TONE.neutral;
+        }
+
+        function dbShiftMonth(yearMonth, delta) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        /**
+         * 숫자 카운트 — 지금 화면의 숫자에서 to 까지 1000ms easeOutQuart 로 올라가거나 내려간다.
+         * 처음엔 0에서 시작하고, 진행 중에 다시 불리면 그 순간의 숫자에서 이어간다 (차트 update 와 같은 감각).
+         * @param {(v:number)=>string} format 화면에 쓸 문자열 (예: dbFormatWon)
+         */
+        function dbTween(el, to, format) {
+            cancelAnimationFrame(el._dbAnim);
+            const from = el._dbCurrent ?? 0;
+            if (DB_REDUCED_MOTION || from === to) {
+                el._dbCurrent = to;
+                el.textContent = format(to);
+                return;
+            }
+            let start = null;
+            const step = now => {
+                if (start === null) start = now;
+                const t = Math.min(1, (now - start) / DB_ANIM_MS);
+                el._dbCurrent = from + (to - from) * dbEaseOutQuart(t);
+                el.textContent = format(t < 1 ? el._dbCurrent : to);
+                if (t < 1) el._dbAnim = requestAnimationFrame(step);
+                else el._dbCurrent = to;
+            };
+            el._dbAnim = requestAnimationFrame(step);
+        }
+
+        const dbFormatPct = v => `${Math.round(v)}%`;
+
+        /**
+         * 게이지 막대가 지금 폭에서 pct% 로 차오르게 한다 (차트와 같은 1000ms easeOutQuart).
+         * 방금 만든 요소도 0% 상태가 한 번 그려진 뒤 폭을 바꿔야 transition 이 걸리므로 2프레임 뒤에 바꾼다.
+         */
+        function dbGrowWidth(el, pct) {
+            if (DB_REDUCED_MOTION) {
+                el.style.width = `${pct}%`;
+                return;
+            }
+            el.style.transition = `width ${DB_ANIM_MS}ms ${DB_EASE_OUT_QUART_CSS}`;
+            requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = `${pct}%`; }));
+        }
+
+        /** 지난달 대비 증감 표시. goodWhenUp=true 면 증가가 좋은 신호(수입), false 면 나쁜 신호(지출) */
+        function dbRenderDiff(el, current, prev, goodWhenUp) {
+            const diff = Number(current) - Number(prev);
+            el.textContent = diff === 0 ? '변동 없음' : `${diff > 0 ? '▲' : '▼'} ${dbFormatWon(Math.abs(diff))}`;
+            const good = goodWhenUp ? diff > 0 : diff < 0;
+            el.className = `font-semibold ${diff === 0 ? 'text-ink-muted' : good ? 'text-sage' : 'text-blush'}`;
+        }
+
+        /** 요약 타일 — 남은 금액·사용률은 서버(지출 월 요약과 같은 규칙) 값을 그대로 쓴다 */
+        function dbRenderTiles(d) {
+            const remaining = Number(d.remainingTotal);
+
+            dbTween(document.getElementById('db-income'), d.incomeTotal, dbFormatWon);
+            dbTween(document.getElementById('db-expense'), d.expenseTotal, dbFormatWon);
+            dbTween(document.getElementById('db-fixed'), d.fixedExpenseTotal, dbFormatWon);
+            const remainingEl = document.getElementById('db-remaining');
+            dbTween(remainingEl, remaining, dbFormatWon);
+            remainingEl.className = `text-2xl font-bold tracking-tight ${remaining < 0 ? 'text-blush' : 'text-ink'}`;
+            dbRenderDiff(document.getElementById('db-income-diff'), d.incomeTotal, d.prevIncomeTotal, true);
+            dbRenderDiff(document.getElementById('db-expense-diff'), d.expenseTotal, d.prevExpenseTotal, false);
+
+            // 가용 금액이 0 이하면 비율을 낼 수 없다. 막대는 100%에서 잘리므로 초과는 문구로도 알린다
+            const rate = d.usageRate == null ? null : Number(d.usageRate);
+            const over = rate == null ? remaining < 0 : rate >= 100;
+            const bar = document.getElementById('db-usage-bar');
+            dbGrowWidth(bar, rate == null ? (over ? 100 : 0) : Math.min(100, rate));
+            bar.classList.toggle('bg-sage', !over);
+            bar.classList.toggle('bg-blush', over);
+            const label = document.getElementById('db-usage-label');
+            label.textContent = rate == null ? '가용 금액 없음' : `사용 ${rate}%${over ? ' (초과)' : ''}`;
+            label.className = `shrink-0 text-xs ${over ? 'font-semibold text-blush' : 'text-ink-muted'}`;
+        }
+
+        /**
+         * 이번 달 현황 — 수입 = 고정지출 + 지출 + 남은 금액.
+         * 고정지출+지출이 수입을 넘으면 남은 금액은 0으로 두고 막대 기준을 지출 총액으로 바꾼다 (초과분은 범례에 표시).
+         */
+        function dbRenderFlow(d) {
+            const values = {
+                fixed: d.fixedExpenseTotal,
+                expense: d.expenseTotal,
+                remaining: Math.max(0, d.incomeTotal - d.fixedExpenseTotal - d.expenseTotal),
+            };
+            const base = Math.max(d.incomeTotal, d.fixedExpenseTotal + d.expenseTotal);
+            const overspent = d.fixedExpenseTotal + d.expenseTotal - d.incomeTotal;
+
+            // 막대 조각은 한 번만 만들고 폭만 바꾼다 — 처음엔 0에서 차오르고, 월 이동 땐 지금 길이에서 새 길이로 움직인다
+            const bar = document.getElementById('db-flow-bar');
+            if (!bar.dataset.ready) {
+                bar.innerHTML = DB_FLOW.filter(f => f.fill)
+                    .map(f => `<div data-flow="${f.key}" class="${f.bar} h-full" style="width:0%"></div>`).join('');
+                bar.dataset.ready = '1';
+            }
+            DB_FLOW.filter(f => f.fill).forEach(f => {
+                const seg = bar.querySelector(`[data-flow="${f.key}"]`);
+                const pct = base > 0 ? (values[f.key] / base) * 100 : 0;
+                seg.title = `${f.label} ${dbFormatWon(values[f.key])} (${Math.round(pct)}%)`;
+                dbGrowWidth(seg, pct);
+            });
+
+            // 범례도 한 번만 만들고 숫자만 카운트로 바꾼다 (월 이동 때 숫자가 이어서 움직이게)
+            const legend = document.getElementById('db-flow-legend');
+            if (!legend.dataset.ready) {
+                legend.innerHTML = DB_FLOW.map(f => `
+                    <div class="flex items-center gap-3">
+                        <span class="w-2 h-2 shrink-0 rounded-full ${f.bar}"></span>
+                        <span class="flex-1 text-sm text-ink-soft">${f.label}</span>
+                        <span data-flow-pct="${f.key}" class="text-xs text-ink-muted">0%</span>
+                        <span data-flow-amount="${f.key}" class="w-32 text-right text-sm font-semibold text-ink">0원</span>
+                    </div>`).join('')
+                    + `<p data-flow-over class="hidden text-xs font-semibold text-blush"></p>`;
+                legend.dataset.ready = '1';
+            }
+            DB_FLOW.forEach(f => {
+                dbTween(legend.querySelector(`[data-flow-pct="${f.key}"]`), base > 0 ? (values[f.key] / base) * 100 : 0, dbFormatPct);
+                dbTween(legend.querySelector(`[data-flow-amount="${f.key}"]`), values[f.key], dbFormatWon);
+            });
+            const overEl = legend.querySelector('[data-flow-over]');
+            overEl.textContent = `수입보다 ${dbFormatWon(overspent)} 더 썼어요 (초과)`;
+            overEl.classList.toggle('hidden', overspent <= 0);
+        }
+
+        /**
+         * 카테고리별 지출 — 금액 순 상위 5개 + '그 외'.
+         * 줄은 카테고리 코드로 유지해서 월을 옮겨도 다시 만들지 않는다. 그래서
+         *  - 막대는 지금 길이에서 새 길이로, 숫자는 지금 값에서 새 값으로 이어서 움직이고
+         *  - 순위가 바뀌면 줄이 제자리에서 새 자리로 미끄러지듯 이동한다 (FLIP: 이전 위치를 재고 → 새 순서로 놓고 → 차이만큼 되돌렸다가 0으로)
+         *  - 새로 생긴 줄은 서서히 나타나고, 빠진 줄은 바로 지운다
+         */
+        function dbRenderCategories(categories, expenseTotal) {
+            const box = document.getElementById('db-category-list');
+            const empty = box.querySelector('[data-cat-empty]');
+            if (categories.length === 0) {
+                box.innerHTML = `<p data-cat-empty class="py-12 text-center text-sm text-ink-muted">이 달의 지출이 없어요</p>`;
+                return;
+            }
+            if (empty) empty.remove();
+
+            const sorted = [...categories].sort((a, b) => b.amount - a.amount);
+            const rows = sorted.slice(0, DB_CATEGORY_LIMIT);
+            const rest = sorted.slice(DB_CATEGORY_LIMIT);
+            if (rest.length > 0) {
+                rows.push({
+                    categoryCd: '', categoryNm: '그 외',
+                    amount: rest.reduce((s, c) => s + c.amount, 0),
+                    count: rest.reduce((s, c) => s + c.count, 0),
+                });
+            }
+
+            // F(irst) — 지금 있는 줄들의 위치를 잰다
+            const existing = new Map([...box.querySelectorAll('[data-cat]')].map(el => [el.dataset.cat, el]));
+            const firstTop = new Map([...existing].map(([k, el]) => [k, el.getBoundingClientRect().top]));
+
+            const keyOf = c => c.categoryCd || '__rest';
+            const ordered = rows.map((c, i) => {
+                const key = keyOf(c);
+                let el = existing.get(key);
+                const isNew = !el;
+                if (isNew) {
+                    const dot = dbTone(c.categoryCd).dot;
+                    el = document.createElement('div');
+                    el.dataset.cat = key;
+                    el.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 shrink-0 rounded-full ${dot}"></span>
+                            <span class="flex-1 min-w-0 text-sm text-ink truncate"><span data-cat-name></span> <span data-cat-count class="text-xs text-ink-muted"></span></span>
+                            <span data-cat-pct class="shrink-0 text-xs text-ink-muted">0%</span>
+                            <span data-cat-amount class="w-28 shrink-0 text-right text-sm font-semibold text-ink">0원</span>
                         </div>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-ink-soft mb-1.5">카테고리</label>
-                    <div id="category-chips" class="flex flex-wrap gap-1.5"></div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-ink-soft mb-1.5">
-                        <span class="flex items-center gap-1">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 7v13a2 2 0 0 0 2 2h16v-4M21 16a2 2 0 0 1 0-4h2v4z"/></svg>
-                            금액
-                        </span>
-                    </label>
-                    <div class="relative">
-                        <input type="number" id="modal-amount" placeholder="0" class="w-full px-3.5 py-1.5 pr-8 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
-                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-muted pointer-events-none">원</span>
-                    </div>
-                    <p id="amount-preview" class="hidden text-xs text-ink-muted mt-1 pl-1"></p>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-ink-soft mb-1.5">상세내용</label>
-                    <input id="modal-desc" placeholder="예: 마트 장보기" class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-ink-soft mb-1.5">메모 <span class="font-normal text-ink-muted">(선택)</span></label>
-                    <textarea id="modal-memo" placeholder="추가 메모를 입력하세요" rows="2" class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors resize-none leading-relaxed"></textarea>
-                </div>
-            </div>
-            <div class="px-7 pb-6 flex gap-2.5">
-                <button id="btn-modal-cancel" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
-                <button id="btn-modal-submit" class="py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90 bg-blush border border-transparent" style="flex:2">저장하기</button>
-            </div>
-        </div>
-    </div>
+                        <div class="mt-2 ml-5 h-1 rounded-full bg-cream-subtle overflow-hidden">
+                            <div data-cat-bar class="h-full rounded-full ${dot}" style="width:0%"></div>
+                        </div>`;
+                }
+                existing.delete(key);
+                el.className = `px-6 py-3.5 ${i < rows.length - 1 ? 'border-b border-cream-border' : ''}`;
+                el.title = `${c.categoryNm} ${dbFormatWon(c.amount)} · ${c.count}건`;
+                el.querySelector('[data-cat-name]').textContent = c.categoryNm;
+                el.querySelector('[data-cat-count]').textContent = `${c.count}건`;
+                const rate = expenseTotal > 0 ? (c.amount / expenseTotal) * 100 : 0;
+                dbTween(el.querySelector('[data-cat-pct]'), rate, dbFormatPct);
+                dbTween(el.querySelector('[data-cat-amount]'), c.amount, dbFormatWon);
+                dbGrowWidth(el.querySelector('[data-cat-bar]'), Math.round(rate));
+                return { key, el, isNew };
+            });
 
-    <!-- Tweaks 패널 -->
-    <div id="tweaks-panel" class="hidden anim-popIn fixed bottom-6 right-6 bg-cream-surface border border-cream-border rounded-2xl p-5 w-56 shadow-xl z-50">
-        <p class="text-sm font-bold text-ink mb-4">Tweaks</p>
-        <label class="flex justify-between items-center mb-3.5 text-sm text-ink-soft cursor-pointer">
-            차트 표시
-            <input type="checkbox" id="tweak-chart" checked class="accent-sage">
-        </label>
-        <label class="flex justify-between items-center mb-3.5 text-sm text-ink-soft cursor-pointer">
-            컴팩트 모드
-            <input type="checkbox" id="tweak-compact" class="accent-sage">
-        </label>
-    </div>
+            // 이번 달에 없는 카테고리 줄은 지운다
+            existing.forEach(el => el.remove());
+            // 이전 이동이 아직 진행 중이면 멈춘다 — 시작 위치(first)는 이미 '눈에 보이는 위치'로 쟀으니,
+            // 남은 transform 이 새 자리(last) 측정에 섞이지 않게 한다 (월 연타 시 줄이 튀는 것 방지)
+            ordered.forEach(o => o.el.getAnimations().forEach(a => a.cancel()));
+            // L(ast) — 새 순서로 놓는다
+            ordered.forEach(o => box.appendChild(o.el));
 
-    <script th:src="@{/js/dashboard/index.js}"></script>
+            if (DB_REDUCED_MOTION) return;
+            // I(nvert) + P(lay) — 이전 위치와의 차이만큼 되돌려 놓고 0으로 움직인다. 새 줄은 서서히 나타난다
+            ordered.forEach(({ key, el, isNew }) => {
+                if (isNew) {
+                    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DB_ANIM_MS / 2, easing: 'ease-out' });
+                    return;
+                }
+                const dy = firstTop.get(key) - el.getBoundingClientRect().top;
+                if (dy) {
+                    el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }],
+                        { duration: DB_ANIM_MS, easing: DB_EASE_OUT_QUART_CSS });
+                }
+            });
+        }
 
+        function dbBadge(code, name) {
+            const tone = dbTone(code);
+            return `<span class="inline-flex items-center gap-1.5 max-w-full px-1.5 py-0.5 rounded-md ${tone.badge} text-ink-soft text-2xs-1 font-semibold">`
+                 + `<span class="w-1.5 h-1.5 shrink-0 rounded-full ${tone.dot}"></span><span class="truncate">${dbEscapeHtml(name)}</span></span>`;
+        }
+
+        /** 최근 내역이 카드 높이를 넘고 아직 끝까지 내리지 않았으면 아래 그라데이션을 보여준다 */
+        function dbSyncRecentFade() {
+            const box = document.getElementById('db-recent-list');
+            const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+            document.getElementById('db-recent-fade').classList.toggle('hidden', atEnd);
+        }
+
+        /** 최근 내역 — 수입·지출 통합. 지출 할부는 그 달 회차 청구분으로 */
+        function dbRenderRecent(list) {
+            const box = document.getElementById('db-recent-list');
+            box.scrollTop = 0;   // 월을 옮기면 목록 맨 위부터
+            // 목록을 그린 뒤 높이가 정해지므로 다음 프레임에 그라데이션 여부를 판단한다
+            requestAnimationFrame(dbSyncRecentFade);
+            if (list.length === 0) {
+                box.innerHTML = `<p class="py-16 text-center text-sm text-ink-muted">이 달의 내역이 없어요</p>`;
+                return;
+            }
+
+            box.innerHTML = list.map((r, i) => {
+                const border = i < list.length - 1 ? 'border-b border-cream-border' : '';
+                const income = r.kind === 'INCOME';
+                const [, mm, dd] = r.date.split('-');
+                const installment = r.installmentMonths > 1
+                    ? `<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-cream-subtle text-ink-soft text-2xs-1 font-semibold">${r.installmentNo}/${r.installmentMonths}회차</span>`
+                    : '';
+                return `
+                    <div class="flex-1 min-h-12 max-h-18 shrink-0 flex items-center gap-3 px-6 ${border}">
+                        <span class="w-11 shrink-0 text-sm text-ink-soft">${Number(mm)}/${Number(dd)}</span>
+                        <!-- 한 줄: 내용(길면 말줄임) → 할부 회차 → 종류 배지. 배지는 줄지 않고 내용만 줄어든다 -->
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="text-sm text-ink truncate">${dbEscapeHtml(r.content)}</span>
+                            ${installment}
+                            <span class="shrink-0">${dbBadge(r.typeCd, r.typeNm)}</span>
+                        </div>
+                        <span class="shrink-0 text-sm font-semibold whitespace-nowrap ${income ? 'text-sage' : 'text-ink'}">${income ? '+' : '-'}${dbFormatWon(r.amount)}</span>
+                    </div>`;
+            }).join('');
+            // 내용이 통째로 바뀌는 목록이라 이어서 움직일 대상이 없다 — 살짝 아래에서 떠오르며 나타나게 한다 (400ms)
+            if (!DB_REDUCED_MOTION) {
+                box.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                    { duration: DB_ACTIVE_MS, easing: DB_EASE_OUT_QUART_CSS });
+            }
+        }
+
+        /** 축 금액 표기 — 1억 이상은 '억', 그 아래는 '만' 단위 */
+        function dbFormatAxis(v) {
+            if (v === 0) return '0';
+            if (v >= 100000000) return `${+(v / 100000000).toFixed(1)}억`;
+            return `${Math.round(v / 10000).toLocaleString('ko-KR')}만`;
+        }
+
+        /**
+         * 0부터 시작하는 깔끔한 눈금 간격 (1·2·5 × 10^n, 최소 1만 원).
+         * 2.5 배수와 1만 원 미만 간격은 축 라벨을 '만' 단위 정수로 쓸 때 반올림돼 값이 틀리게 보이므로 쓰지 않는다.
+         */
+        function dbNiceStep(max, ticks) {
+            const raw = Math.max(max / ticks, 10000);
+            const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+            return [1, 2, 5, 10].map(s => s * mag).find(s => s >= raw);
+        }
+
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        /**
+         * SVG 요소 생성. 색은 CSS 변수(디자인 토큰)를 쓰는데, presentation 속성(fill="var(...)")은
+         * 브라우저마다 var() 지원이 달라 style 문자열로만 넘긴다.
+         */
+        function dbSvg(tag, attrs, style) {
+            const el = document.createElementNS(SVG_NS, tag);
+            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+            if (style) el.setAttribute('style', style);
+            return el;
+        }
+
+        /**
+         * 단조 3차 곡선 경로 (Fritsch–Carlson). 일반 곡선과 달리 점 사이에서 값보다 위·아래로 튀지 않아
+         * 부드럽게 보이면서도 실제 금액을 과장하지 않는다.
+         */
+        function dbSmoothPath(pts) {
+            if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : '';
+            const n = pts.length;
+            const dx = [], dy = [], slope = [];
+            for (let i = 0; i < n - 1; i++) {
+                dx[i] = pts[i + 1][0] - pts[i][0];
+                dy[i] = pts[i + 1][1] - pts[i][1];
+                slope[i] = dy[i] / dx[i];
+            }
+            const t = [slope[0]];
+            for (let i = 1; i < n - 1; i++) {
+                t[i] = slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+            }
+            t[n - 1] = slope[n - 2];
+            for (let i = 0; i < n - 1; i++) {
+                if (slope[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+                const a = t[i] / slope[i], b = t[i + 1] / slope[i];
+                const h = a * a + b * b;
+                if (h > 9) {
+                    const k = 3 / Math.sqrt(h);
+                    t[i] = k * a * slope[i];
+                    t[i + 1] = k * b * slope[i];
+                }
+            }
+            let d = `M${pts[0][0]},${pts[0][1]}`;
+            for (let i = 0; i < n - 1; i++) {
+                const c = dx[i] / 3;
+                d += ` C${pts[i][0] + c},${pts[i][1] + t[i] * c} ${pts[i + 1][0] - c},${pts[i + 1][1] - t[i + 1] * c} ${pts[i + 1][0]},${pts[i + 1][1]}`;
+            }
+            return d;
+        }
+
+        /*
+         * 차트 애니메이션 공통 설정 (Chart.js 기본값과 같은 감각)
+         *  - 기본(처음 그릴 때·데이터 갱신 때): 1000ms easeOutQuart, 지연 없음
+         *  - active(hover): 400ms — 점이 0 → 5 로 커진다
+         *  - resize: 0ms — 즉시 다시 그린다
+         *  - show/hide(범례로 선 켜고 끄기): 기본 1000ms 동안 투명도 + 위치가 함께 움직인다
+         * OS 의 '동작 줄이기' 설정을 켠 사용자에게는 모두 생략한다.
+         */
+        const DB_REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const DB_ANIM_MS = 1000;
+        const DB_ACTIVE_MS = 400;
+        const dbEaseOutQuart = t => 1 - Math.pow(1 - t, 4);
+        // CSS transition 용 easeOutQuart 근사 곡선
+        const DB_EASE_OUT_QUART_CSS = 'cubic-bezier(.25,1,.5,1)';
+
+        let dbTrendPoints = [];
+        let dbTrendActive = null;   // 키보드·마우스로 고른 월 인덱스
+        let dbTrendWidth = 0;       // 마지막으로 그린 폭. 폭이 그대로면 ResizeObserver 가 다시 그리지 않는다
+        let dbTrendAnimId = 0;      // 진행 중인 애니메이션 프레임 (다시 그릴 때 취소)
+        const dbTrendHidden = new Set();   // 범례로 숨긴 시리즈 key
+        // 지금 화면에 그려져 있는 선의 y 픽셀·투명도. 데이터가 바뀌면 여기서 새 위치로 이어서 움직인다 (Chart.js update 와 같음)
+        let dbTrendShown = null;
+
+        /**
+         * 월별 수입·지출 라인 차트 (SVG). 컨테이너 실제 폭으로 다시 그려 선 굵기·글자가 늘어나지 않게 한다.
+         * 규격: 선 2.2px 곡선, 선 아래 옅은 영역(위 18% → 아래 0%), 가로 눈금선 1px 실선, 축 글자는 글자 토큰.
+         * 점은 평소 숨기고(radius 0) hover 한 달만 0 → 5 로 커진다. 속은 카드 바탕색, 테두리는 선 색 2px.
+         * @param {'enter'|'update'|'none'} mode
+         *   enter  — 처음 그릴 때. 모든 선이 바닥(0원)에서 솟아오른다
+         *   update — 월 이동·범례 토글. 지금 그려진 위치에서 새 위치로 이어서 움직인다
+         *   none   — 창 크기 변경. 애니메이션 없이 즉시
+         */
+        function dbRenderTrend(points, mode) {
+            dbTrendPoints = points;
+            // 다시 그리면 hit 영역이 새로 만들어져 이전 hover·포커스 상태가 끊기므로 툴팁도 함께 정리한다
+            document.getElementById('db-trend-tooltip').classList.add('hidden');
+            dbTrendActive = null;
+
+            const box = document.getElementById('db-trend');
+            const svg = document.getElementById('db-trend-svg');
+            const width = box.clientWidth;
+            const height = box.clientHeight;
+            cancelAnimationFrame(dbTrendAnimId);
+            if (!width || !height || points.length === 0) {
+                svg.replaceChildren();
+                dbTrendShown = null;
+                return;
+            }
+
+            dbTrendWidth = width;
+            const pad = { top: 12, right: 44, bottom: 26, left: 44 };
+            const plotW = Math.max(1, width - pad.left - pad.right);
+            const plotH = Math.max(1, height - pad.top - pad.bottom);
+            const visible = DB_TREND.filter(s => !dbTrendHidden.has(s.key));
+            // y축은 보이는 선만 기준으로 다시 맞춘다 (선을 숨기면 남은 선이 화면을 채운다)
+            const max = Math.max(1, ...points.flatMap(p => visible.map(s => p[s.key])));
+            const step = dbNiceStep(max, 4);
+            const top = Math.ceil(max / step) * step;
+            const baseline = pad.top + plotH;
+            const x = i => pad.left + (points.length === 1 ? plotW / 2 : (plotW * i) / (points.length - 1));
+            const y = v => baseline - (v / top) * plotH;
+            const last = points.length - 1;
+            const selectedIdx = points.findIndex(p => p.yearMonth === dbYearMonth);
+            const animate = mode !== 'none' && !DB_REDUCED_MOTION;
+
+            svg.replaceChildren();
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+            // 선 아래 영역 그라데이션 (시리즈 색, 위 18% → 아래 0%)
+            const defs = dbSvg('defs', {});
+            DB_TREND.forEach(s => {
+                const grad = dbSvg('linearGradient', { id: `db-grad-${s.key}`, x1: 0, y1: 0, x2: 0, y2: 1 });
+                grad.appendChild(dbSvg('stop', { offset: '0%' }, `stop-color:${s.stroke};stop-opacity:0.18`));
+                grad.appendChild(dbSvg('stop', { offset: '100%' }, `stop-color:${s.stroke};stop-opacity:0`));
+                defs.appendChild(grad);
+            });
+            svg.appendChild(defs);
+
+            // 가로 눈금선 + y축 금액
+            for (let v = 0; v <= top + 1e-6; v += step) {
+                svg.appendChild(dbSvg('line', { x1: pad.left, x2: width - pad.right, y1: y(v), y2: y(v), 'stroke-width': 1 },
+                    'stroke:var(--color-cream-border)'));
+                const t = dbSvg('text', { x: pad.left - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11 },
+                    'fill:var(--color-ink-muted)');
+                t.textContent = dbFormatAxis(v);
+                svg.appendChild(t);
+            }
+
+            // x축 월 — 선택한 달은 진하게
+            points.forEach((p, i) => {
+                const m = Number(p.yearMonth.split('-')[1]);
+                const current = i === selectedIdx;
+                const t = dbSvg('text', { x: x(i), y: height - 6, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': current ? 700 : 400 },
+                    `fill:var(${current ? '--color-ink' : '--color-ink-muted'})`);
+                t.textContent = m === 1 || i === 0 ? `${p.yearMonth.slice(2, 4)}.${m}월` : `${m}월`;
+                svg.appendChild(t);
+            });
+
+            /*
+             * 시리즈별 그룹(영역 + 선 + 점). 숨김/표시는 그룹 투명도로 표현한다.
+             * from: 지금 화면에 그려진 상태 (enter 면 바닥·숨김 상태는 투명)
+             * to  : 이번 데이터의 목표 위치·투명도
+             */
+            const series = DB_TREND.map(s => {
+                const g = dbSvg('g', {});
+                const area = dbSvg('path', {}, `fill:url(#db-grad-${s.key})`);
+                const line = dbSvg('path', { fill: 'none', 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' },
+                    `stroke:${s.stroke}`);
+                g.append(area, line);
+                svg.appendChild(g);
+
+                // 숨긴 선은 바닥으로 내려가며 사라진다 (새 y축 범위 밖으로 삐져나가지 않게). 다시 켜면 바닥에서 솟아오른다
+                const hiddenNow = dbTrendHidden.has(s.key);
+                const toY = points.map(p => hiddenNow ? baseline : y(p[s.key]));
+                const toOpacity = hiddenNow ? 0 : 1;
+                const prev = mode === 'update' && dbTrendShown?.[s.key]?.ys.length === points.length ? dbTrendShown[s.key] : null;
+                const fromY = !animate ? toY : prev ? prev.ys : points.map(() => baseline);
+                const fromOpacity = !animate ? toOpacity : prev ? prev.opacity : toOpacity;
+                return { key: s.key, stroke: s.stroke, g, area, line, markers: [], fromY, toY, fromOpacity, toOpacity };
+            });
+            // 점은 선 위에 오도록 선을 모두 그린 뒤 시리즈 그룹 끝에 붙인다. 평소엔 radius 0
+            series.forEach(sr => {
+                points.forEach((p, i) => {
+                    const c = dbSvg('circle', { cx: x(i), r: 0, 'stroke-width': 2, 'data-idx': i },
+                        `fill:var(--color-cream-surface);stroke:${sr.stroke};r:0px;` +
+                        `transition:r ${DB_ACTIVE_MS}ms ${DB_EASE_OUT_QUART_CSS}`);
+                    sr.g.appendChild(c);
+                    sr.markers.push(c);
+                });
+            });
+
+            /*
+             * 직접 라벨 — 선 끝(마지막 점) 오른쪽에 항목명. 숨긴 선 라벨도 만들어 두고 선과 같은 프레임에서
+             * 위치·투명도를 함께 움직인다 (CSS transition 으로 따로 돌리면 선과 타이밍이 어긋난다).
+             * 두 선이 모두 보이고 끝이 가까우면 최종 위치 기준으로 위아래로 벌린 만큼(nudge)을 계속 더한다.
+             */
+            const nudge = { income: 0, expense: 0 };
+            if (visible.length === 2) {
+                const yi = y(points[last].income), ye = y(points[last].expense);
+                if (Math.abs(yi - ye) < 14) {
+                    const mid = (yi + ye) / 2;
+                    const incomeUpper = points[last].income >= points[last].expense;
+                    nudge.income = (incomeUpper ? mid - 7 : mid + 7) - yi;
+                    nudge.expense = (incomeUpper ? mid + 7 : mid - 7) - ye;
+                }
+            }
+            const labels = DB_TREND.map(s => {
+                const t = dbSvg('text', { x: x(last) + 8, 'font-size': 11, 'font-weight': 600 }, 'fill:var(--color-ink-soft)');
+                t.textContent = s.label;
+                svg.appendChild(t);
+                return { key: s.key, el: t };
+            });
+
+            /** 진행률 e(0~1)만큼 from → to 사이 모양으로 그리고, 지금 그려진 상태를 기록한다 */
+            const drawAt = e => {
+                const shown = {};
+                series.forEach(sr => {
+                    const ys = sr.toY.map((ty, i) => sr.fromY[i] + (ty - sr.fromY[i]) * e);
+                    const opacity = sr.fromOpacity + (sr.toOpacity - sr.fromOpacity) * e;
+                    const d = dbSmoothPath(ys.map((yy, i) => [x(i), yy]));
+                    sr.line.setAttribute('d', d);
+                    sr.area.setAttribute('d', `${d} L${x(last)},${baseline} L${x(0)},${baseline} Z`);
+                    sr.markers.forEach((c, i) => c.setAttribute('cy', ys[i]));
+                    sr.g.style.opacity = opacity;
+                    shown[sr.key] = { ys, opacity };
+                });
+                dbTrendShown = shown;
+                // 라벨은 선 끝을 따라가고, 처음 그릴 때는 선이 거의 다 오른 뒤(진행 60% 이후)에 나타난다
+                const labelFade = mode === 'enter' ? Math.max(0, (e - 0.6) / 0.4) : 1;
+                labels.forEach(l => {
+                    l.el.setAttribute('y', shown[l.key].ys[last] + nudge[l.key] * e + 4);
+                    l.el.style.opacity = shown[l.key].opacity * labelFade;
+                });
+            };
+
+            if (animate) {
+                drawAt(0);
+                let start = null;
+                const frame = now => {
+                    if (start === null) start = now;
+                    const t = Math.min(1, (now - start) / DB_ANIM_MS);
+                    drawAt(dbEaseOutQuart(t));
+                    if (t < 1) dbTrendAnimId = requestAnimationFrame(frame);
+                };
+                dbTrendAnimId = requestAnimationFrame(frame);
+            } else {
+                drawAt(1);
+            }
+
+            // 투명 hit 영역 — 월 단위 세로 띠. 포인터는 선이 아니라 '월'을 겨냥하면 된다
+            const band = points.length > 1 ? plotW / (points.length - 1) : plotW;
+            const overlay = dbSvg('rect', { x: pad.left - band / 2, y: pad.top, width: plotW + band, height: plotH,
+                fill: 'transparent', tabindex: 0, 'aria-label': '월별 값 보기 (좌우 화살표로 이동)' });
+            overlay.classList.add('outline-none');
+            svg.appendChild(overlay);
+
+            // hover 한 달의 점만 0 → 5 로 커진다 (같은 달의 수입·지출 점이 함께 — interaction mode 'index')
+            const setMarkers = idx => series.forEach(sr => sr.markers.forEach(c => {
+                const r = Number(c.dataset.idx) === idx && !dbTrendHidden.has(sr.key) ? 5 : 0;
+                c.style.r = `${r}px`;
+                c.setAttribute('r', r);   // CSS r 를 지원하지 않는 브라우저용 (애니메이션 없이 즉시)
+            }));
+            const show = idx => {
+                dbTrendActive = idx;
+                setMarkers(idx);
+                dbShowTrendTooltip(points[idx], x(idx), width);
+            };
+            const hide = () => {
+                dbTrendActive = null;
+                setMarkers(null);
+                document.getElementById('db-trend-tooltip').classList.add('hidden');
+            };
+            const nearest = clientX => {
+                if (points.length < 2) return 0;
+                const rect = svg.getBoundingClientRect();
+                const px = clientX - rect.left;
+                return Math.max(0, Math.min(last, Math.round(((px - pad.left) / plotW) * last)));
+            };
+            overlay.addEventListener('pointermove', e => show(nearest(e.clientX)));
+            overlay.addEventListener('pointerleave', hide);
+            overlay.addEventListener('focus', () => show(dbTrendActive ?? (selectedIdx >= 0 ? selectedIdx : last)));
+            overlay.addEventListener('blur', hide);
+            overlay.addEventListener('keydown', e => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                const cur = dbTrendActive ?? last;
+                show(Math.max(0, Math.min(last, cur + (e.key === 'ArrowRight' ? 1 : -1))));
+            });
+
+            // 표 보기 (숨긴 선도 값은 표에 남긴다)
+            const tbody = document.getElementById('db-trend-table');
+            tbody.replaceChildren(...points.map(p => {
+                const tr = document.createElement('tr');
+                [p.yearMonth, dbFormatWon(p.income), dbFormatWon(p.expense)].forEach(v => {
+                    const td = document.createElement('td');
+                    td.textContent = v;
+                    tr.appendChild(td);
+                });
+                return tr;
+            }));
+        }
+
+        /** 툴팁 — 월 제목, 항목별로 선 키 + 값(진하게) + 항목명(보조), 차액. 모두 textContent 로 채운다 */
+        function dbShowTrendTooltip(p, px, width) {
+            const tip = document.getElementById('db-trend-tooltip');
+            const [y, m] = p.yearMonth.split('-').map(Number);
+            tip.replaceChildren();
+
+            const title = document.createElement('p');
+            title.className = 'text-xs text-ink-muted mb-1.5';
+            title.textContent = `${y}년 ${m}월`;
+            tip.appendChild(title);
+
+            // 범례로 숨긴 선은 툴팁에서도 뺀다
+            const visible = DB_TREND.filter(s => !dbTrendHidden.has(s.key));
+            visible.forEach(s => {
+                const row = document.createElement('p');
+                row.className = 'flex items-center gap-2 text-xs';
+                const key = document.createElement('span');
+                key.className = `w-3 h-0.5 rounded-full ${s.key === 'income' ? 'bg-sky' : 'bg-blush'}`;
+                const value = document.createElement('span');
+                value.className = 'font-semibold text-ink';
+                value.textContent = dbFormatWon(p[s.key]);
+                const name = document.createElement('span');
+                name.className = 'text-ink-muted';
+                name.textContent = s.label;
+                row.append(key, value, name);
+                tip.appendChild(row);
+            });
+
+            // 차액은 두 선이 모두 보일 때만 의미가 있다
+            if (visible.length === DB_TREND.length) {
+                const gap = p.income - p.expense;
+                const diff = document.createElement('p');
+                diff.className = 'mt-1.5 pt-1.5 border-t border-cream-border text-xs text-ink-soft';
+                diff.textContent = `${gap >= 0 ? '남음' : '초과'} ${dbFormatWon(Math.abs(gap))}`;
+                tip.appendChild(diff);
+            }
+
+            tip.classList.remove('hidden');
+            // 포인터 오른쪽에 두고, 넘치면 왼쪽으로
+            const tipW = tip.offsetWidth;
+            tip.style.left = `${px + 12 + tipW > width ? px - 12 - tipW : px + 12}px`;
+        }
+
+        /** 일평균을 낼 일수 — 이번 달은 오늘까지 지난 일수, 지난 달은 그 달 전체 일수, 아직 안 온 달은 0 */
+        function dbDaysForAverage(yearMonth) {
+            // '이번 달' 판단은 서버 기준(DB_CURRENT_MONTH)으로 해 화면의 월 이동 제한과 어긋나지 않게 한다
+            if (yearMonth === DB_CURRENT_MONTH) return new Date().getDate();
+            if (yearMonth > DB_CURRENT_MONTH) return 0;
+            const [y, m] = yearMonth.split('-').map(Number);
+            return new Date(y, m, 0).getDate();
+        }
+
+        /** 배지용 짧은 금액 — 12만 / 1.2억 / 8,000원 */
+        function dbFormatCompact(v) {
+            const a = Math.abs(v);
+            if (a >= 100000000) return `${+(a / 100000000).toFixed(1)}억`;
+            if (a >= 10000) return `${Math.round(a / 10000).toLocaleString('ko-KR')}만`;
+            return `${Math.round(a).toLocaleString('ko-KR')}원`;
+        }
+
+        /**
+         * 지난달 대비 배지. 글자는 대비(AA) 때문에 text-ink-soft 로 두고 좋고 나쁨은 옅은 배경 + ▲▼ 로 전달한다.
+         * @param {'good'|'bad'|'flat'} tone
+         */
+        function dbSetBadge(el, text, tone) {
+            el.textContent = text;
+            const bg = tone === 'good' ? 'bg-sage-light' : tone === 'bad' ? 'bg-blush-light' : 'bg-cream-subtle';
+            el.className = `shrink-0 px-2 py-1 rounded-full text-2xs-1 font-semibold text-ink-soft ${bg}`;
+        }
+
+        const dbSparkAnimIds = {};
+        const dbSparkShown = {};   // 스파크라인별로 지금 그려진 y 픽셀 (update 때 여기서 이어서 움직인다)
+        let dbSparkTrend = [];
+
+        /**
+         * 스파크라인 — 축·눈금 없이 흐름만. 큰 차트와 같은 모양(곡선 2.2px + 옅은 영역, 점은 hover 때만).
+         * 금액 비교가 아니라 모양을 보는 차트라 0 기준이 아닌 최소~최대 범위로 그린다.
+         * 애니메이션은 큰 차트와 같다 — 처음엔 바닥에서 솟아오르고, 월 이동 땐 이전 모양에서 새 모양으로 이어진다.
+         */
+        function dbRenderSpark(svgId, values, color, mode, months, format) {
+            const svg = document.getElementById(svgId);
+            const box = svg.parentElement;
+            const tip = document.getElementById(`${svgId}-tip`);
+            const width = box.clientWidth, height = box.clientHeight;
+            cancelAnimationFrame(dbSparkAnimIds[svgId]);
+            svg.replaceChildren();
+            tip.classList.add('hidden');
+            if (!width || !height || values.length === 0) return;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+            const pad = { top: 6, right: 6, bottom: 4, left: 2 };
+            let lo = Math.min(...values), hi = Math.max(...values);
+            if (hi === lo) { lo -= 1; hi += 1; }
+            const plotH = Math.max(1, height - pad.top - pad.bottom);
+            const bottom = height - pad.bottom;
+            const x = i => pad.left + (values.length === 1 ? 0 : ((width - pad.left - pad.right) * i) / (values.length - 1));
+            const y = v => bottom - ((v - lo) / (hi - lo)) * plotH;
+
+            const defs = dbSvg('defs', {});
+            const grad = dbSvg('linearGradient', { id: `${svgId}-grad`, x1: 0, y1: 0, x2: 0, y2: 1 });
+            grad.appendChild(dbSvg('stop', { offset: '0%' }, `stop-color:${color};stop-opacity:0.18`));
+            grad.appendChild(dbSvg('stop', { offset: '100%' }, `stop-color:${color};stop-opacity:0`));
+            defs.appendChild(grad);
+            svg.appendChild(defs);
+
+            const area = dbSvg('path', {}, `fill:url(#${svgId}-grad)`);
+            const line = dbSvg('path', { fill: 'none', 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' },
+                `stroke:${color}`);
+            const last = values.length - 1;
+            svg.append(area, line);
+
+            /*
+             * hover — 큰 차트와 같은 interaction(mode 'index', intersect false).
+             * 점·선 위가 아니어도 그 달 세로줄 어디서든 가장 가까운 달을 잡고, 그 달 점이 0 → 5 로 커지며 툴팁에 값을 보여준다.
+             */
+            const hoverDot = dbSvg('circle', { r: 0, 'stroke-width': 2 },
+                `fill:var(--color-cream-surface);stroke:${color};r:0px;transition:r ${DB_ACTIVE_MS}ms ${DB_EASE_OUT_QUART_CSS}`);
+            const overlay = dbSvg('rect', { x: 0, y: 0, width, height, fill: 'transparent', tabindex: 0,
+                'aria-label': '월별 값 보기 (좌우 화살표로 이동)' });
+            overlay.classList.add('outline-none');
+            svg.append(hoverDot, overlay);
+
+            let active = null;
+            const showAt = idx => {
+                active = idx;
+                hoverDot.setAttribute('cx', x(idx));
+                hoverDot.setAttribute('cy', (dbSparkShown[svgId] || [])[idx] ?? y(values[idx]));
+                hoverDot.style.r = '5px';
+                hoverDot.setAttribute('r', 5);   // CSS r 미지원 브라우저용
+
+                // 툴팁 — 값(진하게) + 월(보조). textContent 로만 채운다
+                const m = Number(months[idx].split('-')[1]);
+                const value = document.createElement('span');
+                value.className = 'font-semibold text-ink';
+                value.textContent = format(values[idx]);
+                const month = document.createElement('span');
+                month.className = 'ml-1.5 text-ink-muted';
+                month.textContent = `${m}월`;
+                tip.replaceChildren(value, month);
+                tip.classList.remove('hidden');
+                // 점 위 가운데에 두되 카드 밖으로 나가지 않게 좌우를 맞춘다
+                const tipW = tip.offsetWidth;
+                tip.style.left = `${Math.max(0, Math.min(width - tipW, x(idx) - tipW / 2))}px`;
+            };
+            const hideAt = () => {
+                active = null;
+                hoverDot.style.r = '0px';
+                hoverDot.setAttribute('r', 0);
+                tip.classList.add('hidden');
+            };
+            const nearestAt = clientX => {
+                if (values.length < 2) return 0;
+                const px = clientX - svg.getBoundingClientRect().left;
+                return Math.max(0, Math.min(last, Math.round(((px - pad.left) / (width - pad.left - pad.right)) * last)));
+            };
+            overlay.addEventListener('pointermove', e => showAt(nearestAt(e.clientX)));
+            overlay.addEventListener('pointerleave', hideAt);
+            overlay.addEventListener('focus', () => showAt(active ?? last));
+            overlay.addEventListener('blur', hideAt);
+            overlay.addEventListener('keydown', e => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                showAt(Math.max(0, Math.min(last, (active ?? last) + (e.key === 'ArrowRight' ? 1 : -1))));
+            });
+
+            // 큰 차트와 같은 규칙: enter 는 바닥에서, update 는 지금 그려진 위치에서 새 위치로 (1000ms easeOutQuart)
+            const toY = values.map(v => y(v));
+            const prev = dbSparkShown[svgId];
+            const fromY = mode === 'none' || DB_REDUCED_MOTION ? toY
+                : mode === 'update' && prev?.length === values.length ? prev
+                : values.map(() => bottom);
+            const draw = e => {
+                const ys = toY.map((ty, i) => fromY[i] + (ty - fromY[i]) * e);
+                const d = dbSmoothPath(ys.map((yy, i) => [x(i), yy]));
+                line.setAttribute('d', d);
+                area.setAttribute('d', `${d} L${x(last)},${bottom} L${x(0)},${bottom} Z`);
+                dbSparkShown[svgId] = ys;
+            };
+
+            if (fromY === toY) { draw(1); return; }
+            let start = null;
+            const frame = now => {
+                if (start === null) start = now;
+                const t = Math.min(1, (now - start) / DB_ANIM_MS);
+                draw(dbEaseOutQuart(t));
+                if (t < 1) dbSparkAnimIds[svgId] = requestAnimationFrame(frame);
+            };
+            draw(0);
+            dbSparkAnimIds[svgId] = requestAnimationFrame(frame);
+        }
+
+        /** 우측 스파크라인 카드 2개 — 일평균 지출(고정지출 제외) / 남은 금액 */
+        function dbRenderSparkCards(trend, mode) {
+            dbSparkTrend = trend;
+            if (trend.length === 0) return;
+            const last = trend.length - 1;
+            const months = trend.map(p => p.yearMonth);
+
+            // 일평균 지출 — 늘면 나쁜 신호
+            const daily = trend.map(p => {
+                const days = dbDaysForAverage(p.yearMonth);
+                return days > 0 ? p.directExpense / days : 0;
+            });
+            dbTween(document.getElementById('db-daily-value'), daily[last], dbFormatWon);
+            const prevDaily = last > 0 ? daily[last - 1] : 0;
+            if (prevDaily > 0) {
+                const pct = Math.round(((daily[last] - prevDaily) / prevDaily) * 100);
+                dbSetBadge(document.getElementById('db-daily-badge'),
+                    pct === 0 ? '변동 없음' : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%`,
+                    pct > 0 ? 'bad' : pct < 0 ? 'good' : 'flat');
+            } else {
+                dbSetBadge(document.getElementById('db-daily-badge'), '지난달 없음', 'flat');
+            }
+            dbRenderSpark('db-daily-spark', daily, 'var(--color-blush)', mode, months, dbFormatWon);
+
+            // 남은 금액 — 늘면 좋은 신호. 음수(초과)면 금액을 경고색으로
+            const left = trend.map(p => p.income - p.expense);
+            const leftEl = document.getElementById('db-left-value');
+            dbTween(leftEl, left[last], dbFormatWon);
+            leftEl.className = `mt-0.5 text-2xl font-bold tracking-tight ${left[last] < 0 ? 'text-blush' : 'text-ink'}`;
+            const diff = last > 0 ? left[last] - left[last - 1] : 0;
+            dbSetBadge(document.getElementById('db-left-badge'),
+                diff === 0 ? '변동 없음' : `${diff > 0 ? '▲' : '▼'} ${dbFormatCompact(diff)}`,
+                diff > 0 ? 'good' : diff < 0 ? 'bad' : 'flat');
+            dbRenderSpark('db-left-spark', left, 'var(--color-sage)', mode, months, dbFormatWon);
+        }
+
+        /** 지금 들고 있는 그 달 데이터(dbData)로 화면 전체를 그린다 */
+        function dbRender() {
+            const [y, m] = dbYearMonth.split('-').map(Number);
+            const label = `${y}년 ${m}월`;
+            document.getElementById('db-month-label').textContent = label;
+            dbSyncNextButton();
+
+            const d = dbData;
+            dbRenderTiles(d);
+            // 처음엔 바닥에서 솟아오르고(enter), 월 이동 땐 지금 모양에서 새 모양으로 이어진다(update)
+            const mode = dbTrendShown ? 'update' : 'enter';
+            dbRenderTrend(d.trend, mode);
+            dbRenderSparkCards(d.trend, mode);
+            dbRenderFlow(d);
+            dbRenderCategories(d.categories, Number(d.expenseTotal));
+            dbRenderRecent(d.recent);
+        }
+
+        /** 이번 달(또는 이미 이번 달을 요청 중)이면 '다음 달' 버튼을 막는다 */
+        function dbSyncNextButton() {
+            document.getElementById('btn-db-next-month').disabled = dbTargetMonth >= DB_CURRENT_MONTH;
+        }
+
+        /**
+         * 월 이동 — 서버에서 그 달 데이터를 받아 다시 그린다. 대시보드는 이번 달까지만 본다.
+         * 더 나중에 보낸 요청이 있으면 이 응답은 버린다 (월 연타 시 이전 달 응답이 늦게 와서 덮어쓰는 것 방지).
+         * 실패하면 요청 월을 화면에 그려진 월로 되돌린다.
+         */
+        async function moveDbMonth(delta) {
+            const next = dbShiftMonth(dbTargetMonth, delta);
+            if (next > DB_CURRENT_MONTH) return;
+            dbTargetMonth = next;
+            dbSyncNextButton();
+            const seq = ++dbLoadSeq;
+            // 응답을 기다리는 사이 다른 메뉴로 이동하면(htmx 교체) 이 화면은 사라진다 — 그 뒤 도착한 응답은 그리지도, 오류로 알리지도 않는다
+            const monthLabel = document.getElementById('db-month-label');
+            const stale = () => seq !== dbLoadSeq || !monthLabel.isConnected;
+            try {
+                const data = await requestJson(`/dashboard/data?yearMonth=${encodeURIComponent(next)}`);
+                if (stale()) return;
+                dbYearMonth = next;
+                dbData = data;
+                dbRender();
+            } catch (e) {
+                if (stale()) return;
+                dbTargetMonth = dbYearMonth;
+                dbSyncNextButton();
+                Toast.error('에러가 발생하였습니다.', e.message);
+            }
+        }
+
+        document.getElementById('btn-db-prev-month').addEventListener('click', () => moveDbMonth(-1));
+        document.getElementById('btn-db-next-month').addEventListener('click', () => moveDbMonth(1));
+        // 범례 토글 — 선을 숨기면 서서히 투명해지며 바닥으로, 남은 선은 다시 맞춘 y축으로 이어서 움직인다 (show/hide 전환)
+        document.getElementById('db-recent-list').addEventListener('scroll', dbSyncRecentFade, { passive: true });
+        document.querySelectorAll('[data-trend-toggle]').forEach(btn => btn.addEventListener('click', () => {
+            const key = btn.dataset.trendToggle;
+            const hidden = !dbTrendHidden.has(key);
+            if (hidden) dbTrendHidden.add(key); else dbTrendHidden.delete(key);
+            btn.setAttribute('aria-pressed', String(!hidden));
+            dbRenderTrend(dbTrendPoints, 'update');
+        }));
+        dbRender();
+
+        // 사이드바 접기·창 크기 변경으로 폭이 바뀌면 차트만 다시 그린다.
+        // htmx로 화면이 다시 들어오면 이전 옵저버를 끊고 새로 건다 (끊긴 요소를 계속 관찰하지 않게)
+        window.__dbTrendObserver?.disconnect();
+        window.__dbTrendObserver = new ResizeObserver(() => {
+            // 관찰 시작 직후의 첫 콜백(폭 변화 없음)이 처음 그리기 애니메이션을 끊지 않게, 폭이 바뀐 경우만 다시 그린다
+            const box = document.getElementById('db-trend');
+            if (box && box.clientWidth !== dbTrendWidth) {
+                dbRenderTrend(dbTrendPoints, 'none');
+                dbRenderSparkCards(dbSparkTrend, 'none');
+                dbSyncRecentFade();
+            }
+        });
+        window.__dbTrendObserver.observe(document.getElementById('db-trend'));
+    }());
+    </script>
 </th:block>
 </body>
 </html>

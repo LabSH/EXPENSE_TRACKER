@@ -2,6 +2,11 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="content">
+    <style>
+        /* 필터 드롭다운은 선택값 길이에 따라 필터바가 밀리지 않도록 폭을 고정한다 (고정지출·수입과 동일 규칙) */
+        #ex-account-filter-btn  { min-width: 10rem; max-width: 15rem; }
+        #ex-category-filter-btn { min-width: 6rem; }
+    </style>
     <main class="flex-1 overflow-y-auto h-screen p-9">
         <div class="flex items-center gap-3.5 mb-8">
             <button onclick="toggleSidebar()" class="w-8 h-8 rounded-xl border border-cream-border bg-cream-surface flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors shrink-0">
@@ -9,10 +14,913 @@
             </button>
             <h1 class="font-bold text-ink tracking-tight text-3xl">지출</h1>
         </div>
-        <div class="flex items-center justify-center h-64 bg-cream-surface border border-cream-border rounded-2xl">
-            <p class="text-ink-muted text-sm">지출 페이지 준비 중</p>
+
+        <div class="grid grid-cols-2 gap-6 items-start">
+        <div id="ex-panel" class="bg-cream-surface border border-cream-border rounded-2xl overflow-hidden">
+            <!-- 카드 헤더 — 지출은 발생 건 단위라 월 단위로 끊어 본다 -->
+            <div class="px-6 py-4 border-b border-cream-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-semibold text-ink">지출내역</h3>
+                    <div class="flex items-center gap-0.5 ml-1">
+                        <button id="btn-ex-prev-month" type="button" title="이전 달"
+                                class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <span id="ex-month-label" class="min-w-[5.5rem] text-center text-sm font-semibold text-ink">-</span>
+                        <button id="btn-ex-next-month" type="button" title="다음 달"
+                                class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <span id="ex-count" class="text-xs text-ink-muted">총 0건</span>
+            </div>
+
+            <!-- 필터 바 -->
+            <div class="px-6 py-3 border-b border-cream-border flex items-center gap-3 flex-wrap">
+                <!-- 결제수단 옵션은 카드·계좌·현금 전체를 서버(ExpenseFacade.findAccountOptions)에서 내려준다 -->
+                <div th:replace="~{fragments/dropdown :: dropdown('ex-account-filter', '결제수단', ${accountFilterOptions}, 'cream', true)}"></div>
+                <div th:replace="~{fragments/dropdown :: dropdown('ex-category-filter', '카테고리', ${codes['CATEGORY']}, 'cream', true)}"></div>
+
+                <!-- 검색창은 남는 폭만 차지해 필터바가 한 줄에 들어오게 한다. 8rem 보다 좁아질 때만 줄바꿈 -->
+                <div class="relative flex-1 min-w-[8rem]">
+                    <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <input id="ex-keyword" type="text" placeholder="내용 검색..."
+                           class="w-full pl-8 pr-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
+                </div>
+
+                <div class="w-px h-5 bg-cream-border"></div>
+                <button id="btn-ex-search"
+                        class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity border border-transparent">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <span>검색</span>
+                </button>
+                <button id="btn-ex-search-reset"
+                        class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">
+                    <span>초기화</span>
+                </button>
+
+                <button id="btn-open-expense-modal"
+                        class="ml-auto flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-md shadow-sage/30 border border-transparent">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>추가</span>
+                </button>
+            </div>
+
+            <!-- 컬럼 헤더 -->
+            <div class="grid px-6 py-3 bg-cream-subtle border-b border-cream-border text-xs font-semibold text-ink-muted uppercase tracking-wide" style="grid-template-columns:64px 1fr 96px 120px 70px">
+                <span>지출일자</span><span>내용</span><span>카테고리</span><span>금액</span><span class="text-right">관리</span>
+            </div>
+
+            <!-- 목록 -->
+            <div id="ex-list"></div>
+        </div>
+
+            <!-- 우측 영역 — 월 지출 요약 -->
+            <div id="ex-side-panel" class="bg-cream-surface border border-cream-border rounded-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-cream-border flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-ink">지출 요약</h3>
+                </div>
+
+                <!-- 월 합계 -->
+                <div class="px-6 py-5 border-b border-cream-border">
+                    <p class="text-xs text-ink-muted mb-1"><span id="ex-summary-month">-</span> 지출</p>
+                    <!-- 큰 숫자·지난달 대비는 직접 지출(할부는 그 달 청구분)만. 고정지출 포함 총액은 참고용으로 작게 보여준다 -->
+                    <p id="ex-summary-expense" class="text-2xl font-bold text-ink tracking-tight">-</p>
+                    <p class="mt-1 text-xs text-ink-soft">
+                        지난달 <span id="ex-summary-prev" class="font-semibold text-ink">-</span>
+                        <span class="mx-1 text-ink-muted">·</span>
+                        <span id="ex-summary-diff" class="font-semibold">-</span>
+                    </p>
+                    <p class="mt-0.5 text-xs text-ink-muted">
+                        고정지출 포함 <span id="ex-summary-total">-</span>
+                        (고정지출 <span id="ex-summary-fixed">-</span>)
+                    </p>
+
+                    <!-- 가용 금액(수입 − 고정지출) 중 직접 지출이 차지하는 비율. 100%를 넘으면 경고색 + 문구 -->
+                    <div class="mt-4 flex items-center gap-2.5">
+                        <div class="flex-1 h-1.5 rounded-full bg-cream-subtle overflow-hidden">
+                            <div id="ex-income-bar" class="h-full rounded-full bg-sage transition-all" style="width:0%"></div>
+                        </div>
+                        <span id="ex-income-label" class="shrink-0 text-xs text-ink-muted">-</span>
+                    </div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-xs text-ink-soft">수입 <span id="ex-summary-income" class="font-semibold text-ink">-</span> − 고정지출 중 남은 금액</span>
+                        <span id="ex-summary-left" class="text-sm font-semibold text-ink">-</span>
+                    </div>
+                </div>
+
+                <!-- 카테고리별 -->
+                <div class="px-6 py-3 bg-cream-subtle border-b border-cream-border">
+                    <span class="text-xs font-semibold text-ink-muted uppercase tracking-wide">카테고리별</span>
+                </div>
+                <div id="ex-category-list"></div>
+            </div>
         </div>
     </main>
+
+    <!-- 지출 상세 모달 (정보 확인 전용 — backdrop 클릭 닫기 허용) -->
+    <div id="expense-view-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+        <div class="absolute inset-0 bg-ink/40 backdrop-blur-md" onclick="closeExpenseViewModal()"></div>
+        <div class="relative w-full max-w-[38rem] mx-4 bg-cream-surface border border-cream-border rounded-2xl shadow-xl anim-slideUp">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-cream-border">
+                <h3 class="text-sm font-bold text-ink">상세내용</h3>
+                <button onclick="closeExpenseViewModal()"
+                        class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="px-6 py-4 space-y-3">
+                <div class="grid grid-cols-2 gap-x-4 gap-y-3">
+                    <div class="col-span-2">
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">내용</p>
+                        <p id="ex-view-content" class="text-sm text-ink break-all"></p>
+                    </div>
+                    <div>
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">결제수단</p>
+                        <p id="ex-view-account" class="text-sm text-ink"></p>
+                    </div>
+                    <div>
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">카테고리</p>
+                        <p id="ex-view-category" class="text-sm text-ink"></p>
+                    </div>
+                    <div class="col-span-2">
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">할부</p>
+                        <p id="ex-view-installment" class="text-sm text-ink"></p>
+                    </div>
+                    <div>
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">지출일자</p>
+                        <p id="ex-view-date" class="text-sm text-ink"></p>
+                    </div>
+                    <div>
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">금액</p>
+                        <p id="ex-view-amount" class="text-sm font-semibold text-ink"></p>
+                    </div>
+                </div>
+                <div id="ex-view-memo-wrap" class="hidden pt-2 border-t border-cream-border">
+                    <p class="text-xs text-ink-muted mb-1.5">메모</p>
+                    <p id="ex-view-memo" class="text-sm text-ink bg-cream border border-cream-border rounded-xl p-3.5 whitespace-pre-wrap break-all leading-relaxed max-h-40 overflow-y-auto"></p>
+                </div>
+
+                <!-- 첨부파일 (있을 때만) -->
+                <div id="ex-view-file-wrap" class="hidden pt-2 border-t border-cream-border">
+                    <p class="text-xs text-ink-muted mb-1.5">첨부파일</p>
+                    <div id="ex-view-file-list" class="flex flex-col gap-1.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 지출 삭제 확인 모달 -->
+    <div id="expense-delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-sm mx-4 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-cream-border">
+                <h2 class="text-base font-bold text-ink">지출 삭제</h2>
+            </div>
+            <div class="px-6 py-5">
+                <p class="text-sm text-ink mb-1.5"><span id="ex-delete-name" class="font-semibold text-blush"></span> 지출을 삭제하시겠어요?</p>
+                <p id="ex-delete-installment" class="hidden text-xs font-semibold text-blush mb-1">할부는 모든 회차가 함께 삭제돼요.</p>
+                <p class="text-xs text-ink-muted">첨부파일도 함께 삭제돼요. 복구할 수 없어요.</p>
+            </div>
+            <div class="flex gap-2 px-6 pb-6">
+                <button id="btn-cancel-delete-expense" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-confirm-delete-expense" class="flex-[2] py-2.5 rounded-xl bg-blush text-white text-sm font-semibold hover:opacity-90 transition-opacity border border-transparent">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 지출 추가/수정 모달 -->
+    <div id="expense-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-[38rem] mx-4 shadow-2xl overflow-hidden">
+            <div class="px-7 pt-6 pb-5 border-b border-cream-border bg-sage-light">
+                <div class="flex justify-between items-center">
+                    <h2 id="ex-modal-title" class="text-lg font-bold text-ink">추가</h2>
+                    <button id="btn-close-expense-modal" class="w-8 h-8 rounded-full bg-cream-border flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="px-7 py-5 flex flex-col gap-4">
+                <div class="grid grid-cols-2 gap-4 items-end [&>div>div>button]:w-full">
+                    <div>
+                        <label class="block text-xs font-medium text-ink-soft mb-1.5">결제수단 <span class="font-normal text-ink-muted">(선택)</span></label>
+                        <div th:replace="~{fragments/dropdown :: dropdown('ex-account-dd', '선택', ${accountOptions}, 'cream', false)}"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-ink-soft mb-1.5">카테고리 <span class="text-blush">*</span></label>
+                        <div th:replace="~{fragments/dropdown :: dropdown('ex-category-dd', '선택', ${codes['CATEGORY']}, 'cream', false)}"></div>
+                    </div>
+                </div>
+                <!-- 할부는 카드 결제일 때만 고를 수 있다. 카드가 아니면 버튼을 비활성화하고 일시불로 되돌린다 -->
+                <div class="grid grid-cols-2 gap-4 items-end [&>div>div>button]:w-full">
+                    <!-- 할부 개월 옵션은 공통코드가 아닌 고정값. ExpenseService.INSTALLMENT_OPTIONS 와 같아야 한다 -->
+                    <div th:with="installmentOptions=${ { {'codeId':'1','codeNm':'일시불'}, {'codeId':'2','codeNm':'2개월'}, {'codeId':'3','codeNm':'3개월'}, {'codeId':'4','codeNm':'4개월'}, {'codeId':'5','codeNm':'5개월'}, {'codeId':'6','codeNm':'6개월'}, {'codeId':'10','codeNm':'10개월'}, {'codeId':'12','codeNm':'12개월'}, {'codeId':'24','codeNm':'24개월'} } }">
+                        <label class="block text-xs font-medium text-ink-soft mb-1.5">할부</label>
+                        <div th:replace="~{fragments/dropdown :: dropdown('ex-installment-dd', '일시불', ${installmentOptions}, 'cream', false)}"></div>
+                    </div>
+                    <span id="ex-installment-hint" class="pb-2 text-xs text-ink-muted">카드 결제일 때만 선택할 수 있어요</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-medium text-ink-soft mb-1.5">지출일자 <span class="text-blush">*</span></label>
+                        <div class="relative" id="ex-expense-dt-wrap">
+                            <button type="button" id="ex-expense-dt-btn" onclick="togglePicker('ex-expense-dt')"
+                                    class="w-full flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink hover:bg-cream-subtle transition-colors">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+                                <span id="ex-expense-dt-label">날짜 선택</span>
+                            </button>
+                            <div id="ex-expense-dt-cal" class="hidden z-50 anim-slideDown"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-ink-soft mb-1.5">금액 <span class="text-blush">*</span></label>
+                        <div class="relative">
+                            <input type="text" inputmode="numeric" id="ex-amount" placeholder="0"
+                                   class="w-full px-3.5 py-1.5 pr-8 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-muted pointer-events-none">원</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">내용 <span class="text-blush">*</span></label>
+                    <input id="ex-content"
+                           class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">메모 <span class="font-normal text-ink-muted">(선택)</span></label>
+                    <textarea id="ex-memo" placeholder="추가 메모를 입력하세요" rows="2"
+                              class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors resize-none leading-relaxed"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">첨부파일 <span class="font-normal text-ink-muted">(선택)</span></label>
+                    <label for="ex-file-input" id="ex-file-dropzone"
+                           class="flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl border border-dashed border-cream-border text-sm text-ink-soft cursor-pointer hover:bg-cream-subtle transition-colors">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        파일 선택 또는 드래그해서 놓기
+                    </label>
+                    <input type="file" id="ex-file-input" multiple class="hidden">
+                    <div id="ex-file-list" class="mt-2 flex flex-col gap-1.5"></div>
+                </div>
+            </div>
+            <div class="px-7 pb-6 flex gap-2.5">
+                <button id="btn-cancel-expense" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-submit-expense" class="py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90 bg-sage border border-transparent" style="flex:2">추가하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        var EXPENSES = /*[[${expenses}]]*/ [];
+        var EXPENSE_SUMMARY = /*[[${summary}]]*/ { categories: [] };
+        var EXPENSE_YEAR_MONTH = /*[[${yearMonth}]]*/ '';
+        var CARD_ACCOUNT_IDS = /*[[${cardAccountIds}]]*/ [];
+    </script>
+    <script>
+    // htmx는 swap마다 이 조각의 인라인 스크립트를 전역 스코프에서 다시 실행한다.
+    // IIFE로 감싸 최상위 const/let 재선언 SyntaxError를 막고 전역 오염을 없앤다.
+    // 인라인 onclick에서 참조하는 핸들러만 아래에서 window에 노출한다.
+    (function () {
+        'use strict';
+
+        /*
+         * 카테고리별 고정 색. 목록 배지와 우측 카테고리별 점·막대가 같은 색을 쓴다.
+         * 코드ID는 DATABASE/DML/TB_CO_CODE_CATEGORY.sql 기준. 등록되지 않은 코드와 '기타'는 중립색.
+         * 웜 테마 토큰에 뚜렷이 다른 색상 계열이 4개(빨강·노랑·파랑·초록) 정도라 sky/blue, blush/coral 처럼 비슷한 쌍이 생긴다.
+         * 색은 보조 수단이고 구분은 항상 함께 표시되는 이름으로 한다.
+         * 배지 글자는 대비(AA) 때문에 색 글자 대신 text-ink-soft 를 쓰고, 색은 옅은 배경 + 점으로 전달한다.
+         */
+        const EX_TONE = {
+            sage:    { badge: 'bg-sage-light',  dot: 'bg-sage' },
+            sky:     { badge: 'bg-sky-light',   dot: 'bg-sky' },
+            coral:   { badge: 'bg-coral-light', dot: 'bg-coral' },
+            gold:    { badge: 'bg-gold/15',     dot: 'bg-gold' },
+            blue:    { badge: 'bg-blue-light',  dot: 'bg-blue' },
+            blush:   { badge: 'bg-blush-light', dot: 'bg-blush' },
+            green:   { badge: 'bg-green-light', dot: 'bg-green' },
+            neutral: { badge: 'bg-cream-subtle', dot: 'bg-ink-muted' },
+        };
+        const EX_CATEGORY_TONES = {
+            CATEGORY_001: EX_TONE.sky,     // 주거비
+            CATEGORY_002: EX_TONE.blue,    // 통신비
+            CATEGORY_003: EX_TONE.coral,   // 구독료
+            CATEGORY_004: EX_TONE.green,   // 보험료
+            CATEGORY_005: EX_TONE.gold,    // 대출/이자
+            CATEGORY_006: EX_TONE.neutral, // 기타
+            CATEGORY_007: EX_TONE.blush,   // 식비
+            CATEGORY_008: EX_TONE.gold,    // 카페·간식
+            CATEGORY_009: EX_TONE.sky,     // 교통
+            CATEGORY_010: EX_TONE.coral,   // 쇼핑
+            CATEGORY_011: EX_TONE.green,   // 생활
+            CATEGORY_012: EX_TONE.blue,    // 의료
+            CATEGORY_013: EX_TONE.sage,    // 문화·여가
+        };
+
+        function exCategoryTone(categoryCd) {
+            return EX_CATEGORY_TONES[categoryCd] || EX_TONE.neutral;
+        }
+
+        /** 카테고리 배지 (옅은 배경 + 색 점 + 이름) */
+        function exCategoryBadge(categoryCd, categoryNm) {
+            const tone = exCategoryTone(categoryCd);
+            return `<span class="inline-flex items-center gap-1.5 max-w-full px-1.5 py-0.5 rounded-md ${tone.badge} text-ink-soft text-2xs-1 font-semibold">`
+                 + `<span class="w-1.5 h-1.5 shrink-0 rounded-full ${tone.dot}"></span><span class="truncate">${exEscapeHtml(categoryNm)}</span></span>`;
+        }
+
+        let exYearMonth = EXPENSE_YEAR_MONTH;   // 'YYYY-MM' — 화면에 그려진 월
+        let exTargetMonth = EXPENSE_YEAR_MONTH; // 'YYYY-MM' — 마지막으로 요청한 월 (‹ › 연타 시 누적)
+        let exLoadSeq = 0;                      // 늦게 도착한 이전 응답을 버리기 위한 요청 순번
+        let exSubmitting = false;               // 저장 버튼 연타로 중복 등록되는 것을 막는다
+        let exCurrentList = EXPENSES;
+        let exEditingId = null;
+        let exDeletingId = null;
+
+        let exFileGroupId = '';
+        let exAttachedFiles = [];
+        // 첨부파일은 저장 시점에 확정한다 (고정지출·수입과 동일).
+        //  - exStagedRemovalIds: 모달에서 "삭제"한 파일. 저장 성공 시 실제 삭제, 취소 시 폐기
+        //  - exSessionUploadIds: 이 모달에서 올린 파일. 저장 시 유지, 취소 시 삭제
+        let exStagedRemovalIds = [];
+        let exSessionUploadIds = [];
+
+        function exEscapeHtml(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function exFormatWon(amount) {
+            return `${Math.round(Number(amount)).toLocaleString('ko-KR')}원`;
+        }
+
+        /** 'YYYY-MM' 에 delta 개월을 더한 'YYYY-MM' */
+        function exShiftMonth(yearMonth, delta) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        /** 결제수단이 카드인지. 카드 계좌ID 목록은 서버(ExpenseFacade.findCardAccountIds)가 내려준다 */
+        function exIsCard(accountId) {
+            return CARD_ACCOUNT_IDS.includes(String(accountId ?? ''));
+        }
+
+        /** 할부 개월 수. 드롭다운이 placeholder(일시불) 상태면 빈 값이라 1로 본다 */
+        function exInstallmentMonths() {
+            return Number(Dropdown.getValue('ex-installment-dd')) || 1;
+        }
+
+        /**
+         * 결제수단이 카드가 아니면 할부를 일시불로 되돌리고 버튼을 막는다.
+         * 카드면 열어 두고, 할부를 골랐으면 월 납부액 안내를 보여준다.
+         * 월 납부액은 서버와 같이 내림 기준이며, 끝전은 1회차에 붙는다.
+         */
+        function exSyncInstallment() {
+            const card = exIsCard(Dropdown.getValue('ex-account-dd'));
+            const btn = document.getElementById('ex-installment-dd-btn');
+            if (!card && Dropdown.getValue('ex-installment-dd') !== '') Dropdown.reset('ex-installment-dd');
+            btn.disabled = !card;
+            btn.classList.toggle('opacity-50', !card);
+            btn.classList.toggle('cursor-not-allowed', !card);
+
+            const hint = document.getElementById('ex-installment-hint');
+            const months = exInstallmentMonths();
+            const amount = Number(document.getElementById('ex-amount').value.replace(/,/g, ''));
+            hint.textContent = !card ? '카드 결제일 때만 선택할 수 있어요'
+                : (months > 1 && amount > 0) ? `월 ${exFormatWon(Math.floor(amount / months))} × ${months}개월` : '';
+            hint.className = `pb-2 text-xs ${card && months > 1 ? 'font-semibold text-sage' : 'text-ink-muted'}`;
+        }
+
+        function renderExMonthLabel() {
+            const [y, m] = exYearMonth.split('-').map(Number);
+            document.getElementById('ex-month-label').textContent = `${y}년 ${m}월`;
+            document.getElementById('ex-summary-month').textContent = `${m}월`;
+        }
+
+        /** 목록 행 = 원 지출의 "그 달 회차". 날짜·금액은 그 달 청구일·청구분이다 */
+        function renderExpenses(list) {
+            exCurrentList = list;
+            document.getElementById('ex-count').textContent = `총 ${list.length}건`;
+
+            const box = document.getElementById('ex-list');
+            if (list.length === 0) {
+                box.innerHTML = `<p class="py-16 text-center text-sm text-ink-muted">등록된 지출이 없어요</p>`;
+                return;
+            }
+
+            box.innerHTML = list.map((ex, i) => {
+                const border = i < list.length - 1 ? 'border-b border-cream-border' : '';
+                const [, mm, dd] = ex.chargeDt.split('-');
+                const installment = ex.installmentMonths > 1
+                    ? `<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-cream-subtle text-ink-soft text-2xs-1 font-semibold">${Number(ex.installmentNo)}/${Number(ex.installmentMonths)}회차</span>`
+                    : '';
+                return `
+                    <div class="group grid items-center px-6 py-4 cursor-pointer hover:bg-cream-subtle transition-colors ${border}" style="grid-template-columns:64px 1fr 96px 120px 70px"
+                         onclick="openExpenseViewModal(${Number(ex.expenseId)})">
+                        <span class="text-sm text-ink-soft">${Number(mm)}/${Number(dd)}</span>
+                        <span class="flex items-center gap-2 min-w-0">
+                            <span class="text-sm text-ink truncate">${exEscapeHtml(ex.content)}</span>
+                            ${installment}
+                        </span>
+                        <span class="min-w-0">${exCategoryBadge(ex.categoryCd, ex.categoryNm)}</span>
+                        <span class="text-sm font-semibold text-ink whitespace-nowrap">-${exFormatWon(ex.chargeAmount)}</span>
+                        <span class="flex justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                            <button type="button" title="수정" onclick="event.stopPropagation();openEditExpenseModal(${Number(ex.expenseId)})"
+                                    class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-cream-surface text-ink-soft border border-cream-border hover:border-sage hover:text-sage transition-colors">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+                            </button>
+                            <button type="button" title="삭제" onclick="event.stopPropagation();openDeleteExpenseModal(${Number(ex.expenseId)})"
+                                    class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-cream-surface text-ink-soft border border-cream-border hover:border-blush hover:text-blush transition-colors">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </span>
+                    </div>`;
+            }).join('');
+        }
+
+        /** 우측 월 요약. 금액 계산은 모두 서버(ExpenseService.findMonthSummary)가 하고 여기선 그리기만 한다 */
+        function renderExSummary(summary) {
+            // 지난달 대비는 고정지출을 빼고 직접 지출끼리만 비교한다
+            const diff = Number(summary.expenseTotal) - Number(summary.prevExpenseTotal);
+
+            document.getElementById('ex-summary-expense').textContent = exFormatWon(summary.expenseTotal);
+            document.getElementById('ex-summary-total').textContent = exFormatWon(summary.monthTotal);
+            document.getElementById('ex-summary-fixed').textContent = exFormatWon(summary.fixedExpenseTotal);
+            document.getElementById('ex-summary-prev').textContent = exFormatWon(summary.prevExpenseTotal);
+            // 지출은 늘면 나쁜 신호라 수입과 색이 반대다 (증가 blush, 감소 sage)
+            const diffEl = document.getElementById('ex-summary-diff');
+            diffEl.textContent = diff === 0 ? '변동 없음' : `${diff > 0 ? '▲' : '▼'} ${exFormatWon(Math.abs(diff))}`;
+            diffEl.className = `font-semibold ${diff > 0 ? 'text-blush' : diff < 0 ? 'text-sage' : 'text-ink-muted'}`;
+
+            // usageRate 는 가용 금액(수입 − 고정지출)이 0 이하이면 null. 막대는 100%에서 잘리므로 초과는 문구로도 알린다
+            const rate = summary.usageRate == null ? null : Number(summary.usageRate);
+            const over = rate == null ? Number(summary.remainingTotal) < 0 : rate >= 100;
+            const bar = document.getElementById('ex-income-bar');
+            bar.style.width = `${rate == null ? (over ? 100 : 0) : Math.min(100, rate)}%`;
+            bar.classList.toggle('bg-sage', !over);
+            bar.classList.toggle('bg-blush', over);
+            const label = document.getElementById('ex-income-label');
+            label.textContent = rate == null ? '가용 금액 없음' : `가용 금액 대비 ${rate}%${over ? ' (초과)' : ''}`;
+            label.className = `shrink-0 text-xs ${over ? 'font-semibold text-blush' : 'text-ink-muted'}`;
+            document.getElementById('ex-summary-income').textContent = exFormatWon(summary.incomeTotal);
+            const left = document.getElementById('ex-summary-left');
+            left.textContent = exFormatWon(summary.remainingTotal);
+            left.className = `text-sm font-semibold ${Number(summary.remainingTotal) < 0 ? 'text-blush' : 'text-ink'}`;
+
+            renderExCategoryBreakdown(summary.categories, Number(summary.expenseTotal));
+        }
+
+        function renderExCategoryBreakdown(categories, total) {
+            const box = document.getElementById('ex-category-list');
+            if (categories.length === 0) {
+                box.innerHTML = `<p class="py-16 text-center text-sm text-ink-muted">이 달의 지출이 없어요</p>`;
+                return;
+            }
+
+            box.innerHTML = categories.map((c, i) => {
+                const border = i < categories.length - 1 ? 'border-b border-cream-border' : '';
+                const rate = total > 0 ? Math.round((Number(c.amount) / total) * 100) : 0;
+                const color = exCategoryTone(c.categoryCd).dot;
+                return `
+                    <div class="px-6 py-3.5 ${border}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 shrink-0 rounded-full ${color}"></span>
+                            <span class="flex-1 min-w-0 text-sm text-ink truncate">${exEscapeHtml(c.categoryNm)} <span class="text-xs text-ink-muted">${Number(c.count)}건</span></span>
+                            <span class="shrink-0 text-xs text-ink-muted">${rate}%</span>
+                            <span class="w-28 shrink-0 text-right text-sm font-semibold text-ink">${exFormatWon(c.amount)}</span>
+                        </div>
+                        <div class="mt-2 ml-5 h-1 rounded-full bg-cream-subtle overflow-hidden">
+                            <div class="h-full rounded-full ${color}" style="width:${rate}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        /**
+         * 현재 필터 입력값을 검색 쿼리스트링으로 만든다.
+         * accountId는 Long으로 바인딩되므로 빈 값이면 파라미터 자체를 빼야 서버가 400을 내지 않는다.
+         */
+        function exFilterParams(yearMonth) {
+            const params = new URLSearchParams();
+            params.set('yearMonth', yearMonth);
+            params.set('keyword', document.getElementById('ex-keyword').value.trim());
+            const accountId = Dropdown.getValue('ex-account-filter');
+            if (accountId) params.set('accountId', accountId);
+            params.set('categoryCd', Dropdown.getValue('ex-category-filter'));
+            return params;
+        }
+
+        /**
+         * 현재 월·필터로 목록과 우측 월 요약을 함께 조회해 다시 그린다.
+         * 요약은 필터와 무관하게 월 전체 기준이라 yearMonth만 넘긴다.
+         * 더 나중에 보낸 요청이 있으면 이 응답은 버린다 (월 연타 시 이전 달 응답이 늦게 와서 덮어쓰는 것 방지).
+         * @returns {Promise<Array|null>} 조회된 목록 (건수 표시용). 버려진 응답이면 null
+         */
+        async function loadExpenses(yearMonth = exTargetMonth) {
+            const seq = ++exLoadSeq;
+            const [list, summary] = await Promise.all([
+                requestJson(`/expense/data?${exFilterParams(yearMonth).toString()}`),
+                requestJson(`/expense/summary?yearMonth=${encodeURIComponent(yearMonth)}`),
+            ]);
+            if (seq !== exLoadSeq) return null;
+
+            exYearMonth = yearMonth;
+            renderExMonthLabel();
+            renderExpenses(list);
+            renderExSummary(summary);
+            return list;
+        }
+
+        /** 월 이동. 실패하면 요청 월을 화면에 그려진 월로 되돌린다 */
+        async function moveExMonth(delta) {
+            exTargetMonth = exShiftMonth(exTargetMonth, delta);
+            try {
+                await loadExpenses(exTargetMonth);
+            } catch (e) {
+                exTargetMonth = exYearMonth;
+                Toast.error('에러가 발생하였습니다.', e.message);
+            }
+        }
+
+        async function searchExpenses() {
+            try {
+                const list = await loadExpenses();
+                if (list) Toast.info('조회되었습니다.', `총 ${list.length}건`);
+            } catch (e) {
+                Toast.error('에러가 발생하였습니다.', e.message);
+            }
+        }
+
+        async function resetExpenseFilter() {
+            document.getElementById('ex-keyword').value = '';
+            Dropdown.reset('ex-account-filter');
+            Dropdown.reset('ex-category-filter');
+
+            try {
+                const list = await loadExpenses();
+                if (list) Toast.info('초기화되었습니다.', `총 ${list.length}건`);
+            } catch (e) {
+                Toast.error('에러가 발생하였습니다.', e.message);
+            }
+        }
+
+        /** 추가/수정/삭제 후 현재 월·필터를 유지한 채 목록과 요약을 다시 그린다 */
+        async function refreshExpenses() {
+            try {
+                await loadExpenses();
+            } catch (e) {
+                Toast.error('에러가 발생하였습니다.', e.message);
+            }
+        }
+
+        function exFormatFileSize(bytes) {
+            if (bytes < 1024) return `${bytes}B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
+        }
+
+        function renderExFileList() {
+            const box = document.getElementById('ex-file-list');
+            box.innerHTML = exAttachedFiles.map(f => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs">
+                    <button type="button" title="${exEscapeHtml(f.orgFileNm)}"
+                            data-fgid="${exEscapeHtml(f.fileGroupId)}" data-fid="${exEscapeHtml(f.fileId)}" data-fname="${exEscapeHtml(f.orgFileNm)}"
+                            class="flex items-center gap-1.5 min-w-0 text-ink hover:text-sage transition-colors">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        <span class="truncate">${exEscapeHtml(f.orgFileNm)}</span>
+                    </button>
+                    <span class="flex items-center gap-2 shrink-0 ml-2">
+                        <span class="text-ink-muted">${exFormatFileSize(f.fileSize)}</span>
+                        <button type="button" class="text-ink-muted hover:text-blush transition-colors" onclick="removeExFile('${exEscapeHtml(f.fileId)}')">삭제</button>
+                    </span>
+                </div>`).join('');
+        }
+
+        async function exUploadFiles(files) {
+            if (files.length === 0) return;
+
+            const formData = new FormData();
+            if (exFileGroupId) formData.append('fileGroupId', exFileGroupId);
+            files.forEach(f => formData.append('files', f));
+
+            try {
+                const res = await fetch('/files', { method: 'POST', headers: { 'X-XSRF-TOKEN': getCsrfToken() }, body: formData });
+                if (!res.ok) throw new Error(await errorMessage(res));
+                const uploaded = await res.json();
+                if (uploaded.length > 0) exFileGroupId = uploaded[0].fileGroupId;
+                exAttachedFiles = exAttachedFiles.concat(uploaded);
+                exSessionUploadIds.push(...uploaded.map(f => f.fileId));
+                renderExFileList();
+            } catch (err) {
+                Toast.error('에러가 발생하였습니다.', err.message);
+            }
+        }
+
+        function onExFileInputChange(e) {
+            const files = Array.from(e.target.files);
+            e.target.value = '';
+            exUploadFiles(files);
+        }
+
+        function onExFileDragOver(e) {
+            e.preventDefault();
+            document.getElementById('ex-file-dropzone').classList.add('border-sage', 'bg-cream-subtle');
+        }
+
+        function onExFileDragLeave() {
+            document.getElementById('ex-file-dropzone').classList.remove('border-sage', 'bg-cream-subtle');
+        }
+
+        function onExFileDrop(e) {
+            e.preventDefault();
+            document.getElementById('ex-file-dropzone').classList.remove('border-sage', 'bg-cream-subtle');
+            exUploadFiles(Array.from(e.dataTransfer.files));
+        }
+
+        /**
+         * 화면에서만 제거하고 삭제를 스테이징한다. 실제 삭제는 저장 시점(commitExFileChanges).
+         * exSessionUploadIds 는 건드리지 않는다 — 이 모달에서 올렸다가 뺀 파일도 취소 시엔 지워야 하므로.
+         */
+        function removeExFile(fileId) {
+            exAttachedFiles = exAttachedFiles.filter(f => f.fileId !== fileId);
+            if (!exStagedRemovalIds.includes(fileId)) exStagedRemovalIds.push(fileId);
+            renderExFileList();
+        }
+
+        /**
+         * 파일ID 목록을 병렬 삭제 (best-effort). 실패한 건 수를 반환한다.
+         * 그룹ID는 호출 시점 값을 받는다 — 닫자마자 모달을 다시 열면 exFileGroupId 가 먼저 비워지기 때문.
+         */
+        async function exDeleteFiles(fileGroupId, ids) {
+            const results = await Promise.allSettled(
+                ids.map(id => requestJson(`/files/${fileGroupId}/${id}`, { method: 'DELETE' })));
+            return results.filter(r => r.status === 'rejected').length;
+        }
+
+        /** 저장 성공 후: 스테이징된 삭제를 실제 반영하고 첨부 상태를 초기화한다. */
+        async function commitExFileChanges() {
+            const toRemove = exStagedRemovalIds;
+            exStagedRemovalIds = [];
+            exSessionUploadIds = [];
+            if (!toRemove.length) return;
+            const failed = await exDeleteFiles(exFileGroupId, toRemove);
+            if (failed) console.warn(`첨부파일 ${failed}건 정리 실패`);
+        }
+
+        /** 취소/닫기: 이 모달에서 올린 파일을 지우고, 스테이징된 삭제는 폐기한다. */
+        async function revertExFileChanges() {
+            const toRemove = exSessionUploadIds;
+            exStagedRemovalIds = [];
+            exSessionUploadIds = [];
+            if (toRemove.length) await exDeleteFiles(exFileGroupId, toRemove);
+        }
+
+        /** "3개월 · 이번 달 2회차 29,666원" / "일시불" */
+        function exInstallmentText(ex) {
+            if (!ex.installmentMonths || ex.installmentMonths <= 1) return '일시불';
+            return `${ex.installmentMonths}개월 · 이번 달 ${ex.installmentNo}회차 ${exFormatWon(ex.chargeAmount)}`;
+        }
+
+        async function openExpenseViewModal(id) {
+            const ex = exCurrentList.find(x => x.expenseId === id);
+            if (!ex) return;
+
+            document.getElementById('ex-view-content').textContent = ex.content || '-';
+            document.getElementById('ex-view-account').textContent = ex.accountNm || '-';
+            document.getElementById('ex-view-category').textContent = ex.categoryNm || '-';
+            document.getElementById('ex-view-installment').textContent = exInstallmentText(ex);
+            document.getElementById('ex-view-date').textContent = ex.expenseDt || '-';
+            document.getElementById('ex-view-amount').textContent = `-${exFormatWon(ex.amount)}`;
+            document.getElementById('ex-view-memo').textContent = ex.memo || '';
+            document.getElementById('ex-view-memo-wrap').classList.toggle('hidden', !ex.memo);
+
+            document.getElementById('ex-view-file-list').innerHTML = '';
+            document.getElementById('ex-view-file-wrap').classList.add('hidden');
+            Modal.open('expense-view-modal');
+
+            if (ex.fileGroupId) {
+                try {
+                    const files = await requestJson(`/files/${ex.fileGroupId}`);
+                    if (files.length > 0) {
+                        document.getElementById('ex-view-file-list').innerHTML = files.map(f => `
+                            <button type="button" title="${exEscapeHtml(f.orgFileNm)}"
+                                    data-fgid="${exEscapeHtml(f.fileGroupId)}" data-fid="${exEscapeHtml(f.fileId)}" data-fname="${exEscapeHtml(f.orgFileNm)}"
+                                    class="flex items-center justify-between gap-2 w-full px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs text-left hover:border-sage hover:bg-cream-subtle transition-colors">
+                                <span class="flex items-center gap-1.5 min-w-0">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-ink-muted"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                                    <span class="truncate text-ink">${exEscapeHtml(f.orgFileNm)}</span>
+                                </span>
+                                <span class="text-ink-muted shrink-0">${exFormatFileSize(f.fileSize)}</span>
+                            </button>`).join('');
+                        document.getElementById('ex-view-file-wrap').classList.remove('hidden');
+                    }
+                } catch (err) {
+                    Toast.error('에러가 발생하였습니다.', err.message);
+                }
+            }
+        }
+
+        function closeExpenseViewModal() {
+            Modal.close('expense-view-modal');
+        }
+
+        function openExpenseModal() {
+            exEditingId = null;
+            exFileGroupId = '';
+            exAttachedFiles = [];
+            exStagedRemovalIds = [];
+            exSessionUploadIds = [];
+            document.getElementById('ex-modal-title').textContent = '추가';
+            document.getElementById('btn-submit-expense').textContent = '추가하기';
+            Dropdown.reset('ex-account-dd');
+            Dropdown.reset('ex-category-dd');
+            Dropdown.reset('ex-installment-dd');
+            CalendarPicker.reset('ex-expense-dt');
+            document.getElementById('ex-amount').value = '';
+            document.getElementById('ex-content').value = '';
+            document.getElementById('ex-memo').value = '';
+            exSyncInstallment();
+            renderExFileList();
+            Modal.open('expense-modal');
+        }
+
+        /** 할부 건도 원 지출 전체(총액·최초 지출일)를 수정한다 */
+        async function openEditExpenseModal(id) {
+            const ex = exCurrentList.find(x => x.expenseId === id);
+            if (!ex) return;
+
+            exEditingId = ex.expenseId;
+            exFileGroupId = ex.fileGroupId || '';
+            exAttachedFiles = [];
+            exStagedRemovalIds = [];
+            exSessionUploadIds = [];
+
+            document.getElementById('ex-modal-title').textContent = '수정';
+            document.getElementById('btn-submit-expense').textContent = '저장하기';
+            // 드롭다운 옵션 라벨("이름 (기관)")은 서버가 조립하므로 렌더된 옵션에서 그대로 읽는다
+            const exAccountOpt = ex.accountId != null
+                ? document.querySelector(`#ex-account-dd-dd [data-code="${ex.accountId}"]`)
+                : null;
+            Dropdown.select('ex-account-dd', ex.accountId != null ? String(ex.accountId) : '',
+                exAccountOpt ? exAccountOpt.dataset.name : (ex.accountNm || '선택'));
+            Dropdown.select('ex-category-dd', ex.categoryCd || '', ex.categoryNm || '선택');
+            if (ex.installmentMonths > 1) {
+                Dropdown.select('ex-installment-dd', String(ex.installmentMonths), `${ex.installmentMonths}개월`);
+            } else {
+                Dropdown.reset('ex-installment-dd');
+            }
+            CalendarPicker.setDate('ex-expense-dt', ex.expenseDt || '');
+            document.getElementById('ex-amount').value = ex.amount ? Math.round(Number(ex.amount)).toLocaleString('ko-KR') : '';
+            document.getElementById('ex-content').value = ex.content || '';
+            document.getElementById('ex-memo').value = ex.memo || '';
+            exSyncInstallment();
+            // 결제수단이 그사이 카드가 아니게 됐으면 할부가 일시불로 되돌아간다 (서버도 카드 외 할부를 거부). 조용히 바뀌지 않게 알린다
+            if (ex.installmentMonths > 1 && exInstallmentMonths() === 1) {
+                Toast.info('결제수단이 카드가 아니어서 일시불로 바뀌었어요.', '할부를 유지하려면 카드를 선택하세요.');
+            }
+            renderExFileList();
+            Modal.open('expense-modal');
+
+            if (exFileGroupId) {
+                try {
+                    exAttachedFiles = await requestJson(`/files/${exFileGroupId}`);
+                    renderExFileList();
+                } catch (err) {
+                    Toast.error('에러가 발생하였습니다.', err.message);
+                }
+            }
+        }
+
+        function closeExpenseModal() {
+            Modal.close('expense-modal');
+            document.getElementById('ex-account-dd-dd')?.classList.add('hidden');
+            document.getElementById('ex-category-dd-dd')?.classList.add('hidden');
+            document.getElementById('ex-installment-dd-dd')?.classList.add('hidden');
+            CalendarPicker.closeAll();
+            // 저장 없이 닫으면 이 모달에서 올린 파일을 되돌린다 (스테이징된 삭제는 폐기).
+            // 저장 경로에서는 submitExpense가 먼저 commit하여 목록이 비므로 아무것도 지우지 않는다.
+            revertExFileChanges();
+        }
+
+        function exFormatAmountInput(e) {
+            const digits = e.target.value.replace(/\D/g, '');
+            e.target.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+        }
+
+        async function submitExpense() {
+            const amountVal = document.getElementById('ex-amount').value.replace(/,/g, '');
+            const content = document.getElementById('ex-content').value.trim();
+            const categoryCd = Dropdown.getValue('ex-category-dd');
+            const expenseDt = CalendarPicker.getDate('ex-expense-dt');
+            // 결제수단·할부·메모·첨부파일을 제외한 값은 모두 필수
+            if (!categoryCd || !expenseDt || !content || !amountVal) {
+                Toast.error('카테고리, 지출일자, 내용, 금액을 모두 입력해주세요.');
+                return;
+            }
+
+            const accountId = Dropdown.getValue('ex-account-dd');
+            const body = JSON.stringify({
+                accountId: accountId ? Number(accountId) : null,
+                categoryCd,
+                expenseDt,
+                amount: Number(amountVal),
+                // 카드가 아니면 exSyncInstallment 가 이미 일시불로 되돌렸지만, 전송 시점에도 한 번 더 막는다 (서버도 검증)
+                installmentMonths: exIsCard(accountId) ? exInstallmentMonths() : 1,
+                content,
+                memo: document.getElementById('ex-memo').value.trim(),
+                fileGroupId: exFileGroupId || null
+            });
+
+            if (exSubmitting) return;
+            exSubmitting = true;
+            try {
+                if (exEditingId) {
+                    await requestJson(`/expense/${exEditingId}`, { method: 'PUT', body });
+                } else {
+                    await requestJson('/expense', { method: 'POST', body });
+                }
+                await commitExFileChanges();
+                Toast.success(exEditingId ? '수정되었습니다.' : '추가되었습니다.');
+                closeExpenseModal();
+                await refreshExpenses();
+            } catch (e) {
+                Toast.error('에러가 발생하였습니다.', e.message);
+            } finally {
+                exSubmitting = false;
+            }
+        }
+
+        /** 삭제할 지출 항목명을 표시하고 삭제 확인 모달을 연다. 할부면 전체 회차 삭제를 경고한다 */
+        function openDeleteExpenseModal(id) {
+            const ex = exCurrentList.find(x => x.expenseId === id);
+            if (!ex) return;
+
+            exDeletingId = ex.expenseId;
+            document.getElementById('ex-delete-name').textContent = ex.content || '';
+            const installmentNote = document.getElementById('ex-delete-installment');
+            installmentNote.textContent = `${ex.installmentMonths}개월 할부의 모든 회차가 함께 삭제돼요.`;
+            installmentNote.classList.toggle('hidden', !(ex.installmentMonths > 1));
+            Modal.open('expense-delete-modal');
+        }
+
+        /** 삭제 확인 모달을 닫고 삭제 대상 상태를 초기화한다 */
+        function closeDeleteExpenseModal() {
+            exDeletingId = null;
+            Modal.close('expense-delete-modal');
+        }
+
+        /** 삭제 확인 버튼 클릭 시 지출을 삭제하고 목록/요약을 갱신한다 */
+        async function deleteExpense() {
+            if (!exDeletingId) return;
+
+            try {
+                await requestJson(`/expense/${exDeletingId}`, { method: 'DELETE' });
+                closeDeleteExpenseModal();
+                Toast.delete('삭제되었습니다.');
+                await refreshExpenses();
+            } catch (e) {
+                Toast.error('에러가 발생하였습니다.', e.message);
+            }
+        }
+
+        renderExMonthLabel();
+        renderExpenses(EXPENSES);
+        renderExSummary(EXPENSE_SUMMARY);
+        CalendarPicker.init(['ex-expense-dt'], 'cream');
+
+        document.getElementById('btn-ex-prev-month').addEventListener('click', () => moveExMonth(-1));
+        document.getElementById('btn-ex-next-month').addEventListener('click', () => moveExMonth(1));
+        document.getElementById('btn-open-expense-modal').addEventListener('click', openExpenseModal);
+        document.getElementById('btn-close-expense-modal').addEventListener('click', closeExpenseModal);
+        document.getElementById('btn-cancel-expense').addEventListener('click', closeExpenseModal);
+        document.getElementById('btn-submit-expense').addEventListener('click', submitExpense);
+        document.getElementById('btn-cancel-delete-expense').addEventListener('click', closeDeleteExpenseModal);
+        document.getElementById('btn-confirm-delete-expense').addEventListener('click', deleteExpense);
+        document.getElementById('btn-ex-search').addEventListener('click', searchExpenses);
+        document.getElementById('btn-ex-search-reset').addEventListener('click', resetExpenseFilter);
+        document.getElementById('ex-keyword').addEventListener('keydown', e => { if (e.key === 'Enter') searchExpenses(); });
+        document.getElementById('ex-amount').addEventListener('input', e => { exFormatAmountInput(e); exSyncInstallment(); });
+        document.getElementById('ex-file-input').addEventListener('change', onExFileInputChange);
+        document.getElementById('ex-file-dropzone').addEventListener('dragover', onExFileDragOver);
+        document.getElementById('ex-file-dropzone').addEventListener('dragleave', onExFileDragLeave);
+        document.getElementById('ex-file-dropzone').addEventListener('drop', onExFileDrop);
+        // 파일 행 클릭 시 다운로드 (공통 AttachFile). 위임이라 목록 재렌더에도 유지된다
+        AttachFile.bindList(document.getElementById('ex-file-list'));
+        AttachFile.bindList(document.getElementById('ex-view-file-list'));
+
+        // Dropdown 팝업은 body로 옮겨져 모달 click 이벤트에 안 잡히므로,
+        // 결제수단·할부 라벨 텍스트 변화를 관찰해 할부 가능 여부와 월 납부액 안내를 갱신한다 (고정지출 회차 계산과 같은 방식)
+        const exInstallmentObserver = new MutationObserver(exSyncInstallment);
+        ['ex-account-dd-label', 'ex-installment-dd-label'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) exInstallmentObserver.observe(el, { childList: true, characterData: true, subtree: true });
+        });
+
+        // 정적 마크업 + 렌더 결과의 인라인 onclick에서 참조하므로 전역으로 노출한다.
+        window.openExpenseViewModal = openExpenseViewModal;
+        window.openEditExpenseModal = openEditExpenseModal;
+        window.openDeleteExpenseModal = openDeleteExpenseModal;
+        window.removeExFile = removeExFile;
+        window.closeExpenseViewModal = closeExpenseViewModal;
+    }());
+    </script>
 </th:block>
 </body>
 </html>

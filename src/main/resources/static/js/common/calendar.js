@@ -72,7 +72,10 @@
         const t = getTheme(id);
         const { year, month, date } = CAL[id];
         const minDate = id === 'to'   ? (CAL.from ? CAL.from.date : '') : '';
-        const maxDate = id === 'from' ? (CAL.to   ? CAL.to.date   : '') : '';
+        // from/to 쌍 제한 + setMax 로 지정한 상한 중 더 이른 날짜를 쓴다
+        const pairMax = id === 'from' ? (CAL.to ? CAL.to.date : '') : '';
+        const ownMax  = CAL[id].maxDate || '';
+        const maxDate = pairMax && ownMax ? (pairMax < ownMax ? pairMax : ownMax) : (pairMax || ownMax);
 
         const firstDay    = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -293,6 +296,16 @@
 
         reset(id) {
             window.calSelectDate(id, '');
+        },
+
+        /** 고를 수 있는 마지막 날짜('YYYY-MM-DD')를 지정한다. 그 뒤 날짜는 비활성화. 빈 값이면 제한 없음 */
+        setMax(id, dateStr) {
+            if (CAL[id]) CAL[id].maxDate = dateStr || '';
+        },
+
+        /** 오늘 날짜 'YYYY-MM-DD' (setMax 등에 쓰도록 공개) */
+        today() {
+            return todayStr;
         },
 
         /** 열려 있는 달력을 모두 닫음 (모달 닫기 등 외부에서 호출) */

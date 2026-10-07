@@ -1,6 +1,6 @@
 /**
  * 사용자 화면 공통 레이아웃(사이드바 토글, 활성 메뉴 pill 이동) 스크립트.
- * dashboard/income/expense/fixed-expense/budget/report/setting 등
+ * dashboard/account/fixed-expense/income/expense/budget/report/setting 등
  * templates/index.html 레이아웃 안에서 공통으로 사용된다.
  */
 
@@ -40,9 +40,10 @@ function initNavFromUrl() {
     const pathMap = {
         '/': 'dashboard',
         '/dashboard': 'dashboard',
+        '/account': 'account',
+        '/fixed-expense': 'fixed-expense',
         '/income': 'income',
         '/expense': 'expense',
-        '/fixed-expense': 'fixed-expense',
         '/budget': 'budget',
         '/report': 'report',
         '/setting': 'settings'

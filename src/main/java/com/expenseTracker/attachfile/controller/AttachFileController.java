@@ -33,16 +33,17 @@ public class AttachFileController {
         return ResponseEntity.ok(attachFileService.upload(fileGroupId, files, principal.getUsername()));
     }
 
-    /** 파일그룹ID에 속한 첨부파일 목록 조회 */
+    /** 본인 파일그룹의 첨부파일 목록 조회 */
     @GetMapping("/{fileGroupId}")
-    public List<AttachFileResponse> list(@PathVariable String fileGroupId) {
-        return attachFileService.findByGroup(fileGroupId);
+    public List<AttachFileResponse> list(@PathVariable String fileGroupId, @AuthenticationPrincipal UserDetails principal) {
+        return attachFileService.findByGroup(fileGroupId, principal.getUsername());
     }
 
-    /** 첨부파일 다운로드 */
+    /** 본인 첨부파일 다운로드 */
     @GetMapping("/{fileGroupId}/{fileId}/download")
-    public ResponseEntity<Resource> download(@PathVariable String fileGroupId, @PathVariable String fileId) {
-        AttachFileDownload download = attachFileService.download(fileGroupId, fileId);
+    public ResponseEntity<Resource> download(@PathVariable String fileGroupId, @PathVariable String fileId,
+                                             @AuthenticationPrincipal UserDetails principal) {
+        AttachFileDownload download = attachFileService.download(fileGroupId, fileId, principal.getUsername());
         String encodedName = UriUtils.encode(download.orgFileNm(), StandardCharsets.UTF_8);
 
         return ResponseEntity.ok()
@@ -52,10 +53,11 @@ public class AttachFileController {
                 .body(download.resource());
     }
 
-    /** 첨부파일 삭제 */
+    /** 본인 첨부파일 삭제 */
     @DeleteMapping("/{fileGroupId}/{fileId}")
-    public ResponseEntity<Void> delete(@PathVariable String fileGroupId, @PathVariable String fileId) {
-        attachFileService.delete(fileGroupId, fileId);
+    public ResponseEntity<Void> delete(@PathVariable String fileGroupId, @PathVariable String fileId,
+                                       @AuthenticationPrincipal UserDetails principal) {
+        attachFileService.delete(fileGroupId, fileId, principal.getUsername());
         return ResponseEntity.noContent().build();
     }
 }
