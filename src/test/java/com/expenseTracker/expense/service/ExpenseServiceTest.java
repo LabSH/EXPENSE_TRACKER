@@ -144,7 +144,7 @@ class ExpenseServiceTest {
 
         expenseService.updateExpense(LOGIN_ID, 5L, 3L, "C", LocalDate.of(2026, 8, 15), BigDecimal.valueOf(90_000), 3, "수정", null, null);
 
-        assertThat(e.getContent()).isEqualTo("수정");
+        assertThat(e.getMerchantNm()).isEqualTo("수정");
     }
 
     @Test

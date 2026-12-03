@@ -60,9 +60,19 @@ public class Expense extends BaseEntity {
     @Comment("마지막 회차 청구일")
     private LocalDate lastChargeDt;
 
-    @Column(name = "CONTENT", length = 200)
-    @Comment("내용")
-    private String content;
+    @Column(name = "MERCHANT_NM", length = 200)
+    @Comment("가맹점명")
+    private String merchantNm;
+
+    @Column(name = "BIZ_TYPE_NM", length = 100)
+    @Comment("업종명")
+    private String bizTypeNm;
+
+    // (USER_ID, ACCOUNT_ID, EXPENSE_DT, APPROVAL_NO) 중복 방지는 부분 UNIQUE 인덱스라 DDL 에만 있다
+    // (DATABASE/DDL/TB_EX_EXPENSE.sql 의 ux_tb_ex_expense_approval). @Index(unique) 로 옮기지 말 것
+    @Column(name = "APPROVAL_NO", length = 20)
+    @Comment("카드 승인번호 (이용내역 업로드 중복 방지용, 화면 비노출)")
+    private String approvalNo;
 
     @Column(name = "MEMO", length = 500)
     @Comment("메모")

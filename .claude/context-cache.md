@@ -1,20 +1,20 @@
-- [20:48] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js |                     <span class="text-sm text-ink truncate">
-- [21:09] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | /* 로그인·회원가입 왼쪽 브랜드 패널의 '잔�
-- [21:09] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\75a0d241-37f4-4b47-b2fc-ad2cc5127a2f\scratchpad\login-left.html |     <!-- ────────── 왼쪽: 잔잔한 �
-- [21:09] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: C:\Users\ajrqh\AppData\Local\Temp\claude\D--workspace-expenseTracker\75a0d241-37f4-4b47-b2fc-ad2cc5127a2f\scratchpad\mobile-logo.html |         <!-- 모바일 로고 -->
-- [21:10] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | linear-gradient(180deg, var(--color-bg) 0%,
-- [21:10] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | background: color-mix(in oklch, var(--color-gold) 18%, trans
-- [21:10] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\resources\static\css\input.css | border: 1.5px solid color-mix(in oklch, var(--color-green) 5
-- [20:53] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\account-use-at-plan.md | description: "계좌·카드 사용/미사용(USE_AT) 전환
-- [21:12] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\config\HtmxAwareAuthenticationEntryPoint.java | package com.expenseTracker.common.config;
-- [21:12] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\common\ajax.js |         const res = await fetch(url, { ...opts, headers });
-- [21:13] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\HtmxAwareAuthenticationEntryPointTest.java | package com.expenseTracker.common.config;
-- [21:29] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\security\LoginUser.java | package com.expenseTracker.auth.security;
-- [21:29] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\config\UserIdTenantResolver.java | package com.expenseTracker.common.config;
-- [21:29] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\service\UserSecurityService.java |         // USER_ID 를 principal 에 담아 업무 데이터
-- [21:30] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\auth\service\UserSecurityServiceTest.java |     private UserDetails load(String useAt) {
-- [21:30] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\UserIdTenantResolverTest.java | package com.expenseTracker.common.config;
-- [21:30] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\common\config\UserTenantIsolationTest.java | package com.expenseTracker.common.config;
-- [21:31] [session:75a0d241-37f4-4b47-b2fc-ad2cc5127a2f] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\auth\security\LoginUser.java |     /** USER_ID 와 로그인 정보를 담은 principal 생
-- [23:30] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Edit: D:\workspace\expenseTracker\src\main\resources\application.properties | spring.application.name=expenseTracker
-- [23:46] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\run-jar.bat | @echo off
+- [15:19] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\card-statement-import-plan.md | ---
+- [15:19] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\MEMORY.md | - [카드 이용내역 업로드 계획](card-statement-impo
+- [21:34] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\init\DefaultCodeInitializer.java |                     new Seed("INCOMETYPE_005", "기타", 5))
+- [21:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\DATABASE\DDL\TB_CO_ACCOUNT.sql | --   1) DATABASE/DML/TB_CO_CODE_ISSUER.sql (앱 시작 시 D
+- [21:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\DATABASE\DML\TB_CO_CODE_ISSUER.sql | -- 앱 시작 시 DefaultCodeInitializer 가 없는 코드�
+- [21:36] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\AppData\Roaming\orca\claude-profiles\1634ed20-a859-490a-b8cd-282e7eede3ef\home\projects\D--workspace-expenseTracker\memory\code-data-auto-seed.md | ---
+- [21:37] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fragments\dropdown.html |       - 열림/닫힘에 따라 화살표(dropId-chevron)가
+- [21:37] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fragments\dropdown.html |              class="border rounded-2xl shadow-xl p-1.5 min-w
+- [22:07] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\build.gradle | 	implementation 'org.springdoc:springdoc-openapi-starter-web
+- [22:09] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\CardStatementRow.java | package com.expenseTracker.expense.importer;
+- [22:09] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\ExpenseImportRowStatus.java | package com.expenseTracker.expense.importer;
+- [22:09] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\ImportedExpense.java | package com.expenseTracker.expense.importer;
+- [22:09] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\ShinhanCardStatementParser.java | package com.expenseTracker.expense.importer;
+- [22:11] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\service\ExpenseImportService.java | package com.expenseTracker.expense.service;
+- [22:12] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\importer\ShinhanCardStatementParserTest.java | package com.expenseTracker.expense.importer;
+- [22:12] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\service\ExpenseImportServiceTest.java | package com.expenseTracker.expense.service;
+- [22:15] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\account\service\AccountServiceTest.java |     @Test
+- [22:16] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html |         // ───── 카드 이용내역 엑셀 업로
+- [22:16] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html |         document.getElementById('btn-open-expense-import').a
+- [22:22] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\AppData\Roaming\orca\claude-profiles\1634ed20-a859-490a-b8cd-282e7eede3ef\home\projects\D--workspace-expenseTracker\memory\card-statement-import-plan.md | ---

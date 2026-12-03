@@ -2449,3 +2449,129 @@
 [2026-10-07 23:46:43] [session:e0539ac2-051e-4e30-a7b5-4de7a2670940] Write: D:\workspace\expenseTracker\run-jar.bat
   변경전: 
   변경후: 
+[2026-11-29 15:16:05] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\DATABASE\DDL\TB_CO_ACCOUNT.sql
+  변경전: 
+  변경후: 
+[2026-11-29 15:16:06] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\DATABASE\DML\TB_CO_CODE_ISSUER.sql
+  변경전: 
+  변경후: 
+[2026-11-29 15:16:07] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\DATABASE\DML\TB_CO_ACCOUNT_ISSUER_MIGRATION.sql
+  변경전: 
+  변경후: 
+[2026-11-29 15:16:14] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\DATABASE\DML\TB_CO_ACCOUNT_MIGRATION.sql
+  변경전: --    ISSUER_NM / MEMO 는 사용자가 나중에 보완한다
+  변경후: --    ISSUER_NM / MEMO 는 사용자가 나중에 보완한다
+[2026-11-29 15:16:31] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\entity\Account.java
+  변경전:     @Column(name = "ISSUER_NM", length = 50)
+  변경후:     @Column(name = "ISSUER_CD", length = 30)
+[2026-11-29 15:16:32] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\dto\AddAccountRequest.java
+  변경전:         @Size(max = 50, message = "발급기관명은 50자를 넘을 수 없습니다.")
+  변경후:         // 공통코드 ISSUER 그룹 코드(선택). 유효한 코드인지는 서비스에서 확인한다
+[2026-11-29 15:16:33] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\dto\AddAccountRequest.java
+  변경전: import jakarta.validation.constraints.NotBlank;
+  변경후: import jakarta.validation.constraints.NotBlank;
+[2026-11-29 15:16:34] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\dto\AccountResponse.java
+  변경전:         String issuerNm,
+  변경후:         String issuerCd,
+[2026-11-29 15:16:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\repository\AccountRepository.java
+  변경전:     Optional<Account> findByAccountIdAndUserIdAndDelAt(Long accountId, String userId, String delAt);
+  변경후:     Optional<Account> findByAccountIdAndUserIdAndDelAt(Long accountId, String userId, String delAt);
+[2026-11-29 15:16:36] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\facade\AccountFacade.java
+  변경전:         return accountService.addAccount(loginId, req.accountTypeCd(), req.accountNm(), req.issuerNm(), req.memo());
+  변경후:         return accountService.addAccount(loginId, req.accountTypeCd(), req.accountNm(), req.issuerCd(), req.cardMatchNo(), req.memo());
+[2026-11-29 15:16:37] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\account\facade\AccountFacade.java
+  변경전:         return accountService.updateAccount(loginId, accountId, req.accountTypeCd(), req.accountNm(), req.issuerNm(), req.memo());
+  변경후:         return accountService.updateAccount(loginId, accountId, req.accountTypeCd(), req.accountNm(), req.issuerCd(), req.cardMatchNo(), req.memo());
+[2026-11-29 15:17:30] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\account\index.html
+  변경전:                 <div>
+  변경후:                 <!-- 발급기관: 공통코드 ISSUER (현금 유형에서는 숨김) -->
+[2026-11-29 15:17:55] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     // 사용여부 전환 버튼 아이콘
+  변경후:     const TYPE_CARD = 'ACCOUNTTYPE_001';   // 카드: 카드번호 3자리 입력 가능
+[2026-11-29 15:17:56] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     /** 금액을 천 단위
+  변경후:     /** 발급기관 셀 표시값 — 카드이고 3자리가 있으면 '신한 · 562*' 형태 */
+[2026-11-29 15:17:57] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전: ${escapeHtml(a.issuerNm) || '-'}
+  변경후: ${escapeHtml(issuerLabel(a)) || '-'}
+[2026-11-29 15:17:58] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     /** 추가 모달을 초기 상태로 열고 편집 대상을 비운다 */
+  변경후:     /** 선택한 유형에 맞춰 카드번호 3자리·발급기관 필드의 표시를 갱신한다 */
+[2026-11-29 15:17:59] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:         document.getElementById('account-issuer').value = account.issuerNm || '';
+  변경후:         if (account.issuerCd) Dropdown.select('account-issuer-dd', account.issuerCd, account.issuerNm || account.issuerCd);
+[2026-11-29 15:18:00] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:         const issuerNm = document.getElementById('account-issuer').value.trim();
+  변경후:         const issuerCd = Dropdown.getValue('account-issuer-dd');
+[2026-11-29 15:18:01] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\static\js\account\index.js
+  변경전:     document.getElementById('btn-cancel-delete-account')
+  변경후:     document.getElementById('account-card-match-no').addEventListener('input', handleCardMatchInput);
+[2026-11-29 15:18:05] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\account\service\AccountServiceTest.java
+  변경전: 
+  변경후: 
+[2026-11-29 15:18:21] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\account\service\AccountServiceTest.java
+  변경전:     void 3자리를_넣고_발급기관이_없으면_막는다() {
+  변경후:     void 카드번호_3자리를_넣고_발급기관이_없으면_막는다() {
+[2026-11-29 15:19:10] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\account\index.html
+  변경전: inputmode="numeric" pattern="[0-9]{3}" placeholder
+  변경후: inputmode="numeric" placeholder
+[2026-11-29 15:19:23] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\card-statement-import-plan.md
+  변경전: 
+  변경후: 
+[2026-11-29 15:19:24] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: C:\Users\ajrqh\.claude\projects\D--workspace-expenseTracker\memory\MEMORY.md
+  변경전: - [계좌 사용/미사용 규칙]
+  변경후: - [카드 이용내역 업로드 계획](card-statement-import-plan.md) — 1단계(발급기관 코드·카드 3자리 키) 완료, 다음은 업로드 매핑
+[2026-12-01 21:34:51] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\common\init\DefaultCodeInitializer.java
+  변경전:                     new Seed("INCOMETYPE_005", "기타", 5)))
+  변경후:                     new Seed("INCOMETYPE_005", "기타", 5))),
+[2026-12-01 21:35:26] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\DATABASE\DDL\TB_CO_ACCOUNT.sql
+  변경전: --   1) DATABASE/DML/TB_CO_CODE_ISSUER.sql
+  변경후: --   1) DATABASE/DML/TB_CO_CODE_ISSUER.sql (앱 시작 시 DefaultCodeInitializer 가 자동으로 넣으므로, 이관 검증 B 를 배포 전에 볼 때만 직접 실행)
+[2026-12-01 21:35:27] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\DATABASE\DML\TB_CO_CODE_ISSUER.sql
+  변경전: -- CODE_ID 는 재사용하지 않는다.
+  변경후: -- 앱 시작 시 DefaultCodeInitializer 가 없는 코드만 자동으로 넣는다. 코드를 추가·변경할 때는 두 곳을 함께 고칠 것
+[2026-12-01 21:36:05] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\AppData\Roaming\orca\claude-profiles\1634ed20-a859-490a-b8cd-282e7eede3ef\home\projects\D--workspace-expenseTracker\memory\code-data-auto-seed.md
+  변경전: 
+  변경후: 
+[2026-12-01 21:37:18] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fragments\dropdown.html
+  변경전:       - 열림/닫힘에 따라 화살표(dropId-chevron)가 180도 회전한다.
+  변경후:       - 열림/닫힘에 따라 화살표(dropId-chevron)가 180도 회전한다.
+[2026-12-01 21:37:28] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\fragments\dropdown.html
+  변경전:              class="border rounded-2xl shadow-xl p-1.5 min-w-[8rem]">
+  변경후:              class="border rounded-2xl shadow-xl p-1.5 min-w-[8rem] max-h-41 overflow-y-auto overscroll-contain">
+[2026-12-01 22:07:48] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\build.gradle
+  변경전: 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2'
+  변경후: 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2'
+[2026-12-01 22:09:28] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\CardStatementRow.java
+  변경전: 
+  변경후: 
+[2026-12-01 22:09:29] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\ExpenseImportRowStatus.java
+  변경전: 
+  변경후: 
+[2026-12-01 22:09:30] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\ImportedExpense.java
+  변경전: 
+  변경후: 
+[2026-12-01 22:09:31] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\importer\ShinhanCardStatementParser.java
+  변경전: 
+  변경후: 
+[2026-12-01 22:11:04] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\main\java\com\expenseTracker\expense\service\ExpenseImportService.java
+  변경전: 
+  변경후: 
+[2026-12-01 22:12:19] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\importer\ShinhanCardStatementParserTest.java
+  변경전: 
+  변경후: 
+[2026-12-01 22:12:59] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\expense\service\ExpenseImportServiceTest.java
+  변경전: 
+  변경후: 
+[2026-12-01 22:15:17] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\account\service\AccountServiceTest.java
+  변경전:     @Test
+  변경후:     @Test
+[2026-12-01 22:16:10] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         renderExMonthLabel();
+  변경후:         // ───── 카드 이용내역 엑셀 업로드 ─────
+[2026-12-01 22:16:10] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html
+  변경전:         document.getElementById('ex-file-input').addEventListener('change', onExFileInputChange);
+  변경후:         document.getElementById('btn-open-expense-import').addEventListener('click', () => document.getElementById('ex-import-file').click());
+[2026-12-01 22:22:15] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\AppData\Roaming\orca\claude-profiles\1634ed20-a859-490a-b8cd-282e7eede3ef\home\projects\D--workspace-expenseTracker\memory\card-statement-import-plan.md
+  변경전: 
+  변경후: 

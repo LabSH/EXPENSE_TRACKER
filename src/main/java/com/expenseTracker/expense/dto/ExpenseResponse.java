@@ -19,7 +19,9 @@ public record ExpenseResponse(
         Integer installmentNo,
         LocalDate chargeDt,
         BigDecimal chargeAmount,
-        String content,
+        String merchantNm,
+        // 업종명 (카드 이용내역 업로드로 들어온 건만 값이 있을 수 있다)
+        String bizTypeNm,
         String memo,
         String fileGroupId
 ) {}

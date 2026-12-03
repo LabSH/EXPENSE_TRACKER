@@ -46,7 +46,7 @@ public class DashboardService {
                         i.content(), i.amount(), null, null));
         Stream<DashboardRecentResponse> expenseRows = expenses.stream()
                 .map(e -> new DashboardRecentResponse(KIND_EXPENSE, e.expenseId(), e.chargeDt(), e.categoryCd(), e.categoryNm(),
-                        e.content(), e.chargeAmount(), e.installmentNo(), e.installmentMonths()));
+                        e.merchantNm(), e.chargeAmount(), e.installmentNo(), e.installmentMonths()));
 
         return Stream.concat(incomeRows, expenseRows)
                 .filter(r -> !r.date().isAfter(today))

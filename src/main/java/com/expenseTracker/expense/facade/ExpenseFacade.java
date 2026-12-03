@@ -4,6 +4,14 @@ import com.expenseTracker.account.service.AccountService;
 import com.expenseTracker.attachfile.service.AttachFileService;
 import com.expenseTracker.code.dto.CodeResponse;
 import com.expenseTracker.expense.dto.AddExpenseRequest;
+import com.expenseTracker.expense.dto.ExpenseImportCardAccountResponse;
+import com.expenseTracker.expense.dto.ExpenseImportPreviewResponse;
+import com.expenseTracker.expense.dto.ExpenseImportResultResponse;
+import com.expenseTracker.expense.dto.ImportCardMappingRequest;
+import com.expenseTracker.expense.dto.ImportExpenseRequest;
+import com.expenseTracker.expense.parser.CardStatementRow;
+import com.expenseTracker.expense.parser.ShinhanCardStatementParser;
+import com.expenseTracker.expense.service.ExpenseImportService;
 import com.expenseTracker.expense.dto.ExpenseResponse;
 import com.expenseTracker.expense.dto.ExpenseSummaryResponse;
 import com.expenseTracker.expense.service.ExpenseService;
@@ -12,6 +20,7 @@ import com.expenseTracker.income.service.IncomeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -26,6 +35,8 @@ public class ExpenseFacade {
     private final FixedExpenseService fixedExpenseService;
     private final IncomeService incomeService;
     private final AttachFileService attachFileService;
+    private final ExpenseImportService expenseImportService;
+    private final ShinhanCardStatementParser shinhanCardStatementParser;
 
     /** 지정한 월에 청구분이 있는 지출을 키워드/결제수단/카테고리 조건으로 검색 */
     public List<ExpenseResponse> searchExpenses(String loginId, YearMonth yearMonth, String keyword, Long accountId, String categoryCd) {
@@ -60,14 +71,50 @@ public class ExpenseFacade {
     public ExpenseResponse addExpense(String loginId, AddExpenseRequest req) {
         attachFileService.validateGroupOwner(req.fileGroupId(), loginId);
         return expenseService.addExpense(loginId, req.accountId(), req.categoryCd(), req.expenseDt(), req.amount(),
-                req.installmentMonths(), req.content(), req.memo(), req.fileGroupId());
+                req.installmentMonths(), req.merchantNm(), req.memo(), req.fileGroupId());
     }
 
     /** 지출 수정 */
     public ExpenseResponse updateExpense(String loginId, Long expenseId, AddExpenseRequest req) {
         attachFileService.validateGroupOwner(req.fileGroupId(), loginId);
         return expenseService.updateExpense(loginId, expenseId, req.accountId(), req.categoryCd(), req.expenseDt(), req.amount(),
-                req.installmentMonths(), req.content(), req.memo(), req.fileGroupId());
+                req.installmentMonths(), req.merchantNm(), req.memo(), req.fileGroupId());
+    }
+
+    /**
+     * 카드 이용내역 업로드 미리보기 — 파일을 읽어 행 상태를 판정하고, 처음 보는 카드를 연결할 카드 목록을 함께 준다 (DB 쓰기 없음).
+     * 지금은 신한카드 형식만 지원한다.
+     */
+    public ExpenseImportPreviewResponse previewImport(String loginId, MultipartFile file) {
+        List<CardStatementRow> rows = shinhanCardStatementParser.parse(file);
+        ExpenseImportService.Preview preview = expenseImportService.previewRows(loginId, ShinhanCardStatementParser.ISSUER_CD, rows);
+        return new ExpenseImportPreviewResponse(preview.rows(), preview.cards(), findImportCardAccounts(loginId));
+    }
+
+    /**
+     * 카드 이용내역 최종 등록. 파일을 다시 읽어 거래 값은 서버 파싱 결과만 쓰고, 요청에서는 행 선택·카테고리·카드 연결만 받는다.
+     * 카드 연결 저장과 지출 등록을 한 트랜잭션으로 묶어, 중간에 오류가 나면 아무것도 남기지 않는다.
+     */
+    @Transactional
+    public ExpenseImportResultResponse addImportedExpenses(String loginId, MultipartFile file, ImportExpenseRequest req) {
+        String issuerCd = ShinhanCardStatementParser.ISSUER_CD;
+        List<CardStatementRow> rows = shinhanCardStatementParser.parse(file);
+        List<ImportCardMappingRequest> mappings = req.cardMappings() != null ? req.cardMappings() : List.of();
+
+        expenseImportService.validateCardMappings(loginId, issuerCd, rows, mappings);
+        mappings.forEach(m -> accountService.assignCardMatchNo(loginId, m.accountId(), issuerCd, m.cardMatchNo(), m.replaceExisting()));
+
+        ExpenseImportService.ResolvedImport resolved = expenseImportService.resolveImportRows(loginId, issuerCd, rows, req.rows());
+        int addedCount = expenseService.addImportedExpenses(loginId, resolved.items());
+        return new ExpenseImportResultResponse(addedCount, resolved.skippedDuplicateCount(), mappings.size());
+    }
+
+    /** 카드 연결 드롭다운 옵션 — 새로 고르는 것이라 사용 중인 카드 유형 계좌만 */
+    private List<ExpenseImportCardAccountResponse> findImportCardAccounts(String loginId) {
+        return accountService.findMyAccounts(loginId).stream()
+                .filter(a -> AccountService.ACCOUNT_TYPE_CARD.equals(a.accountTypeCd()) && AccountService.USE_Y.equals(a.useAt()))
+                .map(a -> new ExpenseImportCardAccountResponse(a.accountId(), a.accountNm(), a.issuerCd(), a.issuerNm(), a.cardMatchNo()))
+                .toList();
     }
 
     /**

@@ -34,12 +34,12 @@ public class AccountFacade {
 
     /** 계좌·카드 등록 */
     public AccountResponse addAccount(String loginId, AddAccountRequest req) {
-        return accountService.addAccount(loginId, req.accountTypeCd(), req.accountNm(), req.issuerNm(), req.memo());
+        return accountService.addAccount(loginId, req.accountTypeCd(), req.accountNm(), req.issuerCd(), req.cardMatchNo(), req.memo());
     }
 
     /** 계좌·카드 수정 */
     public AccountResponse updateAccount(String loginId, Long accountId, AddAccountRequest req) {
-        return accountService.updateAccount(loginId, accountId, req.accountTypeCd(), req.accountNm(), req.issuerNm(), req.memo());
+        return accountService.updateAccount(loginId, accountId, req.accountTypeCd(), req.accountNm(), req.issuerCd(), req.cardMatchNo(), req.memo());
     }
 
     /**

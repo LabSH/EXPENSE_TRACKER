@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
@@ -17,7 +18,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             SELECT M1 FROM Expense M1
             WHERE M1.userId = :userId AND M1.delAt = :delAt
             AND M1.expenseDt <= :to AND M1.lastChargeDt >= :from
-            AND (:keyword = '' OR LOWER(M1.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            AND (:keyword = '' OR LOWER(M1.merchantNm) LIKE LOWER(CONCAT('%', :keyword, '%')))
             AND (:accountId IS NULL OR M1.accountId = :accountId)
             AND (:categoryCd = '' OR M1.categoryCd = :categoryCd)
             """)
@@ -28,4 +29,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     /** 해당 계좌를 참조하는(삭제되지 않은) 지출 건수 */
     long countByAccountIdAndDelAt(Long accountId, String delAt);
+
+    /** 승인번호로 삭제되지 않은 지출 조회 — 카드 이용내역 업로드 중복 판정용 (파일의 승인번호를 한 번에 조회) */
+    List<Expense> findByUserIdAndDelAtAndApprovalNoIn(String userId, String delAt, Collection<String> approvalNos);
 }

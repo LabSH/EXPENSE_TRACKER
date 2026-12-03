@@ -45,7 +45,7 @@
                 <!-- 검색창은 남는 폭만 차지해 필터바가 한 줄에 들어오게 한다. 8rem 보다 좁아질 때만 줄바꿈 -->
                 <div class="relative flex-1 min-w-[8rem]">
                     <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                    <input id="ex-keyword" type="text" placeholder="내용 검색..."
+                    <input id="ex-keyword" type="text" placeholder="가맹점명 검색..."
                            class="w-full pl-8 pr-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
                 </div>
 
@@ -60,8 +60,16 @@
                     <span>초기화</span>
                 </button>
 
+                <!-- 카드 이용내역 엑셀 업로드 — 한 번에 넣는 '추가'의 다른 방법이라 바로 옆에 보조 스타일로 둔다 -->
+                <button id="btn-open-expense-import" type="button"
+                        class="ml-auto flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <span>엑셀 업로드</span>
+                </button>
+                <input id="ex-import-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+
                 <button id="btn-open-expense-modal"
-                        class="ml-auto flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-md shadow-sage/30 border border-transparent">
+                        class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-md shadow-sage/30 border border-transparent">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
                     <span>추가</span>
                 </button>
@@ -69,7 +77,7 @@
 
             <!-- 컬럼 헤더 -->
             <div class="grid px-6 py-3 bg-cream-subtle border-b border-cream-border text-xs font-semibold text-ink-muted uppercase tracking-wide" style="grid-template-columns:64px 1fr 96px 120px 70px">
-                <span>지출일자</span><span>내용</span><span>카테고리</span><span>금액</span><span class="text-right">관리</span>
+                <span>지출일자</span><span>가맹점명</span><span>카테고리</span><span>금액</span><span class="text-right">관리</span>
             </div>
 
             <!-- 목록 -->
@@ -133,8 +141,13 @@
             <div class="px-6 py-4 space-y-3">
                 <div class="grid grid-cols-2 gap-x-4 gap-y-3">
                     <div class="col-span-2">
-                        <p class="text-2xs-1 text-ink-muted mb-0.5">내용</p>
-                        <p id="ex-view-content" class="text-sm text-ink break-all"></p>
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">가맹점명</p>
+                        <p id="ex-view-merchant-nm" class="text-sm text-ink break-all"></p>
+                    </div>
+                    <!-- 업종: 카드 이용내역 업로드로 들어온 건만 값이 있어, 값이 있을 때만 보인다 -->
+                    <div id="ex-view-biz-type-wrap" class="col-span-2 hidden">
+                        <p class="text-2xs-1 text-ink-muted mb-0.5">업종</p>
+                        <p id="ex-view-biz-type" class="text-sm text-ink break-all"></p>
                     </div>
                     <div>
                         <p class="text-2xs-1 text-ink-muted mb-0.5">결제수단</p>
@@ -185,6 +198,63 @@
             <div class="flex gap-2 px-6 pb-6">
                 <button id="btn-cancel-delete-expense" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
                 <button id="btn-confirm-delete-expense" class="flex-[2] py-2.5 rounded-xl bg-blush text-white text-sm font-semibold hover:opacity-90 transition-opacity border border-transparent">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!--
+        카드 이용내역 업로드 미리보기 모달. 서버가 파싱·판정한 행을 보여 주고, 사용자가 행마다 카테고리를 고른 뒤 '추가하기'를 눌러야 등록된다.
+        내용은 모두 JS 가 그린다. 입력 중 실수로 닫히지 않도록 backdrop 클릭으로 닫지 않는다.
+    -->
+    <div id="expense-import-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-6xl mx-4 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-7 pt-6 pb-5 border-b border-cream-border bg-sage-light flex justify-between items-start gap-4">
+                <div class="min-w-0">
+                    <h2 class="text-lg font-bold text-ink">카드 이용내역 업로드</h2>
+                    <p id="ex-import-file-name" class="mt-0.5 text-xs text-ink-soft truncate"></p>
+                </div>
+                <button id="btn-close-expense-import" type="button" title="닫기" class="w-8 h-8 shrink-0 rounded-full bg-cream-border flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- 이용카드별 연결 — 처음 보는 카드만 카드를 고른다 -->
+            <div class="px-7 py-4 border-b border-cream-border">
+                <p class="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-2.5">이용카드 연결</p>
+                <div id="ex-import-card-list" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- 상태별 건수 -->
+            <div id="ex-import-summary" class="px-7 py-3 border-b border-cream-border flex items-center gap-2 flex-wrap"></div>
+
+            <!-- 행 목록 -->
+            <div class="grid px-7 py-3 bg-cream-subtle border-b border-cream-border text-xs font-semibold text-ink-muted uppercase tracking-wide items-center gap-x-1" style="grid-template-columns:28px 112px 80px 120px 1fr 112px 112px 140px">
+                <input id="ex-import-check-all" type="checkbox" title="등록 가능한 행 전체 선택" class="w-4 h-4 accent-sage">
+                <span>상태</span><span>거래일</span><span>카드</span><span>가맹점명</span><span>업종</span><span class="text-right">금액</span><span>카테고리</span>
+            </div>
+            <div id="ex-import-rows" class="flex-1 overflow-y-auto overscroll-contain"></div>
+
+            <div class="px-7 py-4 border-t border-cream-border flex items-center gap-3">
+                <p id="ex-import-selected-count" class="text-sm text-ink-soft"></p>
+                <button id="btn-cancel-expense-import" type="button" class="ml-auto px-5 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-submit-expense-import" type="button" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed bg-sage border border-transparent">추가하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 카드 연결 덮어쓰기 확인 모달 — 업로드 모달 위에 떠야 하므로 업로드 모달보다 뒤에 둔다 (둘 다 z-50, DOM 순서로 위) -->
+    <div id="expense-import-replace-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-sm mx-4 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-cream-border">
+                <h2 class="text-base font-bold text-ink">카드 연결 변경</h2>
+            </div>
+            <div class="px-6 py-5">
+                <p id="ex-import-replace-msg" class="text-sm text-ink mb-1.5"></p>
+                <p class="text-xs text-ink-muted">이전 번호의 이용내역을 올릴 때는 다시 연결해야 해요.</p>
+            </div>
+            <div class="flex gap-2 px-6 pb-6">
+                <button id="btn-cancel-import-replace" type="button" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-confirm-import-replace" type="button" class="flex-[2] py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition-opacity border border-transparent">바꾸기</button>
             </div>
         </div>
     </div>
@@ -242,8 +312,8 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-ink-soft mb-1.5">내용 <span class="text-blush">*</span></label>
-                    <input id="ex-content"
+                    <label for="ex-merchant-nm" class="block text-xs font-medium text-ink-soft mb-1.5">가맹점명 <span class="text-blush">*</span></label>
+                    <input id="ex-merchant-nm" maxlength="200"
                            class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
                 </div>
                 <div>
@@ -274,6 +344,8 @@
         var EXPENSE_SUMMARY = /*[[${summary}]]*/ { categories: [] };
         var EXPENSE_YEAR_MONTH = /*[[${yearMonth}]]*/ '';
         var CARD_ACCOUNT_IDS = /*[[${cardAccountIds}]]*/ [];
+        // 카드 이용내역 업로드 미리보기에서 행마다 고르는 카테고리 옵션 (사용 중인 CATEGORY 공통코드)
+        var EXPENSE_CATEGORY_OPTIONS = /*[[${codes['CATEGORY']}]]*/ [];
     </script>
     <script>
     // htmx는 swap마다 이 조각의 인라인 스크립트를 전역 스코프에서 다시 실행한다.
@@ -416,7 +488,7 @@
                          onclick="openExpenseViewModal(${Number(ex.expenseId)})">
                         <span class="text-sm text-ink-soft">${Number(mm)}/${Number(dd)}</span>
                         <span class="flex items-center gap-2 min-w-0">
-                            <span class="text-sm text-ink truncate">${exEscapeHtml(ex.content)}</span>
+                            <span class="text-sm text-ink truncate">${exEscapeHtml(ex.merchantNm)}</span>
                             ${installment}
                         </span>
                         <span class="min-w-0">${exCategoryBadge(ex.categoryCd, ex.categoryNm)}</span>
@@ -682,7 +754,9 @@
             const ex = exCurrentList.find(x => x.expenseId === id);
             if (!ex) return;
 
-            document.getElementById('ex-view-content').textContent = ex.content || '-';
+            document.getElementById('ex-view-merchant-nm').textContent = ex.merchantNm || '-';
+            document.getElementById('ex-view-biz-type').textContent = ex.bizTypeNm || '';
+            document.getElementById('ex-view-biz-type-wrap').classList.toggle('hidden', !ex.bizTypeNm);
             document.getElementById('ex-view-account').textContent = ex.accountNm || '-';
             document.getElementById('ex-view-category').textContent = ex.categoryNm || '-';
             document.getElementById('ex-view-installment').textContent = exInstallmentText(ex);
@@ -734,7 +808,7 @@
             Dropdown.reset('ex-installment-dd');
             CalendarPicker.reset('ex-expense-dt');
             document.getElementById('ex-amount').value = '';
-            document.getElementById('ex-content').value = '';
+            document.getElementById('ex-merchant-nm').value = '';
             document.getElementById('ex-memo').value = '';
             exSyncInstallment();
             renderExFileList();
@@ -768,7 +842,7 @@
             }
             CalendarPicker.setDate('ex-expense-dt', ex.expenseDt || '');
             document.getElementById('ex-amount').value = ex.amount ? Math.round(Number(ex.amount)).toLocaleString('ko-KR') : '';
-            document.getElementById('ex-content').value = ex.content || '';
+            document.getElementById('ex-merchant-nm').value = ex.merchantNm || '';
             document.getElementById('ex-memo').value = ex.memo || '';
             exSyncInstallment();
             // 결제수단이 그사이 카드가 아니게 됐으면 할부가 일시불로 되돌아간다 (서버도 카드 외 할부를 거부). 조용히 바뀌지 않게 알린다
@@ -806,12 +880,12 @@
 
         async function submitExpense() {
             const amountVal = document.getElementById('ex-amount').value.replace(/,/g, '');
-            const content = document.getElementById('ex-content').value.trim();
+            const merchantNm = document.getElementById('ex-merchant-nm').value.trim();
             const categoryCd = Dropdown.getValue('ex-category-dd');
             const expenseDt = CalendarPicker.getDate('ex-expense-dt');
             // 결제수단·할부·메모·첨부파일을 제외한 값은 모두 필수
-            if (!categoryCd || !expenseDt || !content || !amountVal) {
-                Toast.error('카테고리, 지출일자, 내용, 금액을 모두 입력해주세요.');
+            if (!categoryCd || !expenseDt || !merchantNm || !amountVal) {
+                Toast.error('카테고리, 지출일자, 가맹점명, 금액을 모두 입력해주세요.');
                 return;
             }
 
@@ -823,7 +897,7 @@
                 amount: Number(amountVal),
                 // 카드가 아니면 exSyncInstallment 가 이미 일시불로 되돌렸지만, 전송 시점에도 한 번 더 막는다 (서버도 검증)
                 installmentMonths: exIsCard(accountId) ? exInstallmentMonths() : 1,
-                content,
+                merchantNm,
                 memo: document.getElementById('ex-memo').value.trim(),
                 fileGroupId: exFileGroupId || null
             });
@@ -853,7 +927,7 @@
             if (!ex) return;
 
             exDeletingId = ex.expenseId;
-            document.getElementById('ex-delete-name').textContent = ex.content || '';
+            document.getElementById('ex-delete-name').textContent = ex.merchantNm || '';
             const installmentNote = document.getElementById('ex-delete-installment');
             installmentNote.textContent = `${ex.installmentMonths}개월 할부의 모든 회차가 함께 삭제돼요.`;
             installmentNote.classList.toggle('hidden', !(ex.installmentMonths > 1));
@@ -880,6 +954,332 @@
             }
         }
 
+        // ───── 카드 이용내역 엑셀 업로드 ─────
+        // 서버가 파싱·판정한 미리보기 행을 보여 주고, 사용자가 행마다 카테고리를 고른 뒤 추가하기를 눌러야 등록된다.
+        // 배지 글자는 대비(AA) 때문에 색 글자 대신 text-ink-soft 를 쓰고, 상태는 배경색 + 라벨로 구분한다 (EX_TONE 과 같은 원칙)
+        const EX_IMPORT_STATUS = {
+            READY:         { label: '등록 가능',         tone: 'bg-sage-light text-ink-soft' },
+            NEED_MAPPING:  { label: '카드 연결 필요',    tone: 'bg-gold/15 text-ink-soft' },
+            DUPLICATE:     { label: '이미 등록됨(중복)', tone: 'bg-cream-subtle text-ink-soft' },
+            NOT_CONFIRMED: { label: '결제 미확정',       tone: 'bg-gold/15 text-ink-soft' },
+            CANCELED:      { label: '취소',              tone: 'bg-cream-subtle text-ink-soft' },
+            UNSUPPORTED:   { label: '지원 안 함',        tone: 'bg-cream-subtle text-ink-soft' },
+            INVALID:       { label: '오류',              tone: 'bg-blush-light text-ink-soft' },
+        };
+        const EX_IMPORT_STATUS_ORDER = ['READY', 'NEED_MAPPING', 'DUPLICATE', 'NOT_CONFIRMED', 'CANCELED', 'UNSUPPORTED', 'INVALID'];
+        // 헤더 마크업(#expense-import-modal 의 그리드 헤더)과 같은 값이어야 한다 (gap-x-1 도 양쪽 동일)
+        const EX_IMPORT_GRID = 'grid-template-columns:28px 112px 80px 120px 1fr 112px 112px 140px';
+        // 행별 카테고리·카드 연결은 JS 로 그리는 수백 행이라 공통 Dropdown fragment(서버 렌더, dropId 페이지 내 유일)를 쓸 수 없어
+        // 네이티브 select 를 쓴다. 크기는 컨트롤 스케일에 맞춘다: 행 안은 sm(30px), 카드 연결은 모달 폼 컨트롤 base(34px)
+        const EX_IMPORT_ROW_SELECT_CLASS = 'px-2.5 py-1.5 rounded-lg border border-cream-border bg-cream text-xs text-ink outline-none focus:border-sage w-full';
+        const EX_IMPORT_CARD_SELECT_CLASS = 'px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage w-56';
+
+        let exImportFile = null;          // 미리보기에 쓴 File — 추가하기 때 다시 보낸다
+        let exImportRows = [];
+        let exImportCards = [];
+        let exImportCardAccounts = [];
+        // 이 업로드 형식의 발급기관 (신한, 서버 ShinhanCardStatementParser.ISSUER_CD)
+        const EX_IMPORT_ISSUER_CD = 'ISSUER_002';
+        let exImportPendingReplace = null; // 덮어쓰기 확인 대기 중인 연결 { cardNo, accountId, previous }
+        let exImportMappings = {};        // cardMatchNo → { accountId, replaceExisting } (사용자가 새로 연결한 카드)
+        let exImportChecked = new Set();  // 체크된 rowNo
+        let exImportCategories = {};      // rowNo → categoryCd
+        let exImportBusy = false;         // 미리보기·추가 요청 중복 방지
+
+        /** 해당 3자리에 연결된 계좌ID (이번에 고른 값 우선, 없으면 서버에 이미 연결된 값). 없으면 null */
+        function exImportLinkedAccountId(cardMatchNo) {
+            if (exImportMappings[cardMatchNo]) return exImportMappings[cardMatchNo].accountId;
+            const card = exImportCards.find(c => c.cardMatchNo === cardMatchNo);
+            return card ? card.accountId : null;
+        }
+
+        /** 사용자가 고른 카드 연결을 반영한 행 상태. 연결된 NEED_MAPPING 은 READY 로 본다 */
+        function exImportEffectiveStatus(row) {
+            if (row.status === 'NEED_MAPPING' && exImportLinkedAccountId(row.cardMatchNo) != null) return 'READY';
+            return row.status;
+        }
+
+        /** 업로드 모달 상태와 화면을 비운다 */
+        function exImportReset() {
+            exImportFile = null;
+            exImportRows = [];
+            exImportCards = [];
+            exImportCardAccounts = [];
+            exImportMappings = {};
+            exImportChecked = new Set();
+            exImportCategories = {};
+            ['ex-import-file-name', 'ex-import-card-list', 'ex-import-summary', 'ex-import-rows'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            });
+        }
+
+        function closeExpenseImportModal() {
+            if (exImportBusy) return;
+            Modal.close('expense-import-modal');
+            exImportReset();
+        }
+
+        /** 이용카드별 연결 영역. 연결됨은 읽기 전용 한 줄, 연결 필요는 계좌 선택 */
+        function renderExImportCards() {
+            const box = document.getElementById('ex-import-card-list');
+            if (exImportCards.length === 0) {
+                box.innerHTML = '<p class="text-xs text-ink-muted">이용카드 정보가 없습니다.</p>';
+                return;
+            }
+            box.innerHTML = exImportCards.map(c => {
+                const no = exEscapeHtml(c.cardMatchNo);
+                const head = `<span class="w-24 shrink-0 text-sm font-semibold text-ink">${no}* <span class="text-xs font-normal text-ink-muted">(${Number(c.rowCount)}건)</span></span>`;
+                if (c.accountId != null) {
+                    const unused = c.unusedAccount ? ' <span class="px-1.5 py-0.5 rounded-md bg-cream-subtle text-ink-soft text-2xs-1 font-semibold">미사용</span>' : '';
+                    return `<div class="flex items-center gap-2">${head}<span class="text-sm text-ink-soft">→ ${exEscapeHtml(c.accountNm)}${unused}</span></div>`;
+                }
+                if (exImportCardAccounts.length === 0) {
+                    return `<div class="flex items-center gap-2">${head}<span class="text-xs text-ink-muted">먼저 계좌·카드 관리에서 카드를 등록해 주세요</span></div>`;
+                }
+                const selected = exImportMappings[c.cardMatchNo] ? String(exImportMappings[c.cardMatchNo].accountId) : '';
+                // 이 파일의 다른 번호에 이미 연결된 카드는 후보에서 뺀다 (바꾸면 그 번호의 행이 연결을 잃는다)
+                const linkedInFile = new Set(exImportCards.filter(x => x.accountId != null).map(x => String(x.accountId)));
+                const options = exImportCardAccounts.filter(a => !linkedInFile.has(String(a.accountId))).map(a =>
+                    `<option value="${exEscapeHtml(a.accountId)}"${String(a.accountId) === selected ? ' selected' : ''}>${exEscapeHtml(a.accountNm)}${a.issuerNm ? ` (${exEscapeHtml(a.issuerNm)})` : ''}</option>`).join('');
+                return `<div class="flex items-center gap-2">${head}<span class="text-xs text-ink-muted shrink-0">연결할 카드:</span>`
+                     + `<select data-card-no="${no}" class="${EX_IMPORT_CARD_SELECT_CLASS}"><option value="">선택 안 함</option>${options}</select></div>`;
+            }).join('');
+        }
+
+        /** 상태별 건수 칩 (0건 상태는 생략) + 전체 건수 */
+        function renderExImportSummary() {
+            const counts = {};
+            exImportRows.forEach(r => { const s = exImportEffectiveStatus(r); counts[s] = (counts[s] || 0) + 1; });
+            const chips = EX_IMPORT_STATUS_ORDER.filter(s => counts[s]).map(s =>
+                `<span class="px-2 py-0.5 rounded-md text-2xs-1 font-semibold ${EX_IMPORT_STATUS[s].tone}">${EX_IMPORT_STATUS[s].label} ${counts[s]}건</span>`).join('');
+            document.getElementById('ex-import-summary').innerHTML =
+                `${chips}<span class="ml-auto text-xs text-ink-muted">전체 ${exImportRows.length}건</span>`;
+        }
+
+        /** 미리보기 행 목록을 다시 그린다. 체크·카테고리 상태는 변수에서 복원한다 */
+        function renderExImportRows() {
+            const categoryOptions = EXPENSE_CATEGORY_OPTIONS.map(c =>
+                `<option value="${exEscapeHtml(c.codeId)}">${exEscapeHtml(c.codeNm)}</option>`).join('');
+            document.getElementById('ex-import-rows').innerHTML = exImportRows.map(r => {
+                const status = exImportEffectiveStatus(r);
+                const ok = status === 'READY';
+                const meta = EX_IMPORT_STATUS[status] || EX_IMPORT_STATUS.INVALID;
+                const text = ok ? 'text-ink' : 'text-ink-muted';
+                const accountNm = r.accountNm || (exImportCardAccounts.find(a => String(a.accountId) === String(exImportLinkedAccountId(r.cardMatchNo))) || {}).accountNm || '';
+                const note = !ok && r.statusMessage ? `<p class="text-2xs-1 text-ink-muted truncate">${exEscapeHtml(r.statusMessage)}</p>` : '';
+                const installment = r.installmentMonths > 1 ? `<p class="text-2xs-1 text-ink-muted">${Number(r.installmentMonths)}개월</p>` : '';
+                const unused = r.unusedAccount ? '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded-md bg-cream-subtle text-ink-soft text-2xs-1 font-semibold">미사용 카드</span>' : '';
+                const category = ok
+                    ? `<select data-row-no="${Number(r.rowNo)}" class="ex-import-cat ${EX_IMPORT_ROW_SELECT_CLASS}"><option value="">선택</option>${categoryOptions}</select>`
+                    : '';
+                return `
+                    <div class="grid px-7 py-2.5 border-b border-cream-border items-center gap-x-1 text-sm ${text}" style="${EX_IMPORT_GRID}" title="${exEscapeHtml(r.statusMessage || '')}">
+                        <input type="checkbox" data-row-no="${Number(r.rowNo)}" class="ex-import-chk w-4 h-4 accent-sage"${ok ? '' : ' disabled'}>
+                        <span><span class="inline-block px-1.5 py-0.5 rounded-md text-2xs-1 font-semibold leading-tight whitespace-nowrap ${meta.tone}">${meta.label}</span></span>
+                        <span class="text-xs">${exEscapeHtml(r.expenseDt)}</span>
+                        <span class="min-w-0 text-xs"><span class="block truncate" title="${exEscapeHtml(accountNm)}">${exEscapeHtml(r.cardMatchNo)}*${accountNm ? `/${exEscapeHtml(accountNm)}` : ''}</span>${unused}</span>
+                        <span class="min-w-0"><span class="block truncate">${exEscapeHtml(r.merchantNm)}</span>${note}</span>
+                        <span class="text-xs truncate" title="${exEscapeHtml(r.bizTypeNm)}">${exEscapeHtml(r.bizTypeNm)}</span>
+                        <span class="text-right"><span class="font-semibold">${r.amount == null ? '' : exFormatWon(r.amount)}</span>${installment}</span>
+                        <span>${category}</span>
+                    </div>`;
+            }).join('');
+            exImportSyncControls();
+        }
+
+        /** 체크박스·카테고리 select 를 상태 변수에 맞추고, 전체선택·선택 건수·추가 버튼을 갱신한다 */
+        function exImportSyncControls() {
+            const box = document.getElementById('ex-import-rows');
+            box.querySelectorAll('.ex-import-chk:not(:disabled)').forEach(chk => {
+                chk.checked = exImportChecked.has(Number(chk.dataset.rowNo));
+            });
+            box.querySelectorAll('.ex-import-cat').forEach(sel => {
+                const rowNo = Number(sel.dataset.rowNo);
+                sel.value = exImportCategories[rowNo] || '';
+                sel.disabled = !exImportChecked.has(rowNo);
+            });
+
+            const actionable = exImportRows.filter(r => exImportEffectiveStatus(r) === 'READY');
+            const selected = actionable.filter(r => exImportChecked.has(r.rowNo));
+            const checkAll = document.getElementById('ex-import-check-all');
+            checkAll.disabled = actionable.length === 0;
+            checkAll.checked = actionable.length > 0 && selected.length === actionable.length;
+            checkAll.indeterminate = selected.length > 0 && selected.length < actionable.length;
+
+            const missing = selected.filter(r => !exImportCategories[r.rowNo]).length;
+            document.getElementById('ex-import-selected-count').textContent = `선택 ${selected.length}건 · 카테고리 미선택 ${missing}건`;
+            document.getElementById('btn-submit-expense-import').disabled = exImportBusy || selected.length === 0 || missing > 0;
+        }
+
+        /** 연결 상태가 바뀐 뒤 체크 대상(등록 가능 행)을 맞추고 화면 전체를 다시 그린다 */
+        function exImportRefreshAll(changedCardNo) {
+            exImportRows.forEach(r => {
+                if (r.status !== 'NEED_MAPPING' || r.cardMatchNo !== changedCardNo) return;
+                if (exImportEffectiveStatus(r) === 'READY') exImportChecked.add(r.rowNo);
+                else exImportChecked.delete(r.rowNo);
+            });
+            renderExImportCards();
+            renderExImportSummary();
+            renderExImportRows();
+        }
+
+        /** 이용카드 연결 select 변경 시 중복·교체 여부를 확인하고 매핑을 갱신한다 */
+        function handleExImportCardChange(e) {
+            const sel = e.target.closest('select[data-card-no]');
+            if (!sel) return;
+            const cardNo = sel.dataset.cardNo;
+            const previous = exImportMappings[cardNo] ? String(exImportMappings[cardNo].accountId) : '';
+
+            if (!sel.value) {
+                delete exImportMappings[cardNo];
+                exImportRefreshAll(cardNo);
+                return;
+            }
+
+            const usedElsewhere = Object.keys(exImportMappings).some(no => no !== cardNo && String(exImportMappings[no].accountId) === sel.value);
+            if (usedElsewhere) {
+                sel.value = previous;
+                Toast.error('에러가 발생하였습니다.', '이미 다른 카드번호에 연결한 카드입니다.');
+                return;
+            }
+
+            const account = exImportCardAccounts.find(a => String(a.accountId) === sel.value);
+            // 이미 다른 번호나 다른 발급기관이 등록된 카드면 덮어쓰기 확인 (서버 AccountService.assignCardMatchNo 와 같은 기준)
+            const otherIssuer = !!(account && account.issuerCd && account.issuerCd !== EX_IMPORT_ISSUER_CD);
+            const replaceExisting = !!(account && (account.cardMatchNo || otherIssuer));
+            if (replaceExisting) {
+                // 확인 모달에서 고를 때까지 연결을 미뤄 둔다. 취소하면 select 를 이전 값으로 되돌린다
+                const before = account.cardMatchNo ? `카드번호 ${account.cardMatchNo}` : `발급기관(${account.issuerNm || '-'})`;
+                exImportPendingReplace = { cardNo, accountId: account.accountId, previous };
+                document.getElementById('ex-import-replace-msg').textContent =
+                    `'${account.accountNm}'의 ${before}를 신한 ${cardNo}(으)로 바꿀까요?`;
+                Modal.open('expense-import-replace-modal');
+                return;
+            }
+            exImportMappings[cardNo] = { accountId: account.accountId, replaceExisting: false };
+            exImportRefreshAll(cardNo);
+        }
+
+        /** 덮어쓰기 확인 — 보류한 카드 연결을 확정한다 */
+        function confirmExImportReplace() {
+            const pending = exImportPendingReplace;
+            exImportPendingReplace = null;
+            Modal.close('expense-import-replace-modal');
+            if (!pending) return;
+            exImportMappings[pending.cardNo] = { accountId: pending.accountId, replaceExisting: true };
+            exImportRefreshAll(pending.cardNo);
+        }
+
+        /** 덮어쓰기 취소 — 해당 카드의 select 를 이전 선택으로 되돌린다 */
+        function cancelExImportReplace() {
+            const pending = exImportPendingReplace;
+            exImportPendingReplace = null;
+            Modal.close('expense-import-replace-modal');
+            if (!pending) return;
+            const sel = document.querySelector(`#ex-import-card-list select[data-card-no="${CSS.escape(pending.cardNo)}"]`);
+            if (sel) sel.value = pending.previous;
+        }
+
+        /** 행 체크박스·카테고리 select 변경을 상태에 반영한다 */
+        function handleExImportRowsChange(e) {
+            const el = e.target;
+            const rowNo = Number(el.dataset.rowNo);
+            if (el.classList.contains('ex-import-chk')) {
+                if (el.checked) exImportChecked.add(rowNo); else exImportChecked.delete(rowNo);
+            } else if (el.classList.contains('ex-import-cat')) {
+                exImportCategories[rowNo] = el.value;
+            } else {
+                return;
+            }
+            exImportSyncControls();
+        }
+
+        /** 헤더 체크박스: 등록 가능한 행 전체 선택/해제 */
+        function handleExImportCheckAll(e) {
+            exImportRows.forEach(r => {
+                if (exImportEffectiveStatus(r) !== 'READY') return;
+                if (e.target.checked) exImportChecked.add(r.rowNo); else exImportChecked.delete(r.rowNo);
+            });
+            exImportSyncControls();
+        }
+
+        /** 업로드 버튼 요청 중 비활성 처리 + 공통 로딩 표시 */
+        function exImportSetBusy(busy) {
+            exImportBusy = busy;
+            document.getElementById('btn-open-expense-import').disabled = busy;
+            document.getElementById('btn-submit-expense-import').disabled = busy;
+            if (busy) Loading.begin(); else Loading.end();
+        }
+
+        /** 선택한 엑셀을 서버에 보내 미리보기를 받고 모달을 연다 */
+        async function handleExImportFileChange(e) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file || exImportBusy) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            exImportSetBusy(true);
+            try {
+                const res = await fetch('/expense/import/preview', { method: 'POST', headers: { 'X-XSRF-TOKEN': getCsrfToken() }, body: formData });
+                if (!res.ok) throw new Error(await errorMessage(res));
+                const data = await res.json();
+
+                exImportReset();
+                exImportFile = file;
+                exImportRows = data.rows || [];
+                exImportCards = data.cards || [];
+                exImportCardAccounts = data.cardAccounts || [];
+                exImportRows.forEach(r => { if (r.status === 'READY') exImportChecked.add(r.rowNo); });
+                document.getElementById('ex-import-file-name').textContent = file.name;
+                renderExImportCards();
+                renderExImportSummary();
+                renderExImportRows();
+                Modal.open('expense-import-modal');
+            } catch (err) {
+                Toast.error('에러가 발생하였습니다.', err.message);
+            } finally {
+                exImportSetBusy(false);
+                exImportSyncControls();
+            }
+        }
+
+        /** 체크된 행과 새로 연결한 카드를 서버에 보내 등록하고 목록을 갱신한다 */
+        async function submitExpenseImport() {
+            if (exImportBusy || !exImportFile) return;
+
+            const body = {
+                rows: exImportRows.filter(r => exImportChecked.has(r.rowNo) && exImportEffectiveStatus(r) === 'READY')
+                    .map(r => ({ rowNo: r.rowNo, approvalNo: r.approvalNo, categoryCd: exImportCategories[r.rowNo] })),
+                cardMappings: Object.keys(exImportMappings)
+                    .map(no => ({ cardMatchNo: no, accountId: exImportMappings[no].accountId, replaceExisting: exImportMappings[no].replaceExisting })),
+            };
+            const formData = new FormData();
+            formData.append('file', exImportFile);
+            formData.append('payload', new Blob([JSON.stringify(body)], { type: 'application/json' }));
+
+            exImportSetBusy(true);
+            let result;
+            try {
+                const res = await fetch('/expense/import', { method: 'POST', headers: { 'X-XSRF-TOKEN': getCsrfToken() }, body: formData });
+                if (!res.ok) throw new Error(await errorMessage(res));
+                result = await res.json();
+            } catch (err) {
+                Toast.error('에러가 발생하였습니다.', err.message);
+                return;
+            } finally {
+                exImportSetBusy(false);
+                exImportSyncControls();
+            }
+
+            const skipped = Number(result.skippedDuplicateCount) || 0;
+            const mapped = Number(result.mappedCardCount) || 0;
+            Toast.success('등록되었습니다.', `${result.addedCount}건 추가${skipped > 0 ? ` · 이미 등록된 ${skipped}건 제외` : ''}${mapped > 0 ? ` · 카드 ${mapped}개 연결` : ''}`);
+            closeExpenseImportModal();
+            await refreshExpenses();
+        }
+
         renderExMonthLabel();
         renderExpenses(EXPENSES);
         renderExSummary(EXPENSE_SUMMARY);
@@ -897,6 +1297,16 @@
         document.getElementById('btn-ex-search-reset').addEventListener('click', resetExpenseFilter);
         document.getElementById('ex-keyword').addEventListener('keydown', e => { if (e.key === 'Enter') searchExpenses(); });
         document.getElementById('ex-amount').addEventListener('input', e => { exFormatAmountInput(e); exSyncInstallment(); });
+        document.getElementById('btn-open-expense-import').addEventListener('click', () => document.getElementById('ex-import-file').click());
+        document.getElementById('ex-import-file').addEventListener('change', handleExImportFileChange);
+        document.getElementById('btn-close-expense-import').addEventListener('click', closeExpenseImportModal);
+        document.getElementById('btn-confirm-import-replace').addEventListener('click', confirmExImportReplace);
+        document.getElementById('btn-cancel-import-replace').addEventListener('click', cancelExImportReplace);
+        document.getElementById('btn-cancel-expense-import').addEventListener('click', closeExpenseImportModal);
+        document.getElementById('btn-submit-expense-import').addEventListener('click', submitExpenseImport);
+        document.getElementById('ex-import-check-all').addEventListener('change', handleExImportCheckAll);
+        document.getElementById('ex-import-card-list').addEventListener('change', handleExImportCardChange);
+        document.getElementById('ex-import-rows').addEventListener('change', handleExImportRowsChange);
         document.getElementById('ex-file-input').addEventListener('change', onExFileInputChange);
         document.getElementById('ex-file-dropzone').addEventListener('dragover', onExFileDragOver);
         document.getElementById('ex-file-dropzone').addEventListener('dragleave', onExFileDragLeave);

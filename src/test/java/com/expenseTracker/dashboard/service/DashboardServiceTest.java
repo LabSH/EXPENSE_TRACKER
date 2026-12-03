@@ -32,7 +32,7 @@ class DashboardServiceTest {
 
     private static ExpenseResponse expense(long id, LocalDate chargeDt, long chargeAmount, int no, int months) {
         return new ExpenseResponse(id, "CATEGORY_007", "식비", null, null, chargeDt, BigDecimal.valueOf(chargeAmount * months),
-                months, no, chargeDt, BigDecimal.valueOf(chargeAmount), "지출" + id, null, null);
+                months, no, chargeDt, BigDecimal.valueOf(chargeAmount), "지출" + id, null, null, null);
     }
 
     @Test

@@ -1,6 +1,9 @@
 package com.expenseTracker.expense.controller;
 
 import com.expenseTracker.expense.dto.AddExpenseRequest;
+import com.expenseTracker.expense.dto.ExpenseImportPreviewResponse;
+import com.expenseTracker.expense.dto.ExpenseImportResultResponse;
+import com.expenseTracker.expense.dto.ImportExpenseRequest;
 import com.expenseTracker.expense.dto.ExpenseResponse;
 import com.expenseTracker.expense.dto.ExpenseSummaryResponse;
 import com.expenseTracker.expense.facade.ExpenseFacade;
@@ -9,10 +12,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -71,6 +76,23 @@ public class ExpenseController {
     @ResponseBody
     public ExpenseResponse update(@PathVariable Long id, @Valid @RequestBody AddExpenseRequest req, Authentication auth) {
         return expenseFacade.updateExpense(auth.getName(), id, req);
+    }
+
+    /** 카드 이용내역 엑셀 업로드 미리보기 (등록하지 않음) */
+    @PostMapping(value = "/expense/import/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseBody
+    public ExpenseImportPreviewResponse previewImport(@RequestPart("file") MultipartFile file, Authentication auth) {
+        return expenseFacade.previewImport(auth.getName(), file);
+    }
+
+    /** 카드 이용내역 최종 등록 — 같은 파일 + 사용자가 고른 행·카테고리·카드 연결(payload JSON) */
+    @PostMapping(value = "/expense/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseBody
+    @ResponseStatus(HttpStatus.CREATED)
+    public ExpenseImportResultResponse addImported(@RequestPart("file") MultipartFile file,
+                                                   @Valid @RequestPart("payload") ImportExpenseRequest req,
+                                                   Authentication auth) {
+        return expenseFacade.addImportedExpenses(auth.getName(), file, req);
     }
 
     /** 지출 삭제 */

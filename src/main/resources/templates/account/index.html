@@ -99,10 +99,17 @@
                     <input id="account-nm" maxlength="50" placeholder="생활비 카드"
                            class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
                 </div>
-                <div>
+                <!-- 발급기관: 공통코드 ISSUER (현금 유형에서는 숨김) -->
+                <div id="account-issuer-field" class="[&>div>button]:w-full">
                     <label class="block text-xs font-medium text-ink-soft mb-1.5">발급기관 <span class="font-normal text-ink-muted">(선택)</span></label>
-                    <input id="account-issuer" maxlength="50" placeholder="국민, 신한"
+                    <div th:replace="~{fragments/dropdown :: dropdown('account-issuer-dd', '선택', ${codes['ISSUER']}, 'cream', false)}"></div>
+                </div>
+                <!-- 카드번호 3자리: 카드 유형에서만 보임. 카드 이용내역 업로드 시 '이용카드'(예: 본인562*)와 매칭 -->
+                <div id="account-card-match-field" class="hidden">
+                    <label for="account-card-match-no" class="block text-xs font-medium text-ink-soft mb-1.5">카드번호 3자리 <span class="font-normal text-ink-muted">(선택)</span></label>
+                    <input id="account-card-match-no" maxlength="3" inputmode="numeric" placeholder="123" autocomplete="off"
                            class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
+                    <p class="mt-1.5 text-xs text-ink-muted">카드번호 끝 4자리 중 앞 3자리만 입력하세요. (예: ****-1234 → 123)</p>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-ink-soft mb-1.5">메모 <span class="font-normal text-ink-muted">(선택)</span></label>

@@ -22,6 +22,10 @@
     // 미사용(만료 카드·해지 계좌)은 유형과 관계없이 중립색으로 흐리게 보인다
     const UNUSED_STYLE = { badge: 'bg-cream-subtle text-ink-soft' };
 
+    const TYPE_CARD = 'ACCOUNTTYPE_001';   // 카드: 카드번호 3자리 입력 가능
+    const TYPE_CASH = 'ACCOUNTTYPE_003';   // 현금: 발급기관 없음
+    const CARD_MATCH_PATTERN = /^\d{3}$/;
+
     // 사용여부 전환 버튼 아이콘 — 사용 중이면 '멈춤'(미사용으로), 미사용이면 '되돌리기'(다시 사용)
     const ICON_PAUSE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 15V9m4 6V9"/></svg>';
     const ICON_RESUME = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
@@ -33,6 +37,13 @@
     let editingId = null;
     let deletingId = null;
     const togglingIds = new Set();   // 사용여부 전환 요청이 진행 중인 계좌ID
+
+    /** 발급기관 셀 표시값 — 카드이고 3자리가 있으면 '신한 · 562*' 형태 */
+    function issuerLabel(account) {
+        if (!account.issuerNm) return '';
+        const showMatchNo = account.accountTypeCd === TYPE_CARD && account.cardMatchNo;
+        return showMatchNo ? `${account.issuerNm} · ${account.cardMatchNo}*` : account.issuerNm;
+    }
 
     /** 금액을 천 단위 구분 원화 문자열로 변환한다 */
     function formatWon(amount) {
@@ -90,7 +101,7 @@
                         ${active ? '' : `<span class="shrink-0 px-1.5 py-0.5 rounded-md border border-cream-border text-2xs-1 font-semibold text-ink-soft">미사용</span>`}
                     </span>
                     <span><span class="px-1.5 py-0.5 rounded-md text-2xs-1 font-semibold ${style.badge}">${escapeHtml(a.accountTypeNm) || '-'}</span></span>
-                    <span class="text-sm ${subColor} truncate">${escapeHtml(a.issuerNm) || '-'}</span>
+                    <span class="text-sm ${subColor} truncate">${escapeHtml(issuerLabel(a)) || '-'}</span>
                     <span class="text-sm ${subColor} text-right">${linkedCount}건</span>
                     <span class="flex justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                         <button type="button" title="수정" onclick="event.stopPropagation();AccountPage.edit(${a.accountId})"
@@ -230,15 +241,30 @@
         renderAccounts();
     }
 
+    /** 선택한 유형에 맞춰 카드번호 3자리·발급기관 필드의 표시를 갱신한다 */
+    function syncTypeFields() {
+        const typeCd = Dropdown.getValue('account-type-dd');
+        document.getElementById('account-card-match-field').classList.toggle('hidden', typeCd !== TYPE_CARD);
+        document.getElementById('account-issuer-field').classList.toggle('hidden', typeCd === TYPE_CASH);
+        if (typeCd === TYPE_CASH) Dropdown.reset('account-issuer-dd');
+    }
+
+    /** 카드번호 3자리 입력에서 숫자 외 문자를 제거한다 */
+    function handleCardMatchInput(e) {
+        e.target.value = e.target.value.replace(/\D/g, '');
+    }
+
     /** 추가 모달을 초기 상태로 열고 편집 대상을 비운다 */
     function openAddModal() {
         editingId = null;
         document.getElementById('account-modal-title').textContent = '계좌·카드 추가';
         document.getElementById('btn-submit-account').textContent = '추가하기';
         Dropdown.reset('account-type-dd');
+        Dropdown.reset('account-issuer-dd');
         document.getElementById('account-nm').value = '';
-        document.getElementById('account-issuer').value = '';
+        document.getElementById('account-card-match-no').value = '';
         document.getElementById('account-memo').value = '';
+        syncTypeFields();
         Modal.open('account-modal');
     }
 
@@ -252,27 +278,34 @@
         document.getElementById('btn-submit-account').textContent = '저장하기';
         Dropdown.select('account-type-dd', account.accountTypeCd || '', account.accountTypeNm || '선택');
         document.getElementById('account-nm').value = account.accountNm || '';
-        document.getElementById('account-issuer').value = account.issuerNm || '';
+        if (account.issuerCd) Dropdown.select('account-issuer-dd', account.issuerCd, account.issuerNm || account.issuerCd);
+        else Dropdown.reset('account-issuer-dd');
+        document.getElementById('account-card-match-no').value = account.cardMatchNo || '';
         document.getElementById('account-memo').value = account.memo || '';
+        syncTypeFields();
         Modal.open('account-modal');
     }
 
-    /** 계좌 모달과 유형 드롭다운 패널을 닫는다 */
+    /** 계좌 모달과 유형·발급기관 드롭다운 패널을 닫는다 */
     function closeModal() {
         Modal.close('account-modal');
         document.getElementById('account-type-dd-dd')?.classList.add('hidden');
+        document.getElementById('account-issuer-dd-dd')?.classList.add('hidden');
     }
 
     /** 입력값을 검증하고 편집 여부에 따라 계좌를 저장한 뒤 목록을 갱신한다 */
     async function submitAccount() {
         const accountTypeCd = Dropdown.getValue('account-type-dd');
         const accountNm = document.getElementById('account-nm').value.trim();
-        const issuerNm = document.getElementById('account-issuer').value.trim();
+        const issuerCd = Dropdown.getValue('account-issuer-dd');
+        const cardMatchNo = accountTypeCd === TYPE_CARD ? document.getElementById('account-card-match-no').value.trim() : '';
         const memo = document.getElementById('account-memo').value.trim();
 
         if (!accountTypeCd || !accountNm) { Toast.error('유형과 이름을 입력해주세요.'); return; }
+        if (cardMatchNo && !CARD_MATCH_PATTERN.test(cardMatchNo)) { Toast.error('카드번호 3자리는 숫자 3자리로 입력해 주세요.'); return; }
+        if (cardMatchNo && !issuerCd) { Toast.error('카드번호 3자리를 입력하면 발급기관을 선택해야 합니다.'); return; }
 
-        const body = JSON.stringify({ accountTypeCd, accountNm, issuerNm, memo });
+        const body = JSON.stringify({ accountTypeCd, accountNm, issuerCd, cardMatchNo, memo });
         try {
             if (editingId) {
                 await requestJson(`/account/${editingId}`, { method: 'PUT', body });
@@ -353,6 +386,9 @@
     document.getElementById('btn-close-account-modal').addEventListener('click', closeModal);
     document.getElementById('btn-cancel-account').addEventListener('click', closeModal);
     document.getElementById('btn-submit-account').addEventListener('click', submitAccount);
+    document.getElementById('account-card-match-no').addEventListener('input', handleCardMatchInput);
+    // Dropdown 에는 change 이벤트가 없어 유형 wrap 의 data-value 변경을 관찰한다 (wrap 은 화면과 함께 교체되므로 리스너가 중복되지 않는다)
+    new MutationObserver(syncTypeFields).observe(document.getElementById('account-type-dd-wrap'), { attributes: true, attributeFilter: ['data-value'] });
     document.getElementById('btn-cancel-delete-account').addEventListener('click', closeDeleteModal);
     document.getElementById('btn-confirm-delete-account').addEventListener('click', deleteAccount);
 

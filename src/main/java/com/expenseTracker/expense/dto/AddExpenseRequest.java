@@ -35,9 +35,9 @@ public record AddExpenseRequest(
         @Max(value = 24, message = "지원하지 않는 할부 개월 수입니다.")
         Integer installmentMonths,
 
-        @NotBlank(message = "내용은 필수입니다.")
-        @Size(max = 200, message = "내용은 200자를 넘을 수 없습니다.")
-        String content,
+        @NotBlank(message = "가맹점명은 필수입니다.")
+        @Size(max = 200, message = "가맹점명은 200자를 넘을 수 없습니다.")
+        String merchantNm,
 
         @Size(max = 500, message = "메모는 500자를 넘을 수 없습니다.")
         String memo,

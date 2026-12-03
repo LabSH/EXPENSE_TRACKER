@@ -36,11 +36,11 @@ class DefaultCodeInitializerTest {
         ArgumentCaptor<CodeGroup> groups = ArgumentCaptor.forClass(CodeGroup.class);
         verify(groupRepo, atLeastOnce()).save(groups.capture());
         assertThat(groups.getAllValues()).extracting(CodeGroup::getGroupId)
-                .containsExactly("ROLE", "LOGLEVEL", "ACCOUNTTYPE", "EXPENSECYCLE", "CATEGORY", "INCOMETYPE");
+                .containsExactly("ROLE", "LOGLEVEL", "ACCOUNTTYPE", "EXPENSECYCLE", "CATEGORY", "INCOMETYPE", "ISSUER");
 
         ArgumentCaptor<Code> codes = ArgumentCaptor.forClass(Code.class);
         verify(codeRepo, atLeastOnce()).save(codes.capture());
-        assertThat(codes.getAllValues()).hasSize(3 + 4 + 3 + 8 + 13 + 5);
+        assertThat(codes.getAllValues()).hasSize(3 + 4 + 3 + 8 + 13 + 5 + 19);
         // '기타' 카테고리는 항상 마지막 순서
         assertThat(codes.getAllValues()).filteredOn(c -> c.getId().getCodeId().equals("CATEGORY_006"))
                 .singleElement().extracting(Code::getSortSn).isEqualTo(99);

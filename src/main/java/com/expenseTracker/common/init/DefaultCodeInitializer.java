@@ -79,7 +79,28 @@ public class DefaultCodeInitializer implements ApplicationRunner {
                     new Seed("INCOMETYPE_002", "상여", 2),
                     new Seed("INCOMETYPE_003", "부수입", 3),
                     new Seed("INCOMETYPE_004", "금융소득", 4),
-                    new Seed("INCOMETYPE_005", "기타", 5)))
+                    new Seed("INCOMETYPE_005", "기타", 5))),
+            // 계좌·카드 발급기관 (1금융권 은행만). 은행계 카드는 은행 코드를 같이 쓴다 (신한카드 → 신한)
+            new GroupSeed("ISSUER", "발급기관", List.of(
+                    new Seed("ISSUER_001", "KB국민", 1),
+                    new Seed("ISSUER_002", "신한", 2),
+                    new Seed("ISSUER_003", "하나", 3),
+                    new Seed("ISSUER_004", "우리", 4),
+                    new Seed("ISSUER_005", "NH농협", 5),
+                    new Seed("ISSUER_006", "IBK기업", 6),
+                    new Seed("ISSUER_007", "카카오뱅크", 7),
+                    new Seed("ISSUER_008", "토스뱅크", 8),
+                    new Seed("ISSUER_009", "케이뱅크", 9),
+                    new Seed("ISSUER_010", "SC제일", 10),
+                    new Seed("ISSUER_011", "iM뱅크", 11),
+                    new Seed("ISSUER_012", "부산", 12),
+                    new Seed("ISSUER_013", "경남", 13),
+                    new Seed("ISSUER_014", "광주", 14),
+                    new Seed("ISSUER_015", "전북", 15),
+                    new Seed("ISSUER_016", "제주", 16),
+                    new Seed("ISSUER_017", "Sh수협", 17),
+                    new Seed("ISSUER_018", "KDB산업", 18),
+                    new Seed("ISSUER_019", "씨티", 19)))
     );
 
     private final CodeGroupRepository codeGroupRepository;

@@ -10,6 +10,7 @@ import com.expenseTracker.expense.dto.ExpenseCategorySummaryResponse;
 import com.expenseTracker.expense.dto.ExpenseResponse;
 import com.expenseTracker.expense.dto.ExpenseSummaryResponse;
 import com.expenseTracker.expense.entity.Expense;
+import com.expenseTracker.expense.dto.ImportedExpense;
 import com.expenseTracker.expense.repository.ExpenseRepository;
 import com.expenseTracker.user.entity.User;
 import com.expenseTracker.user.repository.UserRepository;
@@ -36,8 +37,8 @@ public class ExpenseService {
 
     public static final String CATEGORY_GROUP_ID = "CATEGORY";
 
-    // 화면의 할부 드롭다운 옵션과 같아야 한다 (1=일시불)
-    private static final Set<Integer> INSTALLMENT_OPTIONS = Set.of(1, 2, 3, 4, 5, 6, 10, 12, 24);
+    // 화면의 할부 드롭다운 옵션과 같아야 한다 (1=일시불). 카드 이용내역 업로드(ExpenseImportService)도 같은 범위만 허용한다
+    static final Set<Integer> INSTALLMENT_OPTIONS = Set.of(1, 2, 3, 4, 5, 6, 10, 12, 24);
 
     private final ExpenseRepository expenseRepository;
     private final AccountRepository accountRepository;
@@ -115,7 +116,7 @@ public class ExpenseService {
     /** 지출 등록 */
     @Transactional
     public ExpenseResponse addExpense(String loginId, Long accountId, String categoryCd, LocalDate expenseDt, BigDecimal amount,
-                                      Integer installmentMonths, String content, String memo, String fileGroupId) {
+                                      Integer installmentMonths, String merchantNm, String memo, String fileGroupId) {
         User user = findActiveUser(loginId);
         validatePayment(user.getUserId(), accountId, installmentMonths, null);
 
@@ -127,7 +128,7 @@ public class ExpenseService {
                 .amount(amount)
                 .installmentMonths(installmentMonths)
                 .lastChargeDt(chargeDtOf(expenseDt, installmentMonths))
-                .content(content)
+                .merchantNm(merchantNm)
                 .memo(memo)
                 .fileGroupId(fileGroupId)
                 .useAt("Y")
@@ -140,12 +141,40 @@ public class ExpenseService {
     }
 
     /**
+     * 카드 이용내역 업로드 일괄 등록. 결제수단·할부·카테고리·중복 검증은 ExpenseImportService 가 끝낸 건만 받는다.
+     * 미사용 카드에 걸린 과거 내역도 실제 그 카드로 결제한 것이라 validatePayment(새 선택은 사용 중만) 를 거치지 않는다.
+     */
+    @Transactional
+    public int addImportedExpenses(String loginId, List<ImportedExpense> items) {
+        User user = findActiveUser(loginId);
+        List<Expense> expenses = items.stream()
+                .<Expense>map(i -> Expense.builder()
+                        .userId(user.getUserId())
+                        .accountId(i.accountId())
+                        .categoryCd(i.categoryCd())
+                        .expenseDt(i.expenseDt())
+                        .amount(i.amount())
+                        .installmentMonths(i.installmentMonths())
+                        .lastChargeDt(chargeDtOf(i.expenseDt(), i.installmentMonths()))
+                        .merchantNm(i.merchantNm())
+                        .bizTypeNm(i.bizTypeNm())
+                        .approvalNo(i.approvalNo())
+                        .useAt("Y")
+                        .delAt("N")
+                        .rgsUserId(loginId)
+                        .build())
+                .toList();
+        expenseRepository.saveAll(expenses);
+        return expenses.size();
+    }
+
+    /**
      * 지출 수정. 본인 소유이면서 삭제되지 않은 건만 수정 가능.
      * 금액·지출일자·할부 개월 수를 바꾸면 지난 달의 청구분 합계도 소급해서 바뀐다 (월 마감 개념 없음).
      */
     @Transactional
     public ExpenseResponse updateExpense(String loginId, Long expenseId, Long accountId, String categoryCd, LocalDate expenseDt,
-                                         BigDecimal amount, Integer installmentMonths, String content, String memo, String fileGroupId) {
+                                         BigDecimal amount, Integer installmentMonths, String merchantNm, String memo, String fileGroupId) {
         User user = findActiveUser(loginId);
         Expense expense = findOwnedExpense(user.getUserId(), expenseId);
         validatePayment(user.getUserId(), accountId, installmentMonths, expense.getAccountId());
@@ -156,7 +185,7 @@ public class ExpenseService {
         expense.setAmount(amount);
         expense.setInstallmentMonths(installmentMonths);
         expense.setLastChargeDt(chargeDtOf(expenseDt, installmentMonths));
-        expense.setContent(content);
+        expense.setMerchantNm(merchantNm);
         expense.setMemo(memo);
         expense.setFileGroupId(fileGroupId);
         expense.setUpdUserId(loginId);
@@ -303,7 +332,8 @@ public class ExpenseService {
                             installmentNo,
                             chargeDtOf(e.getExpenseDt(), installmentNo),
                             chargeAmountOf(e.getAmount(), e.getInstallmentMonths(), installmentNo),
-                            e.getContent(),
+                            e.getMerchantNm(),
+                            e.getBizTypeNm(),
                             e.getMemo(),
                             e.getFileGroupId());
                 })
