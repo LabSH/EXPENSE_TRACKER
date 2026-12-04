@@ -145,7 +145,7 @@ public class ExpenseImportService {
             }
             CardStatementRow row = c.row();
             items.add(new ImportedExpense(c.account().getAccountId(), req.categoryCd(), row.expenseDt(), row.amount(),
-                    row.installmentMonths(), row.merchantNm(), row.bizTypeNm(), row.approvalNo()));
+                    row.installmentMonths(), row.merchantNm(), row.bizTypeNm(), row.memo(), row.approvalNo()));
         }
         return new ResolvedImport(items, skippedDuplicateCount);
     }
@@ -238,7 +238,7 @@ public class ExpenseImportService {
                 account != null ? account.getAccountId() : null,
                 account != null ? account.getAccountNm() : null,
                 account != null && isUnused(account),
-                row.merchantNm(), row.bizTypeNm(), row.amount(), row.installmentMonths(), row.usageType(),
+                row.merchantNm(), row.bizTypeNm(), row.memo(), row.amount(), row.installmentMonths(), row.usageType(),
                 c.status(), c.message());
     }
 

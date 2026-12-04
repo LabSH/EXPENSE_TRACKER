@@ -12,5 +12,6 @@ public record ImportedExpense(
         int installmentMonths,
         String merchantNm,
         String bizTypeNm,
+        String memo,
         String approvalNo
 ) {}

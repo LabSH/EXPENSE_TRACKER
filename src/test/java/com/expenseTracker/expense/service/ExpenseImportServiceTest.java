@@ -70,7 +70,7 @@ class ExpenseImportServiceTest {
     }
 
     private static CardStatementRow row(int rowNo, String matchNo, String approvalNo, String purchase, String usage, Integer months, String cancel) {
-        return new CardStatementRow(rowNo, DAY, matchNo, "가게" + rowNo, null, approvalNo, BigDecimal.valueOf(1000),
+        return new CardStatementRow(rowNo, DAY, matchNo, "가게" + rowNo, null, "메모" + rowNo, approvalNo, BigDecimal.valueOf(1000),
                 purchase, usage, months, cancel, null);
     }
 
@@ -85,7 +85,7 @@ class ExpenseImportServiceTest {
     @Test
     void 행_상태를_우선순위대로_판정한다() {
         givenCard(1L, "562", "Y");
-        CardStatementRow invalid = new CardStatementRow(2, null, "562", "가게", null, "1", BigDecimal.ONE, "결제확정", "일시불", 1, "", "거래일을 읽지 못했습니다.");
+        CardStatementRow invalid = new CardStatementRow(2, null, "562", "가게", null, null, "1", BigDecimal.ONE, "결제확정", "일시불", 1, "", "거래일을 읽지 못했습니다.");
 
         List<ExpenseImportRowStatus> result = statuses(List.of(
                 invalid,
@@ -173,6 +173,7 @@ class ExpenseImportServiceTest {
         assertThat(item.categoryCd()).isEqualTo("CATEGORY_007");
         assertThat(item.amount()).isEqualByComparingTo(BigDecimal.valueOf(1000));
         assertThat(item.approvalNo()).isEqualTo("15");
+        assertThat(item.memo()).isEqualTo("메모2");
     }
 
     @Test

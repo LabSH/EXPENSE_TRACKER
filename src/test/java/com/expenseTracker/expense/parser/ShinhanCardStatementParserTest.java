@@ -12,6 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,6 +63,29 @@ class ShinhanCardStatementParserTest {
         assertThat(r.purchaseType()).isEqualTo("결제확정");
         assertThat(r.installmentMonths()).isEqualTo(1);
         assertThat(r.parseError()).isNull();
+        assertThat(r.memo()).isNull();   // 원본 양식에는 메모 열이 없다
+    }
+
+    @Test
+    void 사용자가_추가한_메모_열을_읽고_빈_값은_null_로_둔다() {
+        String[] header = Arrays.copyOf(HEADER, HEADER.length + 1);
+        header[HEADER.length] = "메모";   // N열
+        Object[] withMemo = Arrays.copyOf(row("2026.11.01", "본인562*", "가게", "1", 1000.0, "결제확정", "일시불"), header.length);
+        withMemo[HEADER.length] = "  회식 1차  ";
+        Object[] blankMemo = Arrays.copyOf(row("2026.11.01", "본인562*", "가게", "2", 1000.0, "결제확정", "일시불"), header.length);
+
+        List<CardStatementRow> rows = parser.parse(workbook(header, withMemo, blankMemo));
+
+        assertThat(rows).extracting(CardStatementRow::memo).containsExactly("회식 1차", null);
+    }
+
+    @Test
+    void 메모가_500자를_넘으면_자른다() {
+        String[] header = {"거래일", "이용카드", "가맹점명", "승인번호", "금액", "매입구분", "이용구분", "취소상태", "메모"};
+        List<CardStatementRow> rows = parser.parse(workbook(header,
+                new Object[]{"2026.11.01", "본인562*", "가게", "1", 1000.0, "결제확정", "일시불", "", "가".repeat(501)}));
+
+        assertThat(rows.getFirst().memo()).hasSize(500);
     }
 
     @Test

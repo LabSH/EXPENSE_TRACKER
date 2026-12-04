@@ -22,9 +22,12 @@ const Dropdown = (() => {
             dd.dataset.dropdownPortal = ''; // 화면 전환 때 정리 대상 표시
             const rect = document.getElementById(id + '-btn').getBoundingClientRect();
             dd.style.position = 'fixed';
-            dd.style.top  = `${rect.bottom + 6}px`;
             dd.style.left = `${rect.left}px`;
             dd.classList.remove('hidden');
+            // 아래 공간이 모자라고 위에는 들어가면 버튼 위로 펼친다 (모달 하단 목록 등)
+            const height = dd.offsetHeight;
+            const flipUp = rect.bottom + 6 + height > window.innerHeight && rect.top - 6 - height >= 0;
+            dd.style.top = `${flipUp ? rect.top - 6 - height : rect.bottom + 6}px`;
             setChevron(id, true);
         } else {
             close(id);
@@ -42,6 +45,8 @@ const Dropdown = (() => {
         label.textContent = name;
         wrap.dataset.value = code;
         close(id);
+        // JS 로 그린 드롭다운이 값 변경을 위임 이벤트로 받을 수 있게 알린다 (목록은 body 로 옮겨져 있어 click 위임이 안 된다)
+        wrap.dispatchEvent(new CustomEvent('dropdown:change', { bubbles: true, detail: { code, name } }));
     }
 
     function getValue(id) {
@@ -95,5 +100,5 @@ const Dropdown = (() => {
     });
     document.addEventListener('htmx:beforeHistorySave', returnPortals);
 
-    return { toggle, select, getValue, reset };
+    return { toggle, select, getValue, reset, close };
 })();

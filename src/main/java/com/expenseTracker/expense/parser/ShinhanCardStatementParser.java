@@ -42,6 +42,8 @@ public class ShinhanCardStatementParser {
     private static final int HEADER_SCAN_ROWS = 10;
     private static final int MERCHANT_NM_MAX = 200;
     private static final int BIZ_TYPE_NM_MAX = 100;
+    // TB_EXPENSE.MEMO 길이, 직접 등록(AddExpenseRequest)의 메모 최대 길이와 같다
+    private static final int MEMO_MAX = 500;
 
     static final String COL_TRADE_DT = "거래일";
     static final String COL_CARD = "이용카드";
@@ -52,7 +54,9 @@ public class ShinhanCardStatementParser {
     static final String COL_PURCHASE_TYPE = "매입구분";
     static final String COL_USAGE_TYPE = "이용구분";
     static final String COL_CANCEL_STATUS = "취소상태";
-    // 업종은 비어 있는 경우가 많고 없어도 등록할 수 있어 선택 열이다
+    // 카드사 원본에는 없고 사용자가 빈 열(보통 N열)에 직접 추가하는 열 — 지출 메모로 저장한다
+    static final String COL_MEMO = "메모";
+    // 업종·메모는 비어 있거나 없어도 등록할 수 있어 선택 열이다
     private static final List<String> REQUIRED_COLUMNS = List.of(COL_TRADE_DT, COL_CARD, COL_MERCHANT, COL_APPROVAL_NO,
             COL_AMOUNT, COL_PURCHASE_TYPE, COL_USAGE_TYPE, COL_CANCEL_STATUS);
 
@@ -132,6 +136,7 @@ public class ShinhanCardStatementParser {
         String cardMatchNo = match(CARD_MATCH_NO, text(row, columns, COL_CARD));
         String merchantNm = truncate(text(row, columns, COL_MERCHANT), MERCHANT_NM_MAX);
         String bizTypeNm = truncate(text(row, columns, COL_BIZ_TYPE), BIZ_TYPE_NM_MAX);
+        String memo = truncate(text(row, columns, COL_MEMO), MEMO_MAX);
         String approvalNoText = text(row, columns, COL_APPROVAL_NO);
         String approvalNo = APPROVAL_NO.matcher(approvalNoText).matches() ? approvalNoText : null;
         BigDecimal amount = readAmount(cell(row, columns, COL_AMOUNT));
@@ -144,7 +149,7 @@ public class ShinhanCardStatementParser {
                 : amount == null ? "금액을 읽지 못했습니다."
                 : null;
 
-        return new CardStatementRow(row.getRowNum() + 1, expenseDt, cardMatchNo, merchantNm, bizTypeNm, approvalNo, amount,
+        return new CardStatementRow(row.getRowNum() + 1, expenseDt, cardMatchNo, merchantNm, bizTypeNm, memo, approvalNo, amount,
                 text(row, columns, COL_PURCHASE_TYPE), usageType, readInstallmentMonths(usageType),
                 text(row, columns, COL_CANCEL_STATUS), parseError);
     }

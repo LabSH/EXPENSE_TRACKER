@@ -59,16 +59,20 @@
             box.classList.add('anim-slideUp');
         },
 
-        /** 닫기 애니메이션을 재생한 뒤 hidden 처리한다. 이미 닫혔거나 닫히는 중이면 아무것도 하지 않는다 */
+        /**
+         * 닫기 애니메이션을 재생한 뒤 hidden 처리한다. 이미 닫혔거나 닫히는 중이면 새로 재생하지 않는다.
+         * 다 닫혔을 때 resolve 되는 Promise 를 돌려준다 — 모달 내용을 비우는 일은 이 뒤에 해야 닫히는 동안 박스 모양이 바뀌지 않는다.
+         * 닫히는 중에 다시 열면(open) 닫기가 취소되어 resolve 되지 않는다.
+         */
         close(idOrEl) {
             const container = resolve(idOrEl);
-            if (!container || container.classList.contains('hidden')) return;
-            if (container.__modalClose) return;
+            if (!container || container.classList.contains('hidden')) return Promise.resolve();
+            if (container.__modalClose) return container.__modalClose.closed;
 
             const box = innerBox(container);
             if (!box) {
                 container.classList.add('hidden');
-                return;
+                return Promise.resolve();
             }
 
             // 닫히는 동안 재클릭(더블 제출 등)을 막는다
@@ -92,6 +96,7 @@
                 container.style.pointerEvents = '';
                 box.classList.remove('anim-modalOut');
                 box.classList.add('anim-slideUp');
+                resolveClosed();
             }
 
             /** 안쪽 박스 자신의 애니메이션이 끝났을 때만 마무리한다 (자식 애니메이션은 무시) */
@@ -99,9 +104,13 @@
                 if (e.target === box) finish();
             }
 
+            let resolveClosed;
+            const closed = new Promise(resolve => { resolveClosed = resolve; });
+
             box.addEventListener('animationend', onEnd);
             const timer = setTimeout(finish, FALLBACK_MS);
-            container.__modalClose = { timer, onEnd, box };
+            container.__modalClose = { timer, onEnd, box, closed };
+            return closed;
         },
     };
 }());

@@ -19,6 +19,7 @@ public record ExpenseImportRowResponse(
         boolean unusedAccount,
         String merchantNm,
         String bizTypeNm,
+        String memo,
         BigDecimal amount,
         Integer installmentMonths,
         String usageType,

@@ -26,7 +26,11 @@
                                 class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                         </button>
-                        <span id="in-month-label" class="min-w-[5.5rem] text-center text-sm font-semibold text-ink">-</span>
+                        <!-- 누르면 년·월 선택기(MonthPicker)가 열린다 (이번 달까지만) -->
+                        <button id="in-month-btn" type="button" title="년·월 선택"
+                                class="min-w-22 h-7 px-2 rounded-lg text-center text-sm font-semibold text-ink hover:bg-cream-subtle aria-expanded:bg-cream-subtle transition-colors">
+                            <span id="in-month-label">-</span>
+                        </button>
                         <button id="btn-in-next-month" type="button" title="다음 달"
                                 class="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-cream-subtle hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-ink-muted">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
@@ -457,11 +461,15 @@
             return list;
         }
 
-        /** 월 이동 (이번 달까지만). 실패하면 요청 월을 화면에 그려진 월로 되돌린다 */
-        async function moveInMonth(delta) {
-            const next = inShiftMonth(inTargetMonth, delta);
-            if (next > IN_CURRENT_MONTH) return;
-            inTargetMonth = next;
+        /** 월 이동 (‹ › 버튼) */
+        function moveInMonth(delta) {
+            return goInMonth(inShiftMonth(inTargetMonth, delta));
+        }
+
+        /** 지정한 'YYYY-MM' 으로 이동 (이번 달까지만, ‹ › 버튼·년월 선택기 공통). 실패하면 요청 월을 화면에 그려진 월로 되돌린다 */
+        async function goInMonth(yearMonth) {
+            if (yearMonth > IN_CURRENT_MONTH) return;
+            inTargetMonth = yearMonth;
             inSyncNextButton();
             try {
                 await loadIncomes(inTargetMonth);
@@ -801,6 +809,7 @@
 
         document.getElementById('btn-in-prev-month').addEventListener('click', () => moveInMonth(-1));
         document.getElementById('btn-in-next-month').addEventListener('click', () => moveInMonth(1));
+        MonthPicker.attach('in-month-btn', { getValue: () => inTargetMonth, getMax: () => IN_CURRENT_MONTH, onSelect: goInMonth });
         document.getElementById('btn-open-income-modal').addEventListener('click', openIncomeModal);
         document.getElementById('btn-close-income-modal').addEventListener('click', closeIncomeModal);
         document.getElementById('btn-cancel-income').addEventListener('click', closeIncomeModal);

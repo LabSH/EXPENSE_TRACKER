@@ -158,6 +158,7 @@ public class ExpenseService {
                         .lastChargeDt(chargeDtOf(i.expenseDt(), i.installmentMonths()))
                         .merchantNm(i.merchantNm())
                         .bizTypeNm(i.bizTypeNm())
+                        .memo(i.memo())
                         .approvalNo(i.approvalNo())
                         .useAt("Y")
                         .delAt("N")

@@ -9,6 +9,7 @@ import java.time.LocalDate;
  *
  * @param rowNo             엑셀 행 번호 (1부터, 화면 표시·요청 대조용)
  * @param cardMatchNo       이용카드의 숫자 3자리 (카드번호 끝 4자리 중 앞 3자리)
+ * @param memo              사용자가 추가한 '메모' 열 (선택, 없거나 비면 null)
  * @param purchaseType      매입구분 원문 (승인/결제확정)
  * @param usageType         이용구분 원문 (일시불/해외일시불/할부...)
  * @param installmentMonths 이용구분에서 읽은 할부 개월 수 (1=일시불, 읽지 못하면 null)
@@ -20,6 +21,7 @@ public record CardStatementRow(
         String cardMatchNo,
         String merchantNm,
         String bizTypeNm,
+        String memo,
         String approvalNo,
         BigDecimal amount,
         String purchaseType,
