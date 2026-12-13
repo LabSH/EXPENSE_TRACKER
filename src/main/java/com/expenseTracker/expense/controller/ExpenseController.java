@@ -41,6 +41,7 @@ public class ExpenseController {
         model.addAttribute("accountOptions", expenseFacade.findAccountOptions(auth.getName()));
         model.addAttribute("accountFilterOptions", expenseFacade.findAccountFilterOptions(auth.getName()));
         model.addAttribute("cardAccountIds", expenseFacade.findCardAccountIds(auth.getName()));
+        model.addAttribute("importIssuerCds", expenseFacade.findImportIssuerCds());
         return "expense/index :: content";
     }
 
@@ -78,21 +79,23 @@ public class ExpenseController {
         return expenseFacade.updateExpense(auth.getName(), id, req);
     }
 
-    /** 카드 이용내역 엑셀 업로드 미리보기 (등록하지 않음) */
+    /** 카드 이용내역 엑셀 업로드 미리보기 (등록하지 않음). issuerCd 는 사용자가 고른 카드사(발급기관 코드) */
     @PostMapping(value = "/expense/import/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseBody
-    public ExpenseImportPreviewResponse previewImport(@RequestPart("file") MultipartFile file, Authentication auth) {
-        return expenseFacade.previewImport(auth.getName(), file);
+    public ExpenseImportPreviewResponse previewImport(@RequestParam("issuerCd") String issuerCd,
+                                                      @RequestPart("file") MultipartFile file, Authentication auth) {
+        return expenseFacade.previewImport(auth.getName(), issuerCd, file);
     }
 
     /** 카드 이용내역 최종 등록 — 같은 파일 + 사용자가 고른 행·카테고리·카드 연결(payload JSON) */
     @PostMapping(value = "/expense/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseBody
     @ResponseStatus(HttpStatus.CREATED)
-    public ExpenseImportResultResponse addImported(@RequestPart("file") MultipartFile file,
+    public ExpenseImportResultResponse addImported(@RequestParam("issuerCd") String issuerCd,
+                                                   @RequestPart("file") MultipartFile file,
                                                    @Valid @RequestPart("payload") ImportExpenseRequest req,
                                                    Authentication auth) {
-        return expenseFacade.addImportedExpenses(auth.getName(), file, req);
+        return expenseFacade.addImportedExpenses(auth.getName(), issuerCd, file, req);
     }
 
     /** 지출 삭제 */

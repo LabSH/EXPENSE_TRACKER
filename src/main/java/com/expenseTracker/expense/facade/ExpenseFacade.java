@@ -3,6 +3,7 @@ package com.expenseTracker.expense.facade;
 import com.expenseTracker.account.service.AccountService;
 import com.expenseTracker.attachfile.service.AttachFileService;
 import com.expenseTracker.code.dto.CodeResponse;
+import com.expenseTracker.common.exception.BusinessException;
 import com.expenseTracker.expense.dto.AddExpenseRequest;
 import com.expenseTracker.expense.dto.ExpenseImportCardAccountResponse;
 import com.expenseTracker.expense.dto.ExpenseImportPreviewResponse;
@@ -10,7 +11,7 @@ import com.expenseTracker.expense.dto.ExpenseImportResultResponse;
 import com.expenseTracker.expense.dto.ImportCardMappingRequest;
 import com.expenseTracker.expense.dto.ImportExpenseRequest;
 import com.expenseTracker.expense.parser.CardStatementRow;
-import com.expenseTracker.expense.parser.ShinhanCardStatementParser;
+import com.expenseTracker.expense.parser.CardStatementParser;
 import com.expenseTracker.expense.service.ExpenseImportService;
 import com.expenseTracker.expense.dto.ExpenseResponse;
 import com.expenseTracker.expense.dto.ExpenseSummaryResponse;
@@ -36,7 +37,8 @@ public class ExpenseFacade {
     private final IncomeService incomeService;
     private final AttachFileService attachFileService;
     private final ExpenseImportService expenseImportService;
-    private final ShinhanCardStatementParser shinhanCardStatementParser;
+    // 카드사별 이용내역 파서 — 등록된 구현체가 곧 업로드 가능한 카드사 목록이다
+    private final List<CardStatementParser> cardStatementParsers;
 
     /** 지정한 월에 청구분이 있는 지출을 키워드/결제수단/카테고리 조건으로 검색 */
     public List<ExpenseResponse> searchExpenses(String loginId, YearMonth yearMonth, String keyword, Long accountId, String categoryCd) {
@@ -81,13 +83,18 @@ public class ExpenseFacade {
                 req.installmentMonths(), req.merchantNm(), req.memo(), req.fileGroupId());
     }
 
+    /** 이용내역 업로드를 지원하는 카드사(발급기관 코드) 목록 — 업로드 버튼의 카드사 선택 모달에 쓴다 */
+    public List<String> findImportIssuerCds() {
+        return cardStatementParsers.stream().map(CardStatementParser::issuerCd).sorted().toList();
+    }
+
     /**
-     * 카드 이용내역 업로드 미리보기 — 파일을 읽어 행 상태를 판정하고, 처음 보는 카드를 연결할 카드 목록을 함께 준다 (DB 쓰기 없음).
-     * 지금은 신한카드 형식만 지원한다.
+     * 카드 이용내역 업로드 미리보기 — 선택한 카드사 형식으로 파일을 읽어 행 상태를 판정하고,
+     * 처음 보는 카드를 연결할 카드 목록을 함께 준다 (DB 쓰기 없음).
      */
-    public ExpenseImportPreviewResponse previewImport(String loginId, MultipartFile file) {
-        List<CardStatementRow> rows = shinhanCardStatementParser.parse(file);
-        ExpenseImportService.Preview preview = expenseImportService.previewRows(loginId, ShinhanCardStatementParser.ISSUER_CD, rows);
+    public ExpenseImportPreviewResponse previewImport(String loginId, String issuerCd, MultipartFile file) {
+        List<CardStatementRow> rows = findParser(issuerCd).parse(file);
+        ExpenseImportService.Preview preview = expenseImportService.previewRows(loginId, issuerCd, rows);
         return new ExpenseImportPreviewResponse(preview.rows(), preview.cards(), findImportCardAccounts(loginId));
     }
 
@@ -96,9 +103,8 @@ public class ExpenseFacade {
      * 카드 연결 저장과 지출 등록을 한 트랜잭션으로 묶어, 중간에 오류가 나면 아무것도 남기지 않는다.
      */
     @Transactional
-    public ExpenseImportResultResponse addImportedExpenses(String loginId, MultipartFile file, ImportExpenseRequest req) {
-        String issuerCd = ShinhanCardStatementParser.ISSUER_CD;
-        List<CardStatementRow> rows = shinhanCardStatementParser.parse(file);
+    public ExpenseImportResultResponse addImportedExpenses(String loginId, String issuerCd, MultipartFile file, ImportExpenseRequest req) {
+        List<CardStatementRow> rows = findParser(issuerCd).parse(file);
         List<ImportCardMappingRequest> mappings = req.cardMappings() != null ? req.cardMappings() : List.of();
 
         expenseImportService.validateCardMappings(loginId, issuerCd, rows, mappings);
@@ -107,6 +113,14 @@ public class ExpenseFacade {
         ExpenseImportService.ResolvedImport resolved = expenseImportService.resolveImportRows(loginId, issuerCd, rows, req.rows());
         int addedCount = expenseService.addImportedExpenses(loginId, resolved.items());
         return new ExpenseImportResultResponse(addedCount, resolved.skippedDuplicateCount(), mappings.size());
+    }
+
+    /** 카드사(발급기관 코드)에 맞는 이용내역 파서, 지원하지 않는 카드사면 예외 */
+    private CardStatementParser findParser(String issuerCd) {
+        return cardStatementParsers.stream()
+                .filter(p -> p.issuerCd().equals(issuerCd))
+                .findFirst()
+                .orElseThrow(() -> new BusinessException("이용내역 업로드를 지원하지 않는 카드사입니다."));
     }
 
     /** 카드 연결 드롭다운 옵션 — 새로 고르는 것이라 사용 중인 카드 유형 계좌만 */

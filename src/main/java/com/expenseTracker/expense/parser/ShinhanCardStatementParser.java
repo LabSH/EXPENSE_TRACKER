@@ -27,18 +27,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 신한카드 이용내역 엑셀(.xlsx) 파서. 행을 읽어 CardStatementRow 로 바꾸기만 하고 DB 는 보지 않는다.
- * 열 순서가 바뀌어도 동작하도록 헤더 이름으로 열을 찾는다. 상태 판정(결제확정·취소·중복 등)은 ExpenseImportService 가 한다.
+ * 신한카드 이용내역 엑셀(.xlsx) 파서. 열 순서가 바뀌어도 동작하도록 헤더 이름으로 열을 찾는다.
  */
 @Component
-public class ShinhanCardStatementParser {
+public class ShinhanCardStatementParser implements CardStatementParser {
 
     /** 신한 발급기관 공통코드 (ISSUER 그룹, DefaultCodeInitializer 참조) */
     public static final String ISSUER_CD = "ISSUER_002";
 
-    static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
-    // 등록 요청 DTO(ImportExpenseRequest)의 최대 행 수도 이 값을 쓴다
-    public static final int MAX_ROWS = 2000;
     private static final int HEADER_SCAN_ROWS = 10;
     private static final int MERCHANT_NM_MAX = 200;
     private static final int BIZ_TYPE_NM_MAX = 100;
@@ -71,7 +67,14 @@ public class ShinhanCardStatementParser {
 
     private final DataFormatter formatter = new DataFormatter();
 
+    /** 신한 발급기관 코드 */
+    @Override
+    public String issuerCd() {
+        return ISSUER_CD;
+    }
+
     /** 업로드 파일을 열어 데이터 행을 읽는다. 형식이 맞지 않으면 BusinessException */
+    @Override
     public List<CardStatementRow> parse(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new BusinessException("업로드할 파일을 선택해 주세요.");

@@ -207,6 +207,35 @@
     </div>
 
     <!--
+        카드사 선택 모달 — 엑셀 업로드의 첫 단계. 카드사마다 엑셀 형식이 달라 먼저 고른다.
+        서버에 파서가 있는 카드사(importIssuerCds, ExpenseFacade.findImportIssuerCds)만 공통코드 ISSUER 에서 골라 보여 준다.
+    -->
+    <div id="expense-import-issuer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-sm mx-4 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-cream-border flex justify-between items-center">
+                <h2 class="text-base font-bold text-ink">카드사 선택</h2>
+                <button id="btn-close-expense-import-issuer" type="button" title="닫기" aria-label="닫기" class="w-8 h-8 rounded-full bg-cream-border flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="px-6 py-5">
+                <p class="text-xs text-ink-muted mb-3">카드사 홈페이지에서 받은 이용내역 엑셀(.xlsx) 파일을 그대로 올려 주세요.</p>
+                <div id="ex-import-issuer-list" class="flex flex-col gap-2">
+                    <button type="button"
+                            th:each="issuer : ${codes['ISSUER']}"
+                            th:if="${#lists.contains(importIssuerCds, issuer.codeId)}"
+                            th:attr="data-issuer-cd=${issuer.codeId}, data-issuer-nm=${issuer.codeNm}"
+                            class="group ex-import-issuer w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-cream-border text-left text-sm font-medium text-ink hover:border-sage hover:bg-sage-light focus-visible:outline-none focus-visible:border-sage focus-visible:bg-sage-light transition-colors">
+                        <span th:text="${issuer.codeNm + '카드'}">신한카드</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-ink-muted group-hover:text-sage group-focus-visible:text-sage"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                    <p th:if="${#lists.isEmpty(importIssuerCds)}" class="text-xs text-ink-muted">업로드를 지원하는 카드사가 없어요.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--
         카드 이용내역 업로드 미리보기 모달. 서버가 파싱·판정한 행을 보여 주고, 사용자가 행마다 카테고리를 고른 뒤 '추가'를 눌러야 등록된다.
         내용은 모두 JS 가 그린다. 입력 중 실수로 닫히지 않도록 backdrop 클릭으로 닫지 않는다.
     -->
@@ -214,7 +243,7 @@
         <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-7xl mx-4 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-7 pt-6 pb-5 border-b border-cream-border bg-sage-light flex justify-between items-start gap-4">
                 <div class="min-w-0">
-                    <h2 class="text-lg font-bold text-ink">카드 이용내역 업로드</h2>
+                    <h2 id="ex-import-title" class="text-lg font-bold text-ink">카드 이용내역 업로드</h2>
                     <p id="ex-import-file-name" class="mt-0.5 text-xs text-ink-soft truncate"></p>
                 </div>
                 <button id="btn-close-expense-import" type="button" title="닫기" class="w-8 h-8 shrink-0 rounded-full bg-cream-border flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors">
@@ -228,11 +257,11 @@
                 <div id="ex-import-card-list" class="flex flex-col gap-2"></div>
             </div>
 
-            <!-- 상태별 건수 + 카테고리 일괄 지정 (체크한 행에 적용) -->
+            <!-- 상태별 건수 + 카테고리 일괄 지정 (카테고리가 비어 있는 등록 가능 행에만 적용, 이미 고른 행은 유지) -->
             <div class="px-7 py-3 border-b border-cream-border flex items-center gap-4">
                 <div id="ex-import-summary" class="flex-1 min-w-0 flex items-center gap-2 flex-wrap"></div>
                 <div class="flex items-center gap-2 shrink-0 [&>div>button]:w-36">
-                    <span class="text-sm text-ink-muted">선택한 행에</span>
+                    <span class="text-sm text-ink-muted">카테고리 빈 칸에</span>
                     <div th:replace="~{fragments/dropdown :: dropdown('ex-import-bulk-cat', '카테고리', ${codes['CATEGORY']}, 'cream', false)}"></div>
                     <button id="btn-apply-import-bulk-cat" type="button" disabled
                             class="px-3.5 py-1.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">적용</button>
@@ -1005,8 +1034,7 @@
         let exImportRows = [];
         let exImportCards = [];
         let exImportCardAccounts = [];
-        // 이 업로드 형식의 발급기관 (신한, 서버 ShinhanCardStatementParser.ISSUER_CD)
-        const EX_IMPORT_ISSUER_CD = 'ISSUER_002';
+        let exImportIssuer = null;        // 카드사 선택 모달에서 고른 카드사 { cd, nm } — 업로드 때마다 버튼부터 다시 고른다
         let exImportPendingReplace = null; // 덮어쓰기 확인 대기 중인 연결 { cardNo, accountId }
         let exImportMappings = {};        // cardMatchNo → { accountId, replaceExisting } (사용자가 새로 연결한 카드)
         let exImportChecked = new Set();  // 체크된 rowNo
@@ -1088,7 +1116,26 @@
         function closeExpenseImportModal() {
             if (exImportBusy) return;
             // 닫힘 애니메이션이 끝난 뒤 비운다. 바로 비우면 사라지는 동안 박스가 줄어드는 잔상이 보인다
-            Modal.close('expense-import-modal').then(exImportReset);
+            Modal.close('expense-import-modal').then(() => {
+                exImportReset();
+                exImportIssuer = null;
+                document.getElementById('ex-import-title').textContent = '카드 이용내역 업로드';
+            });
+        }
+
+        /** 업로드 버튼 클릭 시 이전 선택을 비우고 카드사 선택 모달을 연다 */
+        function handleExImportOpenClick() {
+            exImportIssuer = null;
+            Modal.open('expense-import-issuer-modal');
+        }
+
+        /** 카드사 선택 버튼 클릭 시 카드사를 저장하고 파일 선택창을 연다 (파일 선택을 취소하면 아무 일도 없다) */
+        function handleExImportIssuerClick(e) {
+            const btn = e.target.closest('.ex-import-issuer');
+            if (!btn) return;
+            exImportIssuer = { cd: btn.dataset.issuerCd, nm: btn.dataset.issuerNm };
+            Modal.close('expense-import-issuer-modal');
+            document.getElementById('ex-import-file').click();
         }
 
         /** 이용카드별 연결 영역. 연결됨은 읽기 전용 한 줄, 연결 필요는 계좌 선택 */
@@ -1196,7 +1243,8 @@
             const missing = selected.filter(r => !exImportCategories[r.rowNo]).length;
             document.getElementById('ex-import-selected-count').textContent = `선택 ${selected.length}건 · 카테고리 미선택 ${missing}건`;
             document.getElementById('btn-submit-expense-import').disabled = exImportBusy || selected.length === 0 || missing > 0;
-            document.getElementById('btn-apply-import-bulk-cat').disabled = exImportBusy || selected.length === 0 || !Dropdown.getValue('ex-import-bulk-cat');
+            // 채울 빈 칸이 없거나 카테고리를 고르지 않았으면 적용할 게 없다
+            document.getElementById('btn-apply-import-bulk-cat').disabled = exImportBusy || exImportUncategorizedRows().length === 0 || !Dropdown.getValue('ex-import-bulk-cat');
         }
 
         /** 연결 상태가 바뀐 뒤 체크 대상(등록 가능 행)을 맞추고 화면 전체를 다시 그린다 */
@@ -1239,14 +1287,14 @@
 
             const account = exImportCardAccounts.find(a => String(a.accountId) === value);
             // 이미 다른 번호나 다른 발급기관이 등록된 카드면 덮어쓰기 확인 (서버 AccountService.assignCardMatchNo 와 같은 기준)
-            const otherIssuer = !!(account && account.issuerCd && account.issuerCd !== EX_IMPORT_ISSUER_CD);
+            const otherIssuer = !!(account && account.issuerCd && account.issuerCd !== exImportIssuer.cd);
             const replaceExisting = !!(account && (account.cardMatchNo || otherIssuer));
             if (replaceExisting) {
                 // 확인 모달에서 고를 때까지 연결을 미뤄 둔다. 취소하면 드롭다운을 이전 값으로 되돌린다
                 const before = account.cardMatchNo ? `카드번호 ${account.cardMatchNo}` : `발급기관(${account.issuerNm || '-'})`;
                 exImportPendingReplace = { cardNo, accountId: account.accountId };
                 document.getElementById('ex-import-replace-msg').textContent =
-                    `'${account.accountNm}'의 ${before}를 신한 ${cardNo}(으)로 바꿀까요?`;
+                    `'${account.accountNm}'의 ${before}를 ${exImportIssuer.nm} ${cardNo}(으)로 바꿀까요?`;
                 Modal.open('expense-import-replace-modal');
                 return;
             }
@@ -1291,16 +1339,20 @@
         }
 
         /**
-         * 일괄 지정 '적용' — 체크한 등록 가능 행에 고른 카테고리를 한 번에 넣는다 (이미 고른 행도 덮어쓴다).
+         * 일괄 지정 '적용' — 등록 가능한 행 중 카테고리를 아직 고르지 않은 행에만 고른 카테고리를 넣는다.
+         * 이미 고른 행은 덮어쓰지 않고, 체크 여부와 관계없이 채운다 (나중에 체크해도 빈 칸이 남지 않게).
          * 행 라벨이 바로 바뀌고 서버 왕복이 없어 토스트는 띄우지 않는다 (프로젝트 토스트 규칙)
          */
         function applyExImportBulkCategory() {
             const code = Dropdown.getValue('ex-import-bulk-cat');
             if (!code || exImportBusy) return;
-            exImportRows.forEach(r => {
-                if (exImportChecked.has(r.rowNo) && exImportEffectiveStatus(r) === 'READY') exImportCategories[r.rowNo] = code;
-            });
+            exImportUncategorizedRows().forEach(r => { exImportCategories[r.rowNo] = code; });
             exImportSyncControls();
+        }
+
+        /** 등록 가능한 행 중 카테고리가 비어 있는 행 (일괄 지정 대상) */
+        function exImportUncategorizedRows() {
+            return exImportRows.filter(r => exImportEffectiveStatus(r) === 'READY' && !exImportCategories[r.rowNo]);
         }
 
         /** 헤더 체크박스: 등록 가능한 행 전체 선택/해제 */
@@ -1324,9 +1376,10 @@
         async function handleExImportFileChange(e) {
             const file = e.target.files[0];
             e.target.value = '';
-            if (!file || exImportBusy) return;
+            if (!file || exImportBusy || !exImportIssuer) return;
 
             const formData = new FormData();
+            formData.append('issuerCd', exImportIssuer.cd);
             formData.append('file', file);
             exImportSetBusy(true);
             try {
@@ -1341,6 +1394,7 @@
                 exImportCardAccounts = data.cardAccounts || [];
                 exImportRows.forEach(r => { if (r.status === 'READY') exImportChecked.add(r.rowNo); });
                 document.getElementById('ex-import-file-name').textContent = file.name;
+                document.getElementById('ex-import-title').textContent = `${exImportIssuer.nm}카드 이용내역 업로드`;
                 renderExImportCards();
                 renderExImportSummary();
                 renderExImportRows();
@@ -1355,7 +1409,7 @@
 
         /** 체크된 행과 새로 연결한 카드를 서버에 보내 등록하고 목록을 갱신한다 */
         async function submitExpenseImport() {
-            if (exImportBusy || !exImportFile) return;
+            if (exImportBusy || !exImportFile || !exImportIssuer) return;
 
             const body = {
                 rows: exImportRows.filter(r => exImportChecked.has(r.rowNo) && exImportEffectiveStatus(r) === 'READY')
@@ -1364,6 +1418,7 @@
                     .map(no => ({ cardMatchNo: no, accountId: exImportMappings[no].accountId, replaceExisting: exImportMappings[no].replaceExisting })),
             };
             const formData = new FormData();
+            formData.append('issuerCd', exImportIssuer.cd);
             formData.append('file', exImportFile);
             formData.append('payload', new Blob([JSON.stringify(body)], { type: 'application/json' }));
 
@@ -1406,7 +1461,9 @@
         document.getElementById('btn-ex-search-reset').addEventListener('click', resetExpenseFilter);
         document.getElementById('ex-keyword').addEventListener('keydown', e => { if (e.key === 'Enter') searchExpenses(); });
         document.getElementById('ex-amount').addEventListener('input', e => { exFormatAmountInput(e); exSyncInstallment(); });
-        document.getElementById('btn-open-expense-import').addEventListener('click', () => document.getElementById('ex-import-file').click());
+        document.getElementById('btn-open-expense-import').addEventListener('click', handleExImportOpenClick);
+        document.getElementById('ex-import-issuer-list').addEventListener('click', handleExImportIssuerClick);
+        document.getElementById('btn-close-expense-import-issuer').addEventListener('click', () => Modal.close('expense-import-issuer-modal'));
         document.getElementById('ex-import-file').addEventListener('change', handleExImportFileChange);
         document.getElementById('btn-close-expense-import').addEventListener('click', closeExpenseImportModal);
         document.getElementById('btn-confirm-import-replace').addEventListener('click', confirmExImportReplace);

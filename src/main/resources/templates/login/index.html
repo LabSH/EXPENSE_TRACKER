@@ -201,8 +201,8 @@
 
             </form>
 
-            <!-- 회원가입 안내 -->
-            <p class="text-center text-xs-1 text-text-soft mt-8">
+            <!-- 회원가입 안내 (app.signup.enabled 가 꺼져 있으면 숨김) -->
+            <p th:if="${signupEnabled}" class="text-center text-xs-1 text-text-soft mt-8">
                 아직 계정이 없으신가요?
                 <a th:href="@{/user/join}" class="ml-1 text-green font-semibold hover:underline">회원가입</a>
             </p>
