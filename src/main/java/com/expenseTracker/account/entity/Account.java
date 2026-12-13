@@ -51,6 +51,11 @@ public class Account extends BaseEntity {
     @Comment("카드식별번호 (카드번호 끝4자리 중 앞3자리)")
     private String cardMatchNo;
 
+    // 카드 이용내역 업로드 미리보기에서 이 카드 행의 카테고리 빈 칸을 채우는 기본값 (카드만, 공통코드 CATEGORY)
+    @Column(name = "DEFAULT_CATEGORY_CD", length = 30)
+    @Comment("주 사용 카테고리코드")
+    private String defaultCategoryCd;
+
     @Column(name = "MEMO", length = 200)
     @Comment("참고용 메모 (민감정보 입력 금지)")
     private String memo;

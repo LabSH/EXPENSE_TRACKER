@@ -25,6 +25,7 @@ public class AccountService {
     private static final String ACCOUNT_TYPE_GROUP_ID = "ACCOUNTTYPE";
     // 발급기관 공통코드 그룹 (DATABASE/DML/TB_CO_CODE_ISSUER.sql 참조)
     private static final String ISSUER_GROUP_ID = "ISSUER";
+    private static final String CATEGORY_GROUP_ID = "CATEGORY";
     // ACCOUNTTYPE 공통코드 중 '계좌' (DATABASE/DML/TB_CO_CODE_ACCOUNTTYPE.sql 참조)
     public static final String ACCOUNT_TYPE_BANK = "ACCOUNTTYPE_002";
     // ACCOUNTTYPE 공통코드 중 '카드' — 할부는 카드 결제일 때만 허용
@@ -87,11 +88,13 @@ public class AccountService {
 
     /** 계좌·카드 등록 */
     @Transactional
-    public AccountResponse addAccount(String loginId, String accountTypeCd, String accountNm, String issuerCd, String cardMatchNo, String memo) {
+    public AccountResponse addAccount(String loginId, String accountTypeCd, String accountNm, String issuerCd, String cardMatchNo,
+                                      String defaultCategoryCd, String memo) {
         User user = findActiveUser(loginId);
         String issuer = blankToNull(issuerCd);
         String matchNo = normalizeCardMatchNo(accountTypeCd, cardMatchNo);
         validateIssuerAndCardMatchNo(user.getUserId(), null, issuer, matchNo);
+        String defaultCategory = normalizeDefaultCategoryCd(accountTypeCd, defaultCategoryCd);
 
         Account account = Account.builder()
                 .userId(user.getUserId())
@@ -99,6 +102,7 @@ public class AccountService {
                 .accountNm(accountNm)
                 .issuerCd(issuer)
                 .cardMatchNo(matchNo)
+                .defaultCategoryCd(defaultCategory)
                 .memo(blankToNull(memo))
                 .useAt("Y")
                 .delAt("N")
@@ -111,17 +115,20 @@ public class AccountService {
 
     /** 계좌·카드 수정. 본인 소유이면서 삭제되지 않은 건만 수정 가능 */
     @Transactional
-    public AccountResponse updateAccount(String loginId, Long accountId, String accountTypeCd, String accountNm, String issuerCd, String cardMatchNo, String memo) {
+    public AccountResponse updateAccount(String loginId, Long accountId, String accountTypeCd, String accountNm, String issuerCd, String cardMatchNo,
+                                         String defaultCategoryCd, String memo) {
         User user = findActiveUser(loginId);
         Account account = findOwnedAccount(user.getUserId(), accountId);
         String issuer = blankToNull(issuerCd);
         String matchNo = normalizeCardMatchNo(accountTypeCd, cardMatchNo);
         validateIssuerAndCardMatchNo(user.getUserId(), accountId, issuer, matchNo);
+        String defaultCategory = normalizeDefaultCategoryCd(accountTypeCd, defaultCategoryCd);
 
         account.setAccountTypeCd(accountTypeCd);
         account.setAccountNm(accountNm);
         account.setIssuerCd(issuer);
         account.setCardMatchNo(matchNo);
+        account.setDefaultCategoryCd(defaultCategory);
         account.setMemo(blankToNull(memo));
         account.setUpdUserId(loginId);
 
@@ -202,6 +209,19 @@ public class AccountService {
     }
 
     /**
+     * 주 사용 카테고리는 카드에만 둔다(카드가 아니면 조용히 비움). 값이 있으면 CATEGORY 코드인지 확인한다.
+     * 발급기관처럼 미사용 코드도 허용한다 — 미사용이 된 기존 값을 수정 모달이 그대로 다시 보내도 저장이 막히지 않게.
+     * 업로드 미리보기에서는 사용 중인 카테고리일 때만 기본값으로 쓴다 (ExpenseImportService)
+     */
+    private String normalizeDefaultCategoryCd(String accountTypeCd, String defaultCategoryCd) {
+        String categoryCd = ACCOUNT_TYPE_CARD.equals(accountTypeCd) ? blankToNull(defaultCategoryCd) : null;
+        if (categoryCd != null && !codeRepository.existsById(new CodeId(categoryCd, CATEGORY_GROUP_ID))) {
+            throw new BusinessException("주 사용 카테고리가 올바르지 않습니다.");
+        }
+        return categoryCd;
+    }
+
+    /**
      * 발급기관·카드식별번호 검증. 카드 이용내역 업로드 때 (사용자, 발급기관, 3자리)로 계좌를 찾으므로
      * 3자리를 넣으면 발급기관이 필요하고, 같은 키의 계좌가 둘이면 안 된다(미사용 카드 포함, 삭제 제외).
      * accountId 는 수정 대상 자신을 중복에서 빼기 위한 값으로, 등록이면 null.
@@ -242,6 +262,8 @@ public class AccountService {
                 .collect(Collectors.toMap(c -> c.getId().getCodeId(), Code::getCodeNm));
         Map<String, String> issuerNames = codeRepository.findByIdGroupId(ISSUER_GROUP_ID).stream()
                 .collect(Collectors.toMap(c -> c.getId().getCodeId(), Code::getCodeNm));
+        Map<String, String> categoryNames = codeRepository.findByIdGroupId(CATEGORY_GROUP_ID).stream()
+                .collect(Collectors.toMap(c -> c.getId().getCodeId(), Code::getCodeNm));
 
         return accounts.stream()
                 .map(a -> new AccountResponse(
@@ -253,6 +275,8 @@ public class AccountService {
                         // 코드를 못 찾으면 null — buildOptionLabel 라벨에 코드ID 가 찍히지 않게 한다
                         a.getIssuerCd() == null ? null : issuerNames.get(a.getIssuerCd()),
                         a.getCardMatchNo(),
+                        a.getDefaultCategoryCd(),
+                        a.getDefaultCategoryCd() == null ? null : categoryNames.get(a.getDefaultCategoryCd()),
                         a.getMemo(),
                         a.getRgsDt(),
                         a.getUseAt()))

@@ -705,7 +705,7 @@
             const box = document.getElementById('ex-file-list');
             box.innerHTML = exAttachedFiles.map(f => `
                 <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs">
-                    <button type="button" title="${exEscapeHtml(f.orgFileNm)}"
+                    <button type="button"
                             data-fgid="${exEscapeHtml(f.fileGroupId)}" data-fid="${exEscapeHtml(f.fileId)}" data-fname="${exEscapeHtml(f.orgFileNm)}"
                             class="flex items-center gap-1.5 min-w-0 text-ink hover:text-sage transition-colors">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
@@ -827,7 +827,7 @@
                     const files = await requestJson(`/files/${ex.fileGroupId}`);
                     if (files.length > 0) {
                         document.getElementById('ex-view-file-list').innerHTML = files.map(f => `
-                            <button type="button" title="${exEscapeHtml(f.orgFileNm)}"
+                            <button type="button"
                                     data-fgid="${exEscapeHtml(f.fileGroupId)}" data-fid="${exEscapeHtml(f.fileId)}" data-fname="${exEscapeHtml(f.orgFileNm)}"
                                     class="flex items-center justify-between gap-2 w-full px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs text-left hover:border-sage hover:bg-cream-subtle transition-colors">
                                 <span class="flex items-center gap-1.5 min-w-0">
@@ -1013,13 +1013,13 @@
         const EX_IMPORT_STATUS = {
             READY:         { label: '등록 가능',         tone: 'bg-sage-light text-ink-soft' },
             NEED_MAPPING:  { label: '카드 연결 필요',    tone: 'bg-gold/15 text-ink-soft' },
+            CONFIRM:       { label: '확정 전환',         tone: 'bg-sage-light text-ink-soft' },
             DUPLICATE:     { label: '이미 등록됨(중복)', tone: 'bg-cream-subtle text-ink-soft' },
-            NOT_CONFIRMED: { label: '결제 미확정',       tone: 'bg-gold/15 text-ink-soft' },
             CANCELED:      { label: '취소',              tone: 'bg-cream-subtle text-ink-soft' },
             UNSUPPORTED:   { label: '지원 안 함',        tone: 'bg-cream-subtle text-ink-soft' },
             INVALID:       { label: '오류',              tone: 'bg-blush-light text-ink-soft' },
         };
-        const EX_IMPORT_STATUS_ORDER = ['READY', 'NEED_MAPPING', 'DUPLICATE', 'NOT_CONFIRMED', 'CANCELED', 'UNSUPPORTED', 'INVALID'];
+        const EX_IMPORT_STATUS_ORDER = ['READY', 'CONFIRM', 'NEED_MAPPING', 'DUPLICATE', 'CANCELED', 'UNSUPPORTED', 'INVALID'];
         // 헤더 마크업(#expense-import-modal 의 그리드 헤더)과 같은 값이어야 한다 (gap-x-1 도 양쪽 동일)
         // 마지막 열(카테고리)은 오른쪽 정렬된 금액과 붙지 않게 pl-6 을 두고, 그만큼(24px) 넓힌다 — 헤더 '카테고리' 칸도 pl-6
         // 가맹점명·메모는 남는 폭을 반씩 나눈다 (1fr 1fr)
@@ -1039,6 +1039,7 @@
         let exImportMappings = {};        // cardMatchNo → { accountId, replaceExisting } (사용자가 새로 연결한 카드)
         let exImportChecked = new Set();  // 체크된 rowNo
         let exImportCategories = {};      // rowNo → categoryCd
+        let exImportAutoCategories = new Set(); // 카드 주 사용 카테고리로 자동 채운 rowNo — 직접 고르면 빠지고, 카드 연결이 바뀌면 다시 맞춘다
         let exImportBusy = false;         // 미리보기·추가 요청 중복 방지
 
         /** 해당 3자리에 연결된 계좌ID (이번에 고른 값 우선, 없으면 서버에 이미 연결된 값). 없으면 null */
@@ -1052,6 +1053,44 @@
         function exImportEffectiveStatus(row) {
             if (row.status === 'NEED_MAPPING' && exImportLinkedAccountId(row.cardMatchNo) != null) return 'READY';
             return row.status;
+        }
+
+        /**
+         * 체크해서 보낼 수 있는 상태. READY 는 새로 등록(카테고리 필수), CONFIRM 은 승인내역의 건을 결제확정으로 전환(기존 카테고리 유지)
+         */
+        function exImportSelectable(status) {
+            return status === 'READY' || status === 'CONFIRM';
+        }
+
+        /** 해당 3자리 카드의 주 사용 카테고리 (이번에 고른 연결 우선). 미사용이 된 카테고리(옵션에 없음)면 null */
+        function exImportDefaultCategoryOf(cardMatchNo) {
+            const mapping = exImportMappings[cardMatchNo];
+            const source = mapping
+                ? exImportCardAccounts.find(a => String(a.accountId) === String(mapping.accountId))
+                : exImportCards.find(c => c.cardMatchNo === cardMatchNo && c.accountId != null);
+            const code = source && source.defaultCategoryCd;
+            return code && EXPENSE_CATEGORY_OPTIONS.some(c => c.codeId === code) ? code : null;
+        }
+
+        /**
+         * 카드 주 사용 카테고리로 카테고리를 채운다 (cardMatchNo 를 주면 그 카드 행만).
+         * 빈 칸과 전에 자동으로 채운 칸만 바꾸고, 사용자가 직접 고른 칸은 그대로 둔다.
+         * 연결이 풀려 등록할 수 없게 된 행이나 기본값이 없는 카드는 자동으로 채운 값을 지운다.
+         */
+        function exImportApplyDefaultCategories(cardMatchNo) {
+            exImportRows.forEach(r => {
+                if (cardMatchNo != null && r.cardMatchNo !== cardMatchNo) return;
+                const auto = exImportAutoCategories.has(r.rowNo);
+                if (exImportCategories[r.rowNo] && !auto) return;
+                const code = exImportEffectiveStatus(r) === 'READY' ? exImportDefaultCategoryOf(r.cardMatchNo) : null;
+                if (code) {
+                    exImportCategories[r.rowNo] = code;
+                    exImportAutoCategories.add(r.rowNo);
+                } else if (auto) {
+                    delete exImportCategories[r.rowNo];
+                    exImportAutoCategories.delete(r.rowNo);
+                }
+            });
         }
 
         /** 드롭다운 옵션 버튼 마크업 ([{ code, name }]). 한 번 만들어 여러 드롭다운에 쓰도록 dropId 자리는 __DROP_ID__ 로 둔다 */
@@ -1105,6 +1144,7 @@
             exImportMappings = {};
             exImportChecked = new Set();
             exImportCategories = {};
+            exImportAutoCategories = new Set();
             ['ex-import-file-name', 'ex-import-card-list', 'ex-import-summary', 'ex-import-rows'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = '';
@@ -1171,14 +1211,19 @@
             }).join('');
         }
 
-        /** 상태별 건수 칩 (0건 상태는 생략) + 전체 건수 */
+        /** 행 금액 합계. 금액을 읽지 못한 행(형식 오류)은 빼고 더한다. 할부는 총액 기준 */
+        function exImportSumAmount(rows) {
+            return rows.reduce((sum, r) => sum + (r.amount == null ? 0 : Number(r.amount)), 0);
+        }
+
+        /** 상태별 건수 칩 (0건 상태는 생략) + 전체 건수·총합계 (총합계는 상태와 무관하게 파일 전체 행 — 엑셀 합계행과 같은 값) */
         function renderExImportSummary() {
             const counts = {};
             exImportRows.forEach(r => { const s = exImportEffectiveStatus(r); counts[s] = (counts[s] || 0) + 1; });
             const chips = EX_IMPORT_STATUS_ORDER.filter(s => counts[s]).map(s =>
                 `<span class="px-2 py-0.5 rounded-md text-2xs-1 font-semibold ${EX_IMPORT_STATUS[s].tone}">${EX_IMPORT_STATUS[s].label} ${counts[s]}건</span>`).join('');
             document.getElementById('ex-import-summary').innerHTML =
-                `${chips}<span class="ml-auto text-xs text-ink-muted">전체 ${exImportRows.length}건</span>`;
+                `${chips}<span class="ml-auto text-xs text-ink-muted">전체 ${exImportRows.length}건 · 총합계 <span class="font-semibold text-ink">${exFormatWon(exImportSumAmount(exImportRows))}</span></span>`;
         }
 
         /** 미리보기 행 목록을 다시 그린다. 체크·카테고리 상태는 변수에서 복원한다 */
@@ -1188,18 +1233,21 @@
             exImportRemovePanels('ex-import-cat-');
             document.getElementById('ex-import-rows').innerHTML = exImportRows.map(r => {
                 const status = exImportEffectiveStatus(r);
-                const ok = status === 'READY';
+                const ok = exImportSelectable(status);
                 const meta = EX_IMPORT_STATUS[status] || EX_IMPORT_STATUS.INVALID;
                 const text = ok ? 'text-ink' : 'text-ink-muted';
                 const accountNm = r.accountNm || (exImportCardAccounts.find(a => String(a.accountId) === String(exImportLinkedAccountId(r.cardMatchNo))) || {}).accountNm || '';
                 const installment = r.installmentMonths > 1 ? `<p class="text-2xs-1 text-ink-muted">${Number(r.installmentMonths)}개월</p>` : '';
                 const unused = r.unusedAccount ? '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded-md bg-cream-subtle text-ink-soft text-2xs-1 font-semibold">미사용 카드</span>' : '';
-                const category = ok ? exImportDropdown({
+                // 매입구분 승인 — 등록하면 지출 목록이 아닌 승인내역 메뉴로 간다
+                const approval = status === 'READY' && r.approval
+                    ? '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded-md bg-gold/15 text-ink-soft text-2xs-1 font-semibold">승인 · 승인내역으로</span>' : '';
+                const category = status === 'READY' ? exImportDropdown({
                     id: `ex-import-cat-${Number(r.rowNo)}`, wrapClass: 'ex-import-cat', wrapAttrs: `data-row-no="${Number(r.rowNo)}"`,
                     placeholder: '선택', triggerClass: EX_IMPORT_DD_TRIGGER_SM, options: categoryOptions,
-                }) : '';
+                }) : status === 'CONFIRM' ? '<span class="text-xs text-ink-muted">기존 카테고리 유지</span>' : '';
                 return `
-                    <div class="grid px-7 py-2.5 border-b border-cream-border items-center gap-x-1 text-sm ${text}" style="${EX_IMPORT_GRID}" title="${exEscapeHtml(r.statusMessage || '')}">
+                    <div class="grid px-7 py-2.5 border-b border-cream-border items-center gap-x-1 text-sm ${text}" style="${EX_IMPORT_GRID}" data-tooltip="${exEscapeHtml(r.statusMessage || '')}">
                         <label class="group relative inline-grid w-4.5 h-4.5 cursor-pointer has-[:disabled]:cursor-not-allowed">
                             <input type="checkbox" data-row-no="${Number(r.rowNo)}" aria-label="${exEscapeHtml(r.merchantNm || '')} 선택" class="ex-import-chk peer sr-only"${ok ? '' : ' disabled'}>
                             <span class="grid place-items-center w-4.5 h-4.5 rounded-md border-hairline border-ink-muted bg-cream text-white transition-colors peer-checked:border-sage peer-checked:bg-sage peer-disabled:opacity-40 peer-focus-visible:ring-[3px] peer-focus-visible:ring-sage/15">
@@ -1208,9 +1256,9 @@
                         </label>
                         <span><span class="inline-block px-1.5 py-0.5 rounded-md text-2xs-1 font-semibold leading-tight whitespace-nowrap ${meta.tone}">${meta.label}</span></span>
                         <span class="text-xs">${exEscapeHtml(r.expenseDt)}</span>
-                        <span class="min-w-0 text-xs"><span class="block truncate" title="${exEscapeHtml(accountNm)}">${exEscapeHtml(r.cardMatchNo)}*${accountNm ? `/${exEscapeHtml(accountNm)}` : ''}</span>${unused}</span>
-                        <span class="min-w-0"><span class="block truncate">${exEscapeHtml(r.merchantNm)}</span></span>
-                        <span class="min-w-0 text-xs"><span class="block truncate" title="${exEscapeHtml(r.memo)}">${exEscapeHtml(r.memo)}</span></span>                        <span class="text-right"><span class="font-semibold">${r.amount == null ? '' : exFormatWon(r.amount)}</span>${installment}</span>
+                        <span class="min-w-0 text-xs"><span class="block truncate">${exEscapeHtml(r.cardMatchNo)}*${accountNm ? `/${exEscapeHtml(accountNm)}` : ''}</span>${unused}</span>
+                        <span class="min-w-0"><span class="block truncate">${exEscapeHtml(r.merchantNm)}</span>${approval}</span>
+                        <span class="min-w-0 text-xs"><span class="block truncate">${exEscapeHtml(r.memo)}</span></span>                        <span class="text-right"><span class="font-semibold">${r.amount == null ? '' : exFormatWon(r.amount)}</span>${installment}</span>
                         <span class="pl-6">${category}</span>
                     </div>`;
             }).join('');
@@ -1233,15 +1281,16 @@
                 document.getElementById(`ex-import-cat-${rowNo}-btn`).disabled = !exImportChecked.has(rowNo);
             });
 
-            const actionable = exImportRows.filter(r => exImportEffectiveStatus(r) === 'READY');
+            const actionable = exImportRows.filter(r => exImportSelectable(exImportEffectiveStatus(r)));
             const selected = actionable.filter(r => exImportChecked.has(r.rowNo));
             const checkAll = document.getElementById('ex-import-check-all');
             checkAll.disabled = actionable.length === 0;
             checkAll.checked = actionable.length > 0 && selected.length === actionable.length;
             checkAll.indeterminate = selected.length > 0 && selected.length < actionable.length;
 
-            const missing = selected.filter(r => !exImportCategories[r.rowNo]).length;
-            document.getElementById('ex-import-selected-count').textContent = `선택 ${selected.length}건 · 카테고리 미선택 ${missing}건`;
+            const missing = selected.filter(r => exImportEffectiveStatus(r) === 'READY' && !exImportCategories[r.rowNo]).length;
+            document.getElementById('ex-import-selected-count').innerHTML =
+                `선택 ${selected.length}건 · <span class="font-semibold text-ink">${exFormatWon(exImportSumAmount(selected))}</span> · 카테고리 미선택 ${missing}건`;
             document.getElementById('btn-submit-expense-import').disabled = exImportBusy || selected.length === 0 || missing > 0;
             // 채울 빈 칸이 없거나 카테고리를 고르지 않았으면 적용할 게 없다
             document.getElementById('btn-apply-import-bulk-cat').disabled = exImportBusy || exImportUncategorizedRows().length === 0 || !Dropdown.getValue('ex-import-bulk-cat');
@@ -1254,6 +1303,7 @@
                 if (exImportEffectiveStatus(r) === 'READY') exImportChecked.add(r.rowNo);
                 else exImportChecked.delete(r.rowNo);
             });
+            exImportApplyDefaultCategories(changedCardNo);
             renderExImportCards();
             renderExImportSummary();
             renderExImportRows();
@@ -1335,6 +1385,7 @@
             const wrap = e.target;
             if (!wrap.classList.contains('ex-import-cat')) return;
             exImportCategories[Number(wrap.dataset.rowNo)] = e.detail.code;
+            exImportAutoCategories.delete(Number(wrap.dataset.rowNo));   // 직접 고른 값은 카드 연결이 바뀌어도 유지
             exImportSyncControls();
         }
 
@@ -1358,7 +1409,7 @@
         /** 헤더 체크박스: 등록 가능한 행 전체 선택/해제 */
         function handleExImportCheckAll(e) {
             exImportRows.forEach(r => {
-                if (exImportEffectiveStatus(r) !== 'READY') return;
+                if (!exImportSelectable(exImportEffectiveStatus(r))) return;
                 if (e.target.checked) exImportChecked.add(r.rowNo); else exImportChecked.delete(r.rowNo);
             });
             exImportSyncControls();
@@ -1392,7 +1443,8 @@
                 exImportRows = data.rows || [];
                 exImportCards = data.cards || [];
                 exImportCardAccounts = data.cardAccounts || [];
-                exImportRows.forEach(r => { if (r.status === 'READY') exImportChecked.add(r.rowNo); });
+                exImportRows.forEach(r => { if (exImportSelectable(r.status)) exImportChecked.add(r.rowNo); });
+                exImportApplyDefaultCategories();
                 document.getElementById('ex-import-file-name').textContent = file.name;
                 document.getElementById('ex-import-title').textContent = `${exImportIssuer.nm}카드 이용내역 업로드`;
                 renderExImportCards();
@@ -1412,8 +1464,10 @@
             if (exImportBusy || !exImportFile || !exImportIssuer) return;
 
             const body = {
-                rows: exImportRows.filter(r => exImportChecked.has(r.rowNo) && exImportEffectiveStatus(r) === 'READY')
-                    .map(r => ({ rowNo: r.rowNo, approvalNo: r.approvalNo, categoryCd: exImportCategories[r.rowNo] })),
+                // 확정 전환 행은 기존 카테고리를 유지하므로 카테고리를 보내지 않는다
+                rows: exImportRows.filter(r => exImportChecked.has(r.rowNo) && exImportSelectable(exImportEffectiveStatus(r)))
+                    .map(r => ({ rowNo: r.rowNo, approvalNo: r.approvalNo,
+                        categoryCd: exImportEffectiveStatus(r) === 'READY' ? exImportCategories[r.rowNo] : null })),
                 cardMappings: Object.keys(exImportMappings)
                     .map(no => ({ cardMatchNo: no, accountId: exImportMappings[no].accountId, replaceExisting: exImportMappings[no].replaceExisting })),
             };
@@ -1438,7 +1492,18 @@
 
             const skipped = Number(result.skippedDuplicateCount) || 0;
             const mapped = Number(result.mappedCardCount) || 0;
-            Toast.success('등록되었습니다.', `${result.addedCount}건 추가${skipped > 0 ? ` · 이미 등록된 ${skipped}건 제외` : ''}${mapped > 0 ? ` · 카드 ${mapped}개 연결` : ''}`);
+            const approvals = Number(result.approvalCount) || 0;
+            const confirmed = Number(result.confirmedCount) || 0;
+            // 승인 건은 지출 목록에 나오지 않으므로 어디서 보는지 함께 알린다
+            // addedCount 는 승인 건을 포함한 새 등록 건수. 확정 전환만 있으면 '0건 추가'는 생략한다
+            const parts = [];
+            if (result.addedCount > 0 || confirmed === 0) {
+                parts.push(`${result.addedCount}건 추가${approvals > 0 ? `(승인 ${approvals}건은 승인내역에서 확인)` : ''}`);
+            }
+            if (confirmed > 0) parts.push(`결제확정 전환 ${confirmed}건`);
+            if (skipped > 0) parts.push(`이미 등록된 ${skipped}건 제외`);
+            if (mapped > 0) parts.push(`카드 ${mapped}개 연결`);
+            Toast.success('등록되었습니다.', parts.join(' · '));
             closeExpenseImportModal();
             await refreshExpenses();
         }

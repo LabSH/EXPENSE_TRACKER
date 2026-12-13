@@ -23,6 +23,8 @@ public record ExpenseImportRowResponse(
         BigDecimal amount,
         Integer installmentMonths,
         String usageType,
+        // 매입구분이 승인 — 등록하면 지출이 아닌 승인내역으로 간다 (화면 칩 표시용)
+        boolean approval,
         ExpenseImportRowStatus status,
         String statusMessage
 ) {}

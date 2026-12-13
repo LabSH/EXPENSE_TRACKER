@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.TenantId;
 
@@ -73,6 +74,13 @@ public class Expense extends BaseEntity {
     @Column(name = "APPROVAL_NO", length = 20)
     @Comment("카드 승인번호 (이용내역 업로드 중복 방지용, 화면 비노출)")
     private String approvalNo;
+
+    // 승인(EXPENSESTATUS_001)은 지출 목록·합계에서 빠지고 승인내역 메뉴에만 보인다.
+    // 같은 승인번호로 결제확정이 오면 같은 행이 결제확정(EXPENSESTATUS_002)으로 바뀐다. 수동 등록·기존 데이터는 결제확정
+    @ColumnDefault("'EXPENSESTATUS_002'")
+    @Column(name = "EXPENSE_STATUS_CD", length = 30, nullable = false)
+    @Comment("지출상태코드")
+    private String expenseStatusCd;
 
     @Column(name = "MEMO", length = 500)
     @Comment("메모")

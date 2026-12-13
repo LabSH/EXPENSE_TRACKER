@@ -80,6 +80,16 @@
                 지출
             </button>
 
+            <!-- 카드 업로드의 '승인' 건(결제확정 전) — 지출 목록·합계에는 나오지 않는다 -->
+            <button hx-get="/expense/approval" hx-target="#main-content" hx-push-url="true"
+                    class="relative z-[1] flex items-center gap-3 px-3.5 py-1.5 rounded-xl text-sm transition-colors w-full text-left text-ink-soft font-normal border border-transparent"
+                    data-nav="expense-approval" onclick="setActiveNav('expense-approval')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>
+                </svg>
+                승인내역
+            </button>
+
             <button hx-get="/budget" hx-target="#main-content" hx-push-url="true"
                     class="relative z-[1] flex items-center gap-3 px-3.5 py-1.5 rounded-xl text-sm transition-colors w-full text-left text-ink-soft font-normal border border-transparent"
                     data-nav="budget" onclick="setActiveNav('budget')">

@@ -50,7 +50,7 @@ class AccountServiceTest {
 
     @Test
     void 카드에_발급기관과_3자리를_넣으면_저장한다() {
-        AccountResponse res = service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "신용카드", SHINHAN, "562", null);
+        AccountResponse res = service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "신용카드", SHINHAN, "562", null, null);
 
         assertThat(res.issuerCd()).isEqualTo(SHINHAN);
         assertThat(res.cardMatchNo()).isEqualTo("562");
@@ -58,14 +58,14 @@ class AccountServiceTest {
 
     @Test
     void 카드가_아니면_3자리는_조용히_비운다() {
-        AccountResponse res = service.addAccount("tester", AccountService.ACCOUNT_TYPE_BANK, "월급통장", SHINHAN, "562", null);
+        AccountResponse res = service.addAccount("tester", AccountService.ACCOUNT_TYPE_BANK, "월급통장", SHINHAN, "562", null, null);
 
         assertThat(res.cardMatchNo()).isNull();
     }
 
     @Test
     void 카드번호_3자리를_넣고_발급기관이_없으면_막는다() {
-        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "신용카드", "", "562", null))
+        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "신용카드", "", "562", null, null))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("카드번호 3자리를 입력하면 발급기관을 선택해야 합니다.");
         verify(accountRepository, never()).save(any());
@@ -73,7 +73,7 @@ class AccountServiceTest {
 
     @Test
     void 없는_발급기관_코드면_막는다() {
-        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "신용카드", "ISSUER_999", null, null))
+        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "신용카드", "ISSUER_999", null, null, null))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("발급기관이 올바르지 않습니다.");
     }
@@ -83,7 +83,7 @@ class AccountServiceTest {
         when(accountRepository.findByUserIdAndIssuerCdAndCardMatchNoAndDelAt(USER_ID, SHINHAN, "562", "N"))
                 .thenReturn(Optional.of(card(1L, "기존카드", "Y")));
 
-        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "새카드", SHINHAN, "562", null))
+        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "새카드", SHINHAN, "562", null, null))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("같은 발급기관에 같은 번호의 카드 '기존카드'이(가) 이미 있습니다.");
         verify(accountRepository, never()).save(any());
@@ -94,7 +94,7 @@ class AccountServiceTest {
         when(accountRepository.findByUserIdAndIssuerCdAndCardMatchNoAndDelAt(USER_ID, SHINHAN, "562", "N"))
                 .thenReturn(Optional.of(card(1L, "만료카드", "N")));
 
-        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "새카드", SHINHAN, "562", null))
+        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "새카드", SHINHAN, "562", null, null))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("같은 발급기관에 같은 번호의 카드 '만료카드'이(가) 이미 있습니다. (미사용 카드 포함)");
     }
@@ -106,7 +106,7 @@ class AccountServiceTest {
         when(accountRepository.findByUserIdAndIssuerCdAndCardMatchNoAndDelAt(USER_ID, SHINHAN, "562", "N"))
                 .thenReturn(Optional.of(self));
 
-        AccountResponse res = service.updateAccount("tester", 1L, AccountService.ACCOUNT_TYPE_CARD, "신용카드(이름변경)", SHINHAN, "562", null);
+        AccountResponse res = service.updateAccount("tester", 1L, AccountService.ACCOUNT_TYPE_CARD, "신용카드(이름변경)", SHINHAN, "562", null, null);
 
         assertThat(res.accountNm()).isEqualTo("신용카드(이름변경)");
     }
@@ -153,8 +153,25 @@ class AccountServiceTest {
         Account self = card(1L, "신용카드", "Y");
         when(accountRepository.findById(1L)).thenReturn(Optional.of(self));
 
-        service.updateAccount("tester", 1L, AccountService.ACCOUNT_TYPE_BANK, "통장", SHINHAN, "562", null);
+        service.updateAccount("tester", 1L, AccountService.ACCOUNT_TYPE_BANK, "통장", SHINHAN, "562", null, null);
 
         assertThat(self.getCardMatchNo()).isNull();
+    }
+    @Test
+    void 카드는_주_사용_카테고리를_저장하고_카드가_아니면_비운다() {
+        when(codeRepository.existsById(new CodeId("CATEGORY_007", "CATEGORY"))).thenReturn(true);
+
+        AccountResponse cardRes = service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "교통카드", SHINHAN, "562", "CATEGORY_007", null);
+        AccountResponse bankRes = service.addAccount("tester", AccountService.ACCOUNT_TYPE_BANK, "통장", SHINHAN, null, "CATEGORY_007", null);
+
+        assertThat(cardRes.defaultCategoryCd()).isEqualTo("CATEGORY_007");
+        assertThat(bankRes.defaultCategoryCd()).isNull();
+    }
+
+    @Test
+    void 없는_주_사용_카테고리는_거부한다() {
+        assertThatThrownBy(() -> service.addAccount("tester", AccountService.ACCOUNT_TYPE_CARD, "카드", SHINHAN, "562", "CATEGORY_999", null))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("주 사용 카테고리가 올바르지 않습니다.");
     }
 }

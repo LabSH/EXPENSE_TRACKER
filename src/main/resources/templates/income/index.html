@@ -521,7 +521,7 @@
             const box = document.getElementById('in-file-list');
             box.innerHTML = inAttachedFiles.map(f => `
                 <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs">
-                    <button type="button" title="${inEscapeHtml(f.orgFileNm)}"
+                    <button type="button"
                             data-fgid="${inEscapeHtml(f.fileGroupId)}" data-fid="${inEscapeHtml(f.fileId)}" data-fname="${inEscapeHtml(f.orgFileNm)}"
                             class="flex items-center gap-1.5 min-w-0 text-ink hover:text-sage transition-colors">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
@@ -634,7 +634,7 @@
                     const files = await requestJson(`/files/${inc.fileGroupId}`);
                     if (files.length > 0) {
                         document.getElementById('in-view-file-list').innerHTML = files.map(f => `
-                            <button type="button" title="${inEscapeHtml(f.orgFileNm)}"
+                            <button type="button"
                                     data-fgid="${inEscapeHtml(f.fileGroupId)}" data-fid="${inEscapeHtml(f.fileId)}" data-fname="${inEscapeHtml(f.orgFileNm)}"
                                     class="flex items-center justify-between gap-2 w-full px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs text-left hover:border-sage hover:bg-cream-subtle transition-colors">
                                 <span class="flex items-center gap-1.5 min-w-0">

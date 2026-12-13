@@ -111,6 +111,15 @@
                            class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors">
                     <p class="mt-1.5 text-xs text-ink-muted">카드번호 끝 4자리 중 앞 3자리만 입력하세요. (예: ****-1234 → 123)</p>
                 </div>
+                <!-- 주 사용 카테고리: 카드 유형에서만 보임. 카드 이용내역 업로드 때 이 카드 행의 카테고리 빈 칸을 채운다 -->
+                <div id="account-default-category-field" class="hidden [&>div>button]:w-full">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-medium text-ink-soft">주 사용 카테고리 <span class="font-normal text-ink-muted">(선택)</span></label>
+                        <button type="button" id="btn-clear-account-default-category" class="text-xs text-ink-muted hover:text-sage transition-colors">비우기</button>
+                    </div>
+                    <div th:replace="~{fragments/dropdown :: dropdown('account-default-category-dd', '선택 안 함', ${codes['CATEGORY']}, 'cream', false)}"></div>
+                    <p class="mt-1.5 text-xs text-ink-muted">엑셀 업로드 때 이 카드 내역의 카테고리 기본값으로 들어가요.</p>
+                </div>
                 <div>
                     <label class="block text-xs font-medium text-ink-soft mb-1.5">메모 <span class="font-normal text-ink-muted">(선택)</span></label>
                     <textarea id="account-memo" maxlength="200" rows="2" placeholder="참고용 메모 (카드번호·비밀번호 등 민감정보는 입력하지 마세요)"

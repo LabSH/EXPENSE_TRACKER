@@ -78,6 +78,17 @@ class ExpenseImportServiceTest {
         return row(rowNo, matchNo, approvalNo, "결제확정", "일시불", 1, "");
     }
 
+    private static CardStatementRow approved(int rowNo, String matchNo, String approvalNo) {
+        return row(rowNo, matchNo, approvalNo, "승인", "일시불", 1, "");
+    }
+
+    /** 이미 등록된 지출 (상태·금액 지정) */
+    private void givenExisting(long expenseId, String approvalNo, String statusCd, long amount) {
+        when(expenseRepository.findByUserIdAndDelAtAndApprovalNoIn(eq(USER_ID), eq("N"), anyCollection())).thenReturn(List.of(
+                Expense.builder().expenseId(expenseId).accountId(1L).expenseDt(DAY).approvalNo(approvalNo)
+                        .amount(BigDecimal.valueOf(amount)).installmentMonths(1).expenseStatusCd(statusCd).build()));
+    }
+
     private List<ExpenseImportRowStatus> statuses(List<CardStatementRow> rows) {
         return service.previewRows(LOGIN_ID, SHINHAN, rows).rows().stream().map(ExpenseImportRowResponse::status).toList();
     }
@@ -90,7 +101,8 @@ class ExpenseImportServiceTest {
         List<ExpenseImportRowStatus> result = statuses(List.of(
                 invalid,
                 row(3, "562", "11", "승인", "일시불", 1, "취소"),        // 취소가 매입구분보다 먼저
-                row(4, "562", "12", "승인", "일시불", 1, ""),
+                row(4, "562", "12", "승인취소", "일시불", 1, ""),
+                row(10, "562", "17", "부분매입", "일시불", 1, ""),       // 승인·결제확정 외 매입구분
                 row(5, "562", "13", "결제확정", "할부(7개월)", 7, ""),
                 row(6, "562", "14", "결제확정", "할부", null, ""),
                 confirmed(7, "562", "15"),
@@ -98,8 +110,8 @@ class ExpenseImportServiceTest {
                 confirmed(9, "852", "16")));                            // 연결 안 된 카드
 
         assertThat(result).containsExactly(
-                ExpenseImportRowStatus.INVALID, ExpenseImportRowStatus.CANCELED, ExpenseImportRowStatus.NOT_CONFIRMED,
-                ExpenseImportRowStatus.UNSUPPORTED, ExpenseImportRowStatus.UNSUPPORTED, ExpenseImportRowStatus.READY,
+                ExpenseImportRowStatus.INVALID, ExpenseImportRowStatus.CANCELED, ExpenseImportRowStatus.CANCELED,
+                ExpenseImportRowStatus.UNSUPPORTED, ExpenseImportRowStatus.UNSUPPORTED, ExpenseImportRowStatus.UNSUPPORTED, ExpenseImportRowStatus.READY,
                 ExpenseImportRowStatus.DUPLICATE, ExpenseImportRowStatus.NEED_MAPPING);
     }
 
@@ -189,7 +201,7 @@ class ExpenseImportServiceTest {
     @Test
     void 등록할_수_없는_행이나_사용하지_않는_카테고리는_거부한다() {
         givenCard(1L, "562", "Y");
-        List<CardStatementRow> rows = List.of(confirmed(2, "562", "15"), row(3, "562", "16", "승인", "일시불", 1, ""));
+        List<CardStatementRow> rows = List.of(confirmed(2, "562", "15"), row(3, "562", "16", "승인취소", "일시불", 1, ""));
 
         assertThatThrownBy(() -> service.resolveImportRows(LOGIN_ID, SHINHAN, rows, List.of(new ImportExpenseRowRequest(3, "16", "CATEGORY_007"))))
                 .isInstanceOf(BusinessException.class).hasMessageStartingWith("3행은 등록할 수 없습니다.");
@@ -208,5 +220,63 @@ class ExpenseImportServiceTest {
 
         assertThat(resolved.items()).isEmpty();
         assertThat(resolved.skippedDuplicateCount()).isEqualTo(1);
+    }
+    @Test
+    void 승인_행은_등록_가능하고_승인_상태로_만든다() {
+        givenCard(1L, "562", "Y");
+
+        ExpenseImportRowResponse r = service.previewRows(LOGIN_ID, SHINHAN, List.of(approved(2, "562", "15"))).rows().getFirst();
+        var resolved = service.resolveImportRows(LOGIN_ID, SHINHAN, List.of(approved(2, "562", "15"), confirmed(3, "562", "16")),
+                List.of(new ImportExpenseRowRequest(2, "15", "CATEGORY_007"), new ImportExpenseRowRequest(3, "16", "CATEGORY_007")));
+
+        assertThat(r.status()).isEqualTo(ExpenseImportRowStatus.READY);
+        assertThat(r.approval()).isTrue();
+        assertThat(resolved.items()).extracting(i -> i.expenseStatusCd())
+                .containsExactly(ExpenseService.EXPENSE_STATUS_APPROVED, ExpenseService.EXPENSE_STATUS_CONFIRMED);
+    }
+
+    @Test
+    void 승인으로_등록된_건이_결제확정으로_나오면_확정_전환이고_금액이_다르면_알린다() {
+        givenCard(1L, "562", "Y");
+        givenExisting(77L, "15", ExpenseService.EXPENSE_STATUS_APPROVED, 900);
+
+        ExpenseImportRowResponse r = service.previewRows(LOGIN_ID, SHINHAN, List.of(confirmed(2, "562", "15"))).rows().getFirst();
+
+        assertThat(r.status()).isEqualTo(ExpenseImportRowStatus.CONFIRM);
+        assertThat(r.statusMessage()).contains("금액 900원 → 1,000원");
+    }
+
+    @Test
+    void 확정_전환은_카테고리_없이_전환_목록에_담는다() {
+        givenCard(1L, "562", "Y");
+        givenExisting(77L, "15", ExpenseService.EXPENSE_STATUS_APPROVED, 1000);
+
+        var resolved = service.resolveImportRows(LOGIN_ID, SHINHAN, List.of(confirmed(2, "562", "15")),
+                List.of(new ImportExpenseRowRequest(2, "15", null)));
+
+        assertThat(resolved.items()).isEmpty();
+        assertThat(resolved.confirms()).hasSize(1);
+        assertThat(resolved.confirms().getFirst().expenseId()).isEqualTo(77L);
+        assertThat(resolved.confirms().getFirst().amount()).isEqualByComparingTo(BigDecimal.valueOf(1000));
+    }
+
+    @Test
+    void 승인_건을_다시_올리거나_확정_건이_다시_나오면_중복이다() {
+        givenCard(1L, "562", "Y");
+        givenExisting(77L, "15", ExpenseService.EXPENSE_STATUS_APPROVED, 1000);
+        assertThat(statuses(List.of(approved(2, "562", "15")))).containsExactly(ExpenseImportRowStatus.DUPLICATE);
+
+        givenExisting(78L, "15", ExpenseService.EXPENSE_STATUS_CONFIRMED, 1000);
+        assertThat(statuses(List.of(confirmed(2, "562", "15"), approved(3, "562", "15"))))
+                .containsExactly(ExpenseImportRowStatus.DUPLICATE, ExpenseImportRowStatus.DUPLICATE);
+    }
+    @Test
+    void 연결된_카드의_주_사용_카테고리를_카드_요약에_싣는다() {
+        accounts.add(Account.builder().accountId(1L).userId(USER_ID).accountTypeCd(AccountService.ACCOUNT_TYPE_CARD)
+                .accountNm("교통카드").issuerCd(SHINHAN).cardMatchNo("562").defaultCategoryCd("CATEGORY_007").useAt("Y").delAt("N").build());
+
+        var cards = service.previewRows(LOGIN_ID, SHINHAN, List.of(confirmed(2, "562", "1"), confirmed(3, "852", "2"))).cards();
+
+        assertThat(cards).extracting(c -> c.defaultCategoryCd()).containsExactly("CATEGORY_007", null);
     }
 }

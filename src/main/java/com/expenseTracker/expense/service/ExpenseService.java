@@ -6,6 +6,7 @@ import com.expenseTracker.account.service.AccountService;
 import com.expenseTracker.code.entity.Code;
 import com.expenseTracker.code.repository.CodeRepository;
 import com.expenseTracker.common.exception.BusinessException;
+import com.expenseTracker.expense.dto.ConfirmedApproval;
 import com.expenseTracker.expense.dto.ExpenseCategorySummaryResponse;
 import com.expenseTracker.expense.dto.ExpenseResponse;
 import com.expenseTracker.expense.dto.ExpenseSummaryResponse;
@@ -29,6 +30,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,6 +38,10 @@ import java.util.stream.Collectors;
 public class ExpenseService {
 
     public static final String CATEGORY_GROUP_ID = "CATEGORY";
+
+    // 지출상태 공통코드(EXPENSESTATUS). 승인은 지출 목록·합계에서 빠지고 승인내역 메뉴에만 보인다
+    public static final String EXPENSE_STATUS_APPROVED = "EXPENSESTATUS_001";
+    public static final String EXPENSE_STATUS_CONFIRMED = "EXPENSESTATUS_002";
 
     // 화면의 할부 드롭다운 옵션과 같아야 한다 (1=일시불). 카드 이용내역 업로드(ExpenseImportService)도 같은 범위만 허용한다
     static final Set<Integer> INSTALLMENT_OPTIONS = Set.of(1, 2, 3, 4, 5, 6, 10, 12, 24);
@@ -52,7 +58,7 @@ public class ExpenseService {
     @Transactional(readOnly = true)
     public List<ExpenseResponse> searchExpenses(String loginId, YearMonth yearMonth, String keyword, Long accountId, String categoryCd) {
         User user = findActiveUser(loginId);
-        return toResponses(findCharging(user.getUserId(), yearMonth, keyword, accountId, categoryCd), yearMonth).stream()
+        return toResponses(findCharging(user.getUserId(), yearMonth, keyword, accountId, categoryCd), e -> yearMonth).stream()
                 .sorted(Comparator.comparing(ExpenseResponse::chargeDt).reversed()
                         .thenComparing(Comparator.comparing(ExpenseResponse::expenseId).reversed()))
                 .toList();
@@ -131,13 +137,14 @@ public class ExpenseService {
                 .merchantNm(merchantNm)
                 .memo(memo)
                 .fileGroupId(fileGroupId)
+                .expenseStatusCd(EXPENSE_STATUS_CONFIRMED)
                 .useAt("Y")
                 .delAt("N")
                 .rgsUserId(loginId)
                 .build();
         expenseRepository.save(expense);
 
-        return toResponses(List.of(expense), YearMonth.from(expenseDt)).getFirst();
+        return toResponses(List.of(expense), e -> YearMonth.from(expenseDt)).getFirst();
     }
 
     /**
@@ -160,6 +167,7 @@ public class ExpenseService {
                         .bizTypeNm(i.bizTypeNm())
                         .memo(i.memo())
                         .approvalNo(i.approvalNo())
+                        .expenseStatusCd(i.expenseStatusCd())
                         .useAt("Y")
                         .delAt("N")
                         .rgsUserId(loginId)
@@ -167,6 +175,45 @@ public class ExpenseService {
                 .toList();
         expenseRepository.saveAll(expenses);
         return expenses.size();
+    }
+
+    /**
+     * 카드 이용내역 업로드의 확정 전환 — 승인 상태 지출을 결제확정으로 바꾼다.
+     * 확정 금액이 승인 금액과 다를 수 있어(해외결제 환율·주유 선승인) 금액·할부도 파일 값으로 맞추고, 카테고리·메모는 그대로 둔다.
+     * 본인·삭제되지 않음·승인 상태인 건만 바꾸며, 바꾼 건수를 반환한다.
+     */
+    @Transactional
+    public int updateApprovedToConfirmed(String loginId, List<ConfirmedApproval> confirms) {
+        if (confirms.isEmpty()) return 0;
+        User user = findActiveUser(loginId);
+        Map<Long, Expense> expenses = expenseRepository.findAllById(confirms.stream().map(ConfirmedApproval::expenseId).toList()).stream()
+                .filter(e -> e.getUserId().equals(user.getUserId()) && "N".equals(e.getDelAt())
+                        && EXPENSE_STATUS_APPROVED.equals(e.getExpenseStatusCd()))
+                .collect(Collectors.toMap(Expense::getExpenseId, Function.identity()));
+
+        int updatedCount = 0;
+        for (ConfirmedApproval c : confirms) {
+            Expense expense = expenses.get(c.expenseId());
+            if (expense == null) continue;
+            expense.setExpenseStatusCd(EXPENSE_STATUS_CONFIRMED);
+            expense.setAmount(c.amount());
+            expense.setInstallmentMonths(c.installmentMonths());
+            expense.setLastChargeDt(chargeDtOf(expense.getExpenseDt(), c.installmentMonths()));
+            expense.setUpdUserId(loginId);
+            updatedCount++;
+        }
+        return updatedCount;
+    }
+
+    /**
+     * 승인내역 — 결제확정 전인 승인 상태 지출 전체, 거래일·ID 내림차순 (월 필터 없음: 보통 1~2일 뒤 확정되어 빠진다).
+     * 할부는 1회차 기준으로 펼친다 (총액·개월 수 표시용).
+     */
+    @Transactional(readOnly = true)
+    public List<ExpenseResponse> findApprovals(String loginId) {
+        User user = findActiveUser(loginId);
+        return toResponses(expenseRepository.findByUserIdAndDelAtAndExpenseStatusCdOrderByExpenseDtDescExpenseIdDesc(
+                user.getUserId(), "N", EXPENSE_STATUS_APPROVED), e -> YearMonth.from(e.getExpenseDt()));
     }
 
     /**
@@ -191,7 +238,7 @@ public class ExpenseService {
         expense.setFileGroupId(fileGroupId);
         expense.setUpdUserId(loginId);
 
-        return toResponses(List.of(expense), YearMonth.from(expenseDt)).getFirst();
+        return toResponses(List.of(expense), e -> YearMonth.from(expenseDt)).getFirst();
     }
 
     /**
@@ -210,7 +257,7 @@ public class ExpenseService {
     }
 
     /**
-     * [from, to] 각 월의 직접 지출 청구분 합계 (대시보드 추이용). 할부는 월 분할분으로 나눠 해당 월에 더한다.
+     * [from, to] 각 월의 직접 지출 청구분 합계 (대시보드 추이용, 결제확정만). 할부는 월 분할분으로 나눠 해당 월에 더한다.
      * 기간 전체를 한 번에 읽고, 분할 규칙은 월 요약(sumCharges)과 같은 헬퍼를 쓴다. 지출이 없는 달도 0 으로 채운다.
      */
     @Transactional(readOnly = true)
@@ -219,7 +266,7 @@ public class ExpenseService {
         Map<YearMonth, BigDecimal> totals = new TreeMap<>();
         for (YearMonth m = from; !m.isAfter(to); m = m.plusMonths(1)) totals.put(m, BigDecimal.ZERO);
 
-        expenseRepository.searchCharging(user.getUserId(), "N", from.atDay(1), to.atEndOfMonth(), "", null, "")
+        expenseRepository.searchCharging(user.getUserId(), "N", EXPENSE_STATUS_CONFIRMED, from.atDay(1), to.atEndOfMonth(), "", null, "")
                 .forEach(e -> {
                     YearMonth first = YearMonth.from(e.getExpenseDt());
                     YearMonth lastCharge = YearMonth.from(e.getLastChargeDt());
@@ -239,9 +286,9 @@ public class ExpenseService {
         return expenseRepository.countByAccountIdAndDelAt(accountId, "N") > 0;
     }
 
-    /** 청구 기간이 지정한 월과 겹치는 지출 조회 */
+    /** 청구 기간이 지정한 월과 겹치는 결제확정 지출 조회 (승인 상태는 승인내역 메뉴에만 보인다) */
     private List<Expense> findCharging(String userId, YearMonth yearMonth, String keyword, Long accountId, String categoryCd) {
-        return expenseRepository.searchCharging(userId, "N", yearMonth.atDay(1), yearMonth.atEndOfMonth(),
+        return expenseRepository.searchCharging(userId, "N", EXPENSE_STATUS_CONFIRMED, yearMonth.atDay(1), yearMonth.atEndOfMonth(),
                 keyword, accountId, categoryCd);
     }
 
@@ -305,8 +352,8 @@ public class ExpenseService {
                 .collect(Collectors.toMap(c -> c.getId().getCodeId(), Code::getCodeNm));
     }
 
-    /** Expense 엔티티 목록을 yearMonth 달 회차 행으로 변환 (결제수단명·카테고리명 포함) */
-    private List<ExpenseResponse> toResponses(List<Expense> expenses, YearMonth yearMonth) {
+    /** Expense 엔티티 목록을 monthOf 가 정한 달의 회차 행으로 변환 (결제수단명·카테고리명 포함) */
+    private List<ExpenseResponse> toResponses(List<Expense> expenses, Function<Expense, YearMonth> monthOf) {
         // 참조된 계좌를 한 번에 조회해 항목 수만큼 SELECT가 나가지 않게 한다
         List<Long> accountIds = expenses.stream()
                 .map(Expense::getAccountId)
@@ -320,7 +367,7 @@ public class ExpenseService {
         return expenses.stream()
                 .map(e -> {
                     Account account = e.getAccountId() != null ? accounts.get(e.getAccountId()) : null;
-                    int installmentNo = installmentNoIn(e, yearMonth);
+                    int installmentNo = installmentNoIn(e, monthOf.apply(e));
                     return new ExpenseResponse(
                             e.getExpenseId(),
                             e.getCategoryCd(),

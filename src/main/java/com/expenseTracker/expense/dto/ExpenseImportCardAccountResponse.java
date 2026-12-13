@@ -9,5 +9,7 @@ public record ExpenseImportCardAccountResponse(
         String accountNm,
         String issuerCd,
         String issuerNm,
-        String cardMatchNo
+        String cardMatchNo,
+        // 주 사용 카테고리 — 이 카드를 새로 연결하면 그 행의 카테고리 빈 칸을 채운다 (사용 중인 카테고리인지는 화면이 확인)
+        String defaultCategoryCd
 ) {}

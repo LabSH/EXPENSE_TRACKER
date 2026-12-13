@@ -100,7 +100,11 @@ public class DefaultCodeInitializer implements ApplicationRunner {
                     new Seed("ISSUER_016", "제주", 16),
                     new Seed("ISSUER_017", "Sh수협", 17),
                     new Seed("ISSUER_018", "KDB산업", 18),
-                    new Seed("ISSUER_019", "씨티", 19)))
+                    new Seed("ISSUER_019", "씨티", 19))),
+            // 지출상태 — 카드 업로드 '승인' 건은 001(승인내역 메뉴, 지출 합계 제외), 결제확정·수동 등록은 002. ExpenseService 상수가 참조한다
+            new GroupSeed("EXPENSESTATUS", "지출상태", List.of(
+                    new Seed("EXPENSESTATUS_001", "승인", 1),
+                    new Seed("EXPENSESTATUS_002", "결제확정", 2)))
     );
 
     private final CodeGroupRepository codeGroupRepository;

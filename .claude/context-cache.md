@@ -1,5 +1,3 @@
-- [21:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html |         let exImportIssuer = null;        // 카드사 선�
-- [21:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html |             Modal.close('expense-import-modal');
 - [21:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html | account.issuerCd !== exImportIssuer.cd
 - [21:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html | 를 ${exImportIssuer.nm} ${cardNo}(으)로
 - [21:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html |             if (!file || exImportBusy || !exImportIssuer) re
@@ -18,3 +16,5 @@
 - [22:00] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html |             <!-- 상태별 건수 + 카테고리 일괄 지�
 - [22:00] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\src\main\resources\templates\expense\index.html |                     <span class="text-sm text-ink-muted">카
 - [22:48] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\user\controller\UserControllerSignupTest.java | package com.expenseTracker.user.controller;
+- [19:12] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\AppData\Roaming\orca\claude-profiles\1634ed20-a859-490a-b8cd-282e7eede3ef\home\projects\D--workspace-expenseTracker\memory\next-work-todo-doc.md | ---
+- [19:13] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\DOCUMENTS\TODO.md | ## 카테고리 일괄 지정 — ✅ 재설계 완료 (2026

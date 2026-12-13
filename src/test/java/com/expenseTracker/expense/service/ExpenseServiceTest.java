@@ -5,6 +5,7 @@ import com.expenseTracker.account.repository.AccountRepository;
 import com.expenseTracker.account.service.AccountService;
 import com.expenseTracker.code.repository.CodeRepository;
 import com.expenseTracker.common.exception.BusinessException;
+import com.expenseTracker.expense.dto.ConfirmedApproval;
 import com.expenseTracker.expense.dto.ExpenseResponse;
 import com.expenseTracker.expense.dto.ExpenseSummaryResponse;
 import com.expenseTracker.expense.entity.Expense;
@@ -67,7 +68,7 @@ class ExpenseServiceTest {
     }
 
     private void givenMonth(YearMonth ym, List<Expense> expenses) {
-        when(expenseRepository.searchCharging(USER_ID, "N", ym.atDay(1), ym.atEndOfMonth(), "", null, ""))
+        when(expenseRepository.searchCharging(USER_ID, "N", ExpenseService.EXPENSE_STATUS_CONFIRMED, ym.atDay(1), ym.atEndOfMonth(), "", null, ""))
                 .thenReturn(expenses);
     }
 
@@ -193,7 +194,7 @@ class ExpenseServiceTest {
     void 기간_청구분_합계는_할부를_월별로_나누고_범위밖_회차는_뺀다() {
         YearMonth from = YearMonth.of(2026, 9), to = YearMonth.of(2026, 11);
         // 8/15 3개월 할부(89,000) → 8월 29,668 / 9월 29,666 / 10월 29,666, 10/3 일시불 100,000
-        when(expenseRepository.searchCharging(USER_ID, "N", from.atDay(1), to.atEndOfMonth(), "", null, ""))
+        when(expenseRepository.searchCharging(USER_ID, "N", ExpenseService.EXPENSE_STATUS_CONFIRMED, from.atDay(1), to.atEndOfMonth(), "", null, ""))
                 .thenReturn(List.of(expense(1, LocalDate.of(2026, 8, 15), 89_000, 3), expense(2, LocalDate.of(2026, 10, 3), 100_000, 1)));
 
         var totals = expenseService.sumMonthlyCharges(LOGIN_ID, from, to);
@@ -202,5 +203,41 @@ class ExpenseServiceTest {
         assertThat(totals.get(YearMonth.of(2026, 9))).isEqualByComparingTo("29666");
         assertThat(totals.get(YearMonth.of(2026, 10))).isEqualByComparingTo("129666");
         assertThat(totals.get(YearMonth.of(2026, 11))).isEqualByComparingTo("0");
+    }
+    @Test
+    void 확정_전환은_승인_건만_결제확정으로_바꾸고_금액_할부를_파일_값으로_맞춘다() {
+        Expense approved = expense(1, LocalDate.of(2026, 12, 13), 44_000, 1);
+        approved.setExpenseStatusCd(ExpenseService.EXPENSE_STATUS_APPROVED);
+        approved.setCategoryCd("CATEGORY_007");
+        Expense alreadyConfirmed = expense(2, LocalDate.of(2026, 12, 13), 5_000, 1);
+        alreadyConfirmed.setExpenseStatusCd(ExpenseService.EXPENSE_STATUS_CONFIRMED);
+        Expense deleted = expense(3, LocalDate.of(2026, 12, 13), 5_000, 1);
+        deleted.setExpenseStatusCd(ExpenseService.EXPENSE_STATUS_APPROVED);
+        deleted.setDelAt("Y");
+        when(expenseRepository.findAllById(any())).thenReturn(List.of(approved, alreadyConfirmed, deleted));
+
+        int count = expenseService.updateApprovedToConfirmed(LOGIN_ID, List.of(
+                new ConfirmedApproval(1L, BigDecimal.valueOf(45_100), 3),
+                new ConfirmedApproval(2L, BigDecimal.valueOf(9_999), 1),
+                new ConfirmedApproval(3L, BigDecimal.valueOf(9_999), 1)));
+
+        assertThat(count).isEqualTo(1);
+        assertThat(approved.getExpenseStatusCd()).isEqualTo(ExpenseService.EXPENSE_STATUS_CONFIRMED);
+        assertThat(approved.getAmount()).isEqualByComparingTo(BigDecimal.valueOf(45_100));
+        assertThat(approved.getInstallmentMonths()).isEqualTo(3);
+        assertThat(approved.getLastChargeDt()).isEqualTo(LocalDate.of(2027, 2, 13));
+        assertThat(approved.getCategoryCd()).isEqualTo("CATEGORY_007");
+        assertThat(alreadyConfirmed.getAmount()).isEqualByComparingTo(BigDecimal.valueOf(5_000));
+        assertThat(deleted.getExpenseStatusCd()).isEqualTo(ExpenseService.EXPENSE_STATUS_APPROVED);
+    }
+
+    @Test
+    void 수동_등록은_결제확정_상태다() {
+        ArgumentCaptor<Expense> saved = ArgumentCaptor.forClass(Expense.class);
+
+        expenseService.addExpense(LOGIN_ID, null, "C", LocalDate.of(2026, 12, 1), BigDecimal.TEN, 1, "가게", null, null);
+
+        verify(expenseRepository).save(saved.capture());
+        assertThat(saved.getValue().getExpenseStatusCd()).isEqualTo(ExpenseService.EXPENSE_STATUS_CONFIRMED);
     }
 }

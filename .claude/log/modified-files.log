@@ -2641,3 +2641,9 @@
 [2026-12-10 22:48:35] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: D:\workspace\expenseTracker\src\test\java\com\expenseTracker\user\controller\UserControllerSignupTest.java
   변경전: 
   변경후: 
+[2026-12-13 19:12:16] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Write: C:\Users\ajrqh\AppData\Roaming\orca\claude-profiles\1634ed20-a859-490a-b8cd-282e7eede3ef\home\projects\D--workspace-expenseTracker\memory\next-work-todo-doc.md
+  변경전: 
+  변경후: 
+[2026-12-13 19:13:12] [session:4e6b1a93-29bc-4e85-b928-b4d13c1ec917] Edit: D:\workspace\expenseTracker\DOCUMENTS\TODO.md
+  변경전: ## 카테고리 일괄 지정 — 써 보니 불편함, 재설계 필요
+  변경후: ## 카테고리 일괄 지정 — ✅ 재설계 완료 (2026-12-13, "빈 칸 채우기" 방식)

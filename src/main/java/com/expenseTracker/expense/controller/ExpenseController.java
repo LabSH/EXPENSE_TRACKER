@@ -64,6 +64,21 @@ public class ExpenseController {
         return expenseFacade.findMonthSummary(auth.getName(), yearMonth);
     }
 
+    /** 승인내역 페이지 뷰 반환 — 카드 업로드로 들어온 결제확정 전 승인 건. 수정·삭제는 지출 API(PUT/DELETE /expense/{id})를 쓴다 */
+    @GetMapping("/expense/approval")
+    public String approval(HttpServletRequest request) {
+        if (!isHtmxRequest(request)) return "redirect:/";
+
+        return "expense/approval :: content";
+    }
+
+    /** 승인내역 목록 — 화면이 열릴 때와 수정·삭제 후에 불러온다 */
+    @GetMapping("/expense/approval/data")
+    @ResponseBody
+    public List<ExpenseResponse> approvalData(Authentication auth) {
+        return expenseFacade.findApprovals(auth.getName());
+    }
+
     /** 지출 등록 */
     @PostMapping("/expense")
     @ResponseBody

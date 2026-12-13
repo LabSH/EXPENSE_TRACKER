@@ -44,6 +44,7 @@ function initNavFromUrl() {
         '/fixed-expense': 'fixed-expense',
         '/income': 'income',
         '/expense': 'expense',
+        '/expense/approval': 'expense-approval',
         '/budget': 'budget',
         '/report': 'report',
         '/setting': 'settings'

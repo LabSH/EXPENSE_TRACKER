@@ -13,6 +13,7 @@ CREATE TABLE TB_EX_EXPENSE (
   MERCHANT_NM        VARCHAR(200),
   BIZ_TYPE_NM        VARCHAR(100),
   APPROVAL_NO        VARCHAR(20),
+  EXPENSE_STATUS_CD  VARCHAR(30)    NOT NULL DEFAULT 'EXPENSESTATUS_002',
   MEMO               VARCHAR(500),
   FILE_GROUP_ID      VARCHAR(36),
   USE_AT             VARCHAR(1)     DEFAULT 'Y',
@@ -48,6 +49,7 @@ COMMENT ON COLUMN TB_EX_EXPENSE.LAST_CHARGE_DT     IS '마지막 회차 청구�
 COMMENT ON COLUMN TB_EX_EXPENSE.MERCHANT_NM        IS '가맹점명';
 COMMENT ON COLUMN TB_EX_EXPENSE.BIZ_TYPE_NM        IS '업종명 (카드 이용내역 업로드 시 채워짐)';
 COMMENT ON COLUMN TB_EX_EXPENSE.APPROVAL_NO        IS '카드 승인번호 (이용내역 업로드 중복 방지용, 화면 비노출. 해외는 6자리 등 길이 가변)';
+COMMENT ON COLUMN TB_EX_EXPENSE.EXPENSE_STATUS_CD  IS '지출상태코드 (공통코드 EXPENSESTATUS. 001=승인: 지출 합계 제외·승인내역 메뉴, 002=결제확정)';
 COMMENT ON COLUMN TB_EX_EXPENSE.MEMO               IS '메모';
 COMMENT ON COLUMN TB_EX_EXPENSE.FILE_GROUP_ID      IS '첨부파일그룹ID (TB_CO_FILES 참조)';
 COMMENT ON COLUMN TB_EX_EXPENSE.USE_AT             IS '사용여부';
@@ -82,3 +84,18 @@ COMMENT ON COLUMN TB_EX_EXPENSE.UPD_USER_ID        IS '수정사용자ID';
 -- 복구: 새 앱이 RENAME 보다 먼저 떠서 빈 MERCHANT_NM 컬럼이 따로 생긴 경우
 -- UPDATE TB_EX_EXPENSE SET MERCHANT_NM = CONTENT WHERE MERCHANT_NM IS NULL;
 -- (값 확인 후, 되돌릴 수 없으므로 마지막에) ALTER TABLE TB_EX_EXPENSE DROP COLUMN CONTENT;
+
+-- ------------------------------------------------------------
+-- 카드 업로드 '승인' 건 등록 도입 (지출상태 컬럼). 두 스키마에서 각각 실행:
+--   SET search_path TO public;            -- 개발
+--   SET search_path TO expense_tracker;   -- 운영
+-- 새 앱 배포 전에 실행하는 것을 권장. 새 앱이 먼저 떠서 ddl-auto 가 컬럼을 만들었어도 아래가 그대로 맞춰 준다 (여러 번 실행해도 안전)
+-- ------------------------------------------------------------
+-- ALTER TABLE TB_EX_EXPENSE ADD COLUMN IF NOT EXISTS EXPENSE_STATUS_CD VARCHAR(30);
+-- UPDATE TB_EX_EXPENSE SET EXPENSE_STATUS_CD = 'EXPENSESTATUS_002' WHERE EXPENSE_STATUS_CD IS NULL;
+-- ALTER TABLE TB_EX_EXPENSE ALTER COLUMN EXPENSE_STATUS_CD SET DEFAULT 'EXPENSESTATUS_002';
+-- ALTER TABLE TB_EX_EXPENSE ALTER COLUMN EXPENSE_STATUS_CD SET NOT NULL;
+-- COMMENT ON COLUMN TB_EX_EXPENSE.EXPENSE_STATUS_CD IS '지출상태코드 (공통코드 EXPENSESTATUS. 001=승인: 지출 합계 제외·승인내역 메뉴, 002=결제확정)';
+-- 확인: 기존 행은 모두 EXPENSESTATUS_002
+-- SELECT EXPENSE_STATUS_CD, COUNT(*) FROM TB_EX_EXPENSE GROUP BY 1;
+-- 공통코드는 DATABASE/DML/TB_CO_CODE_EXPENSESTATUS.sql 을 같은 search_path 로 실행 (또는 앱 시작 시 자동 주입)

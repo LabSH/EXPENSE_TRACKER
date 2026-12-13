@@ -13,5 +13,7 @@ public record ImportedExpense(
         String merchantNm,
         String bizTypeNm,
         String memo,
-        String approvalNo
+        String approvalNo,
+        // 매입구분 승인이면 EXPENSESTATUS_001(승인내역), 결제확정이면 EXPENSESTATUS_002
+        String expenseStatusCd
 ) {}

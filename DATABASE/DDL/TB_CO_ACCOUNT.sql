@@ -8,6 +8,7 @@ CREATE TABLE TB_CO_ACCOUNT (
   ACCOUNT_NM      VARCHAR(50) NOT NULL,
   ISSUER_CD       VARCHAR(30),
   CARD_MATCH_NO   VARCHAR(3),
+  DEFAULT_CATEGORY_CD VARCHAR(30),
   MEMO            VARCHAR(200),
   USE_AT          VARCHAR(1)  DEFAULT 'Y',
   DEL_AT          VARCHAR(1)  DEFAULT 'N',
@@ -36,6 +37,7 @@ COMMENT ON COLUMN TB_CO_ACCOUNT.ACCOUNT_TYPE_CD IS '계좌유형코드 (공통�
 COMMENT ON COLUMN TB_CO_ACCOUNT.ACCOUNT_NM      IS '계좌명 (사용자가 붙이는 별칭)';
 COMMENT ON COLUMN TB_CO_ACCOUNT.ISSUER_CD       IS '발급기관코드 (공통코드 ISSUER 그룹 참조)';
 COMMENT ON COLUMN TB_CO_ACCOUNT.CARD_MATCH_NO   IS '카드식별번호 (카드사 이용내역 ''이용카드''의 숫자 3자리 = 카드번호 끝 4자리 중 앞 3자리. 카드 유형만)';
+COMMENT ON COLUMN TB_CO_ACCOUNT.DEFAULT_CATEGORY_CD IS '주 사용 카테고리코드 (공통코드 CATEGORY. 카드만, 이용내역 업로드 미리보기의 카테고리 기본값)';
 COMMENT ON COLUMN TB_CO_ACCOUNT.MEMO            IS '참고용 메모 (카드번호·비밀번호 등 민감정보 입력 금지)';
 COMMENT ON COLUMN TB_CO_ACCOUNT.USE_AT          IS '사용여부';
 COMMENT ON COLUMN TB_CO_ACCOUNT.DEL_AT          IS '삭제여부';
@@ -66,3 +68,9 @@ COMMENT ON COLUMN TB_CO_ACCOUNT.UPD_USER_ID     IS '수정사용자ID';
 --  WHERE DEL_AT = 'N' AND CARD_MATCH_NO IS NOT NULL;
 -- 아래 DROP 은 되돌릴 수 없다. TB_CO_ACCOUNT_ISSUER_MIGRATION.sql 의 미매핑 검증이 0건이고 신규 앱 배포가 끝난 뒤에 실행할 것
 -- ALTER TABLE TB_CO_ACCOUNT DROP COLUMN IF EXISTS ISSUER_NM;
+
+-- ------------------------------------------------------------
+-- 카드 주 사용 카테고리 도입. ddl-auto=update 가 컬럼을 만들어 주지만, 수동 반영 시 두 스키마(public·expense_tracker)에서 각각 실행
+-- ------------------------------------------------------------
+-- ALTER TABLE TB_CO_ACCOUNT ADD COLUMN IF NOT EXISTS DEFAULT_CATEGORY_CD VARCHAR(30);
+-- COMMENT ON COLUMN TB_CO_ACCOUNT.DEFAULT_CATEGORY_CD IS '주 사용 카테고리코드 (공통코드 CATEGORY. 카드만, 이용내역 업로드 미리보기의 카테고리 기본값)';

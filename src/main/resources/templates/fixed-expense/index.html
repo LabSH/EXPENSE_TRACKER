@@ -598,7 +598,7 @@
             const box = document.getElementById('fe-file-list');
             box.innerHTML = feAttachedFiles.map(f => `
                 <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs">
-                    <button type="button" title="${feEscapeHtml(f.orgFileNm)}"
+                    <button type="button"
                             data-fgid="${feEscapeHtml(f.fileGroupId)}" data-fid="${feEscapeHtml(f.fileId)}" data-fname="${feEscapeHtml(f.orgFileNm)}"
                             class="flex items-center gap-1.5 min-w-0 text-ink hover:text-sage transition-colors">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
@@ -714,7 +714,7 @@
                     const files = await feApi(`/files/${fe.fileGroupId}`);
                     if (files.length > 0) {
                         document.getElementById('fe-view-file-list').innerHTML = files.map(f => `
-                            <button type="button" title="${feEscapeHtml(f.orgFileNm)}"
+                            <button type="button"
                                     data-fgid="${feEscapeHtml(f.fileGroupId)}" data-fid="${feEscapeHtml(f.fileId)}" data-fname="${feEscapeHtml(f.orgFileNm)}"
                                     class="flex items-center justify-between gap-2 w-full px-3 py-2 rounded-lg bg-cream border border-cream-border text-xs text-left hover:border-sage hover:bg-cream-subtle transition-colors">
                                 <span class="flex items-center gap-1.5 min-w-0">

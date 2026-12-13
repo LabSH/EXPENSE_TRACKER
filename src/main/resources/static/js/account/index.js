@@ -245,6 +245,7 @@
     function syncTypeFields() {
         const typeCd = Dropdown.getValue('account-type-dd');
         document.getElementById('account-card-match-field').classList.toggle('hidden', typeCd !== TYPE_CARD);
+        document.getElementById('account-default-category-field').classList.toggle('hidden', typeCd !== TYPE_CARD);
         document.getElementById('account-issuer-field').classList.toggle('hidden', typeCd === TYPE_CASH);
         if (typeCd === TYPE_CASH) Dropdown.reset('account-issuer-dd');
     }
@@ -263,6 +264,7 @@
         Dropdown.reset('account-issuer-dd');
         document.getElementById('account-nm').value = '';
         document.getElementById('account-card-match-no').value = '';
+        Dropdown.reset('account-default-category-dd');
         document.getElementById('account-memo').value = '';
         syncTypeFields();
         Modal.open('account-modal');
@@ -281,6 +283,9 @@
         if (account.issuerCd) Dropdown.select('account-issuer-dd', account.issuerCd, account.issuerNm || account.issuerCd);
         else Dropdown.reset('account-issuer-dd');
         document.getElementById('account-card-match-no').value = account.cardMatchNo || '';
+        // 그 사이 미사용이 된 카테고리는 옵션에 없지만 라벨로 보여 주고 값도 그대로 보낸다 (서버는 존재 여부만 확인)
+        if (account.defaultCategoryCd) Dropdown.select('account-default-category-dd', account.defaultCategoryCd, account.defaultCategoryNm || account.defaultCategoryCd);
+        else Dropdown.reset('account-default-category-dd');
         document.getElementById('account-memo').value = account.memo || '';
         syncTypeFields();
         Modal.open('account-modal');
@@ -291,6 +296,7 @@
         Modal.close('account-modal');
         document.getElementById('account-type-dd-dd')?.classList.add('hidden');
         document.getElementById('account-issuer-dd-dd')?.classList.add('hidden');
+        document.getElementById('account-default-category-dd-dd')?.classList.add('hidden');
     }
 
     /** 입력값을 검증하고 편집 여부에 따라 계좌를 저장한 뒤 목록을 갱신한다 */
@@ -299,13 +305,14 @@
         const accountNm = document.getElementById('account-nm').value.trim();
         const issuerCd = Dropdown.getValue('account-issuer-dd');
         const cardMatchNo = accountTypeCd === TYPE_CARD ? document.getElementById('account-card-match-no').value.trim() : '';
+        const defaultCategoryCd = accountTypeCd === TYPE_CARD ? Dropdown.getValue('account-default-category-dd') : '';
         const memo = document.getElementById('account-memo').value.trim();
 
         if (!accountTypeCd || !accountNm) { Toast.error('유형과 이름을 입력해주세요.'); return; }
         if (cardMatchNo && !CARD_MATCH_PATTERN.test(cardMatchNo)) { Toast.error('카드번호 3자리는 숫자 3자리로 입력해 주세요.'); return; }
         if (cardMatchNo && !issuerCd) { Toast.error('카드번호 3자리를 입력하면 발급기관을 선택해야 합니다.'); return; }
 
-        const body = JSON.stringify({ accountTypeCd, accountNm, issuerCd, cardMatchNo, memo });
+        const body = JSON.stringify({ accountTypeCd, accountNm, issuerCd, cardMatchNo, defaultCategoryCd, memo });
         try {
             if (editingId) {
                 await requestJson(`/account/${editingId}`, { method: 'PUT', body });
@@ -387,6 +394,7 @@
     document.getElementById('btn-cancel-account').addEventListener('click', closeModal);
     document.getElementById('btn-submit-account').addEventListener('click', submitAccount);
     document.getElementById('account-card-match-no').addEventListener('input', handleCardMatchInput);
+    document.getElementById('btn-clear-account-default-category').addEventListener('click', () => Dropdown.reset('account-default-category-dd'));
     // Dropdown 에는 change 이벤트가 없어 유형 wrap 의 data-value 변경을 관찰한다 (wrap 은 화면과 함께 교체되므로 리스너가 중복되지 않는다)
     new MutationObserver(syncTypeFields).observe(document.getElementById('account-type-dd-wrap'), { attributes: true, attributeFilter: ['data-value'] });
     document.getElementById('btn-cancel-delete-account').addEventListener('click', closeDeleteModal);

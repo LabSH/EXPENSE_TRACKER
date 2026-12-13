@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="content">
+
+    <main class="flex-1 overflow-y-auto h-screen p-9">
+        <div class="flex items-center gap-3.5 mb-8">
+            <button onclick="toggleSidebar()" class="w-8 h-8 rounded-xl border border-cream-border bg-cream-surface flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h12"/></svg>
+            </button>
+            <h1 class="font-bold text-ink tracking-tight text-3xl">승인내역</h1>
+        </div>
+
+        <div class="bg-cream-surface border border-cream-border rounded-2xl overflow-hidden">
+            <!-- 카드 헤더 — 건수·합계 -->
+            <div class="px-6 py-4 border-b border-cream-border flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-sm font-semibold text-ink">결제확정 대기 중인 승인 건</h3>
+                    <p class="mt-0.5 text-xs text-ink-muted">카드 이용내역 업로드에서 '승인'으로 들어온 건이에요. 결제확정된 파일을 올리면 지출로 넘어가고, 지출 합계에는 그때 반영돼요.</p>
+                </div>
+                <span id="approval-count" class="shrink-0 text-xs text-ink-muted">총 0건</span>
+            </div>
+
+            <!-- 컬럼 헤더 — grid 값은 static/js/expense/approval.js 의 GRID 와 같아야 한다 -->
+            <div class="grid px-6 py-3 bg-cream-subtle border-b border-cream-border text-xs font-semibold text-ink-muted uppercase tracking-wide" style="grid-template-columns:104px 140px 1fr 140px 112px 120px 80px">
+                <span>거래일</span><span>카드</span><span>가맹점</span><span>업종</span><span>카테고리</span><span class="text-right">금액</span><span class="text-right">관리</span>
+            </div>
+
+            <!-- 목록 -->
+            <div id="approval-list"></div>
+        </div>
+    </main>
+
+    <!-- 승인 건 수정 모달 — 카테고리·메모만 (카드·거래일을 바꾸면 결제확정 때 같은 건으로 찾지 못한다) -->
+    <div id="approval-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-md mx-4 shadow-2xl overflow-hidden">
+            <div class="px-7 pt-6 pb-5 border-b border-cream-border bg-sage-light flex justify-between items-center">
+                <h2 class="text-lg font-bold text-ink">승인 건 수정</h2>
+                <button id="btn-close-approval-modal" class="w-8 h-8 rounded-full bg-cream-border flex items-center justify-center text-ink-soft hover:bg-cream-subtle transition-colors">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="px-7 py-5 flex flex-col gap-4">
+                <p id="approval-modal-target" class="text-sm text-ink-soft"></p>
+                <div class="[&>div>button]:w-full">
+                    <label class="block text-xs font-medium text-ink-soft mb-1.5">카테고리 <span class="text-blush">*</span></label>
+                    <div th:replace="~{fragments/dropdown :: dropdown('approval-category-dd', '선택', ${codes['CATEGORY']}, 'cream', false)}"></div>
+                </div>
+                <div>
+                    <label for="approval-memo" class="block text-xs font-medium text-ink-soft mb-1.5">메모 <span class="font-normal text-ink-muted">(선택)</span></label>
+                    <textarea id="approval-memo" maxlength="500" rows="2"
+                              class="w-full px-3.5 py-1.5 rounded-xl border border-cream-border bg-cream text-sm text-ink outline-none focus:border-sage transition-colors resize-none leading-relaxed"></textarea>
+                </div>
+            </div>
+            <div class="px-7 pb-6 flex gap-2.5">
+                <button id="btn-cancel-approval" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-submit-approval" class="flex-[2] py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90 bg-sage border border-transparent">수정하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 승인 건 삭제 확인 모달 -->
+    <div id="approval-delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-md">
+        <div class="anim-slideUp bg-cream-surface rounded-2xl w-full max-w-sm mx-4 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-cream-border">
+                <h2 class="text-base font-bold text-ink">승인 건 삭제</h2>
+            </div>
+            <div class="px-6 py-5">
+                <p class="text-sm text-ink mb-1.5"><span id="approval-delete-name" class="font-semibold text-blush"></span> 을(를) 삭제하시겠어요?</p>
+                <p class="text-xs text-ink-muted">승인이 취소된 건이면 삭제해 주세요. 나중에 결제확정 파일을 올리면 새로 등록돼요.</p>
+            </div>
+            <div class="flex gap-2 px-6 pb-6">
+                <button id="btn-cancel-delete-approval" class="flex-1 py-2.5 rounded-xl border border-cream-border text-sm font-medium text-ink-soft hover:bg-cream-subtle transition-colors">취소</button>
+                <button id="btn-confirm-delete-approval" class="flex-[2] py-2.5 rounded-xl bg-blush text-white text-sm font-semibold hover:opacity-90 transition-opacity border border-transparent">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/expense/approval.js}"></script>
+
+</th:block>
+</body>
+</html>

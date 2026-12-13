@@ -83,6 +83,11 @@ public class ExpenseFacade {
                 req.installmentMonths(), req.merchantNm(), req.memo(), req.fileGroupId());
     }
 
+    /** 승인내역 — 결제확정 전인 승인 상태 지출 (지출 목록·합계에는 나오지 않는다) */
+    public List<ExpenseResponse> findApprovals(String loginId) {
+        return expenseService.findApprovals(loginId);
+    }
+
     /** 이용내역 업로드를 지원하는 카드사(발급기관 코드) 목록 — 업로드 버튼의 카드사 선택 모달에 쓴다 */
     public List<String> findImportIssuerCds() {
         return cardStatementParsers.stream().map(CardStatementParser::issuerCd).sorted().toList();
@@ -112,7 +117,8 @@ public class ExpenseFacade {
 
         ExpenseImportService.ResolvedImport resolved = expenseImportService.resolveImportRows(loginId, issuerCd, rows, req.rows());
         int addedCount = expenseService.addImportedExpenses(loginId, resolved.items());
-        return new ExpenseImportResultResponse(addedCount, resolved.skippedDuplicateCount(), mappings.size());
+        int confirmedCount = expenseService.updateApprovedToConfirmed(loginId, resolved.confirms());
+        return new ExpenseImportResultResponse(addedCount, resolved.approvalCount(), confirmedCount, resolved.skippedDuplicateCount(), mappings.size());
     }
 
     /** 카드사(발급기관 코드)에 맞는 이용내역 파서, 지원하지 않는 카드사면 예외 */
@@ -127,7 +133,8 @@ public class ExpenseFacade {
     private List<ExpenseImportCardAccountResponse> findImportCardAccounts(String loginId) {
         return accountService.findMyAccounts(loginId).stream()
                 .filter(a -> AccountService.ACCOUNT_TYPE_CARD.equals(a.accountTypeCd()) && AccountService.USE_Y.equals(a.useAt()))
-                .map(a -> new ExpenseImportCardAccountResponse(a.accountId(), a.accountNm(), a.issuerCd(), a.issuerNm(), a.cardMatchNo()))
+                .map(a -> new ExpenseImportCardAccountResponse(a.accountId(), a.accountNm(), a.issuerCd(), a.issuerNm(), a.cardMatchNo(),
+                        a.defaultCategoryCd()))
                 .toList();
     }
 
